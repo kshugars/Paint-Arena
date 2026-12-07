@@ -25,6 +25,7 @@ import paint_arena_engine_v19 as engine
 sim = engine.sim  # use the engine's own sim module so classes/rules match
 
 AGENT_NAME = "Ledger"
+AGENT_VERSION = "2.1"   # 2.1: rotation-symmetric (Cartesian) tie-breaks, six personalities, Normal rename
 AGENT_IDENTITY = ("Checkpoint accountant: prices every resource by marginal "
                   "special-track rank points and acts only when expected value "
                   "beats risk.")
@@ -36,7 +37,8 @@ CONFIG = {
     "verbose": False,        # print one line per decision
     "keep_history": True,    # keep LAST_DECISION history (bounded)
     "history_limit": 64,
-    "order_weight": 0.55,    # VP value of the earliest slot vs. the latest
+    "order_weight": None,    # None = use the personality's value
+    "personality": "normal", # default personality when profile does not name one
 }
 
 LAST_DECISION: dict = {}
@@ -55,9 +57,124 @@ EFFECT = {"ACCURACY": 0.30, "DODGE": 0.26, "FAST": 0.22,
 MOVE_STEPS = {"WALK": 1, "RUN": 2, "DIVE": 3, "STEP": 1,
               "MOVE_AND_SHOOT": 1, "SHOOT_AND_MOVE": 1}
 SHOOT_CARDS = {"SHOOT", "QUICK_SHOT", "MOVE_AND_SHOOT", "SHOOT_AND_MOVE"}
-PTRY = 0.38           # chance an enemy with a line actually fires at a given unit
-STALE = 0.78          # discount on positional expectations (others move first)
-GRENADE_STALE = 0.70
+GRENADE_STALE = 0.70  # discount on grenade expectations (positions drift)
+
+
+# --------------------------------------------------------------------------
+# personalities (all weights are multipliers on Ledger's baseline valuation)
+# --------------------------------------------------------------------------
+DEFAULT_PARAMS = {
+    "kill_mult": 1.0,       # scales the value of eliminating enemy units
+    "risk_mult": 1.0,       # scales the penalty for exposure to enemy fire
+    "loss_mult": 1.0,       # scales the value placed on own units (survival)
+    "ptry": 0.38,           # assumed chance an enemy with a line fires at a unit
+    "stale": 0.78,          # discount on shot expectations (others move first)
+    "energy_mult": 1.0,     # scales energy value (and the ledger cost of bids)
+    "bid_cost_mult": 1.0,   # extra scaling of what a bid costs
+    "order_weight": 0.55,   # VP value of earliest slot vs latest slot
+    "ability_mult": 1.0,    # scales ability track value and ability effects
+    "cell_mult": 1.0,       # scales scoring-cell value
+    "flag_value": 2.0,      # VP value assigned to a FLAG card
+    "shot_mult": 1.0,       # scales SHOOT / QUICK_SHOT style card value
+    "grenade_mult": 1.0,    # scales grenade value
+    "ff_mult": 1.0,         # scales friendly-fire penalty for grenades
+}
+
+PERSONALITIES = {
+    "normal": {"label": "Normal",
+               "blurb": "Balanced accountant; the reference personality (formerly 'Ledger').",
+               "params": {}},
+    "rusher": {"label": "Rusher",
+               "blurb": "Kills first, accepts retaliation, wants early slots to strike first.",
+               "params": {"kill_mult": 1.6, "risk_mult": 0.5, "shot_mult": 1.3,
+                          "order_weight": 0.9, "cell_mult": 0.8}},
+    "turtle": {"label": "Turtle",
+               "blurb": "Protects units and respawn track; fights only on near-certain terms.",
+               "params": {"risk_mult": 1.8, "loss_mult": 1.5, "kill_mult": 0.6,
+                          "ptry": 0.45, "order_weight": 0.3}},
+    "banker": {"label": "Banker",
+               "blurb": "Hoards energy for the energy track; bids only for clear bargains.",
+               "params": {"energy_mult": 2.5, "bid_cost_mult": 2.0, "order_weight": 0.1}},
+    "zone_holder": {"label": "Zone Holder",
+                    "blurb": "Holds scoring cells and flags; avoids optional fights.",
+                    "params": {"cell_mult": 1.6, "flag_value": 2.6, "shot_mult": 0.5,
+                               "kill_mult": 0.8}},
+    "demolitionist": {"label": "Demolitionist",
+                      "blurb": "Loves grenades; tolerates friendly fire for multi-kills.",
+                      "params": {"grenade_mult": 2.0, "ff_mult": 0.5, "kill_mult": 1.1}},
+}
+ALIASES = {"ledger": "normal", "ledger_normal": "normal", "baseline": "normal"}
+
+
+def list_personalities():
+    return {k: {"label": v["label"], "blurb": v["blurb"],
+                "params": dict(v["params"])} for k, v in PERSONALITIES.items()}
+
+
+def _norm_name(x):
+    x = str(x).strip().lower().replace("-", "_").replace(" ", "_")
+    x = ALIASES.get(x, x)
+    if x.startswith("ledger_") and x != "ledger_":
+        x = ALIASES.get(x[len("ledger_"):], x[len("ledger_"):])
+    return x
+
+
+def _resolve_personality(profile, cfg):
+    """profile may be a name string, a dict, or an object with a .name.
+
+    Unknown objects/names fall back to cfg['personality'] (default baseline).
+    """
+    name, overrides = None, {}
+    if isinstance(profile, str):
+        name = profile
+    elif isinstance(profile, dict):
+        name = profile.get("personality") or profile.get("name")
+        overrides = {k: v for k, v in profile.items() if k in DEFAULT_PARAMS}
+    elif profile is not None and isinstance(getattr(profile, "name", None), str):
+        name = profile.name
+    key = _norm_name(name) if name else None
+    if key not in PERSONALITIES:
+        key = _norm_name(cfg.get("personality", "normal"))
+        if key not in PERSONALITIES:
+            key = "normal"
+    params = dict(DEFAULT_PARAMS)
+    params.update(PERSONALITIES[key]["params"])
+    params.update(overrides)
+    if cfg.get("order_weight") is not None:
+        params["order_weight"] = cfg["order_weight"]
+    return key, params
+
+
+def _setup(game, player, profile, cfg):
+    return _resolve_personality(profile, cfg)
+
+
+def make_agent_functions(personality, **overrides):
+    """Return (choose_bid_fn, plan_fn) hard-wired to one personality.
+
+    Same signatures as the module-level API, so a harness can register one
+    callable pair per personality. `profile` is ignored by these wrappers
+    unless it is a dict of parameter overrides.
+    """
+    key = _norm_name(personality)
+    if key not in PERSONALITIES:
+        raise KeyError(personality)
+
+    def _prof(profile):
+        d = {"personality": key}
+        d.update(overrides)
+        if isinstance(profile, dict):
+            d.update({k: v for k, v in profile.items() if k != "personality"})
+        return d
+
+    def bid(game, player, profile=None, current_player_slot=None):
+        return choose_bid_for_player(game, player, _prof(profile), current_player_slot)
+
+    def plan(game, player, profile=None):
+        return plan_actions_for_player(game, player, _prof(profile))
+
+    bid.__name__, plan.__name__ = f"choose_bid_{key}", f"plan_actions_{key}"
+    return bid, plan
 
 
 # --------------------------------------------------------------------------
@@ -76,7 +193,7 @@ def _cfg(profile):
     cfg = dict(CONFIG)
     if isinstance(profile, dict):
         for k in CONFIG:
-            if k in profile:
+            if k in profile and k != "personality":
                 cfg[k] = profile[k]
     return cfg
 
@@ -84,10 +201,12 @@ def _cfg(profile):
 def get_agent_diagnostics():
     return {
         "name": AGENT_NAME,
+        "version": AGENT_VERSION,
         "identity": AGENT_IDENTITY,
         "config": dict(CONFIG),
         "stats": dict(_STATS),
         "modes": ["accrue", "contest", "guard", "scramble"],
+        "personalities": list_personalities(),
         "notes": ("Planned paths/targets are advisory: the engine recomputes "
                   "movement and shot targets at execution time."),
     }
@@ -158,7 +277,7 @@ def _checkpoint_value(game, player, track, my_value):
     return total
 
 
-def _context(game, player):
+def _context(game, player, params):
     r = game.round_index + 1
     rounds_left = 8 - r + 1
     cv = lambda t, v: _checkpoint_value(game, player, t, v)
@@ -184,24 +303,29 @@ def _context(game, player):
     if others:
         best = max((o for o in game.players if o is not player), key=lambda o: o.points)
         leader = best.name
+    ve *= params["energy_mult"]
+    vab *= params["ability_mult"]
     return {"round": r, "rounds_left": rounds_left, "ve": ve, "vk": vk, "vab": vab,
-            "vr": vr, "mode": mode, "aggr": aggr, "riskw": riskw, "lead": lead,
-            "loss_base": vr + 1.35 + 0.4 * vk, "leader": leader}
+            "vr": vr, "mode": mode, "aggr": aggr * params["kill_mult"],
+            "riskw": riskw * params["risk_mult"], "lead": lead,
+            "loss_base": (vr + 1.35 + 0.4 * vk) * params["loss_mult"],
+            "leader": leader, "p": params}
 
 
 def _ability_effect(ab, ctx):
-    return EFFECT[ab] * min(ctx["rounds_left"], 5) * 0.8
+    return EFFECT[ab] * min(ctx["rounds_left"], 5) * 0.8 * ctx["p"]["ability_mult"]
 
 
 def _generic_values(ctx):
     ve, vk = ctx["ve"], ctx["vk"]
     kv = (vk + 0.9) * ctx["aggr"]
+    sm, gm = ctx["p"]["shot_mult"], ctx["p"]["grenade_mult"]
     vals = {
         "REST": 3 * ve + 0.05, "THINK": 5 * ve + 0.05, "STEP": ve + 0.35,
         "WALK": 0.30, "RUN": 0.45, "DIVE": 0.55,
-        "SHOOT": 0.40 * kv, "QUICK_SHOT": 0.55 * kv,
-        "MOVE_AND_SHOOT": 0.42 * kv + 0.30, "SHOOT_AND_MOVE": 0.42 * kv + 0.30,
-        "GRENADE": 0.65 * kv + 0.10, "FLAG": 2.0,
+        "SHOOT": 0.40 * kv * sm, "QUICK_SHOT": 0.55 * kv * sm,
+        "MOVE_AND_SHOOT": 0.42 * kv * sm + 0.30, "SHOOT_AND_MOVE": 0.42 * kv * sm + 0.30,
+        "GRENADE": (0.65 * kv + 0.10) * gm, "FLAG": ctx["p"]["flag_value"],
     }
     for ab in EFFECT:
         vals["ABILITY_" + ab] = ctx["vab"] + _ability_effect(ab, ctx)
@@ -220,6 +344,7 @@ def _energy_cost(game, player, ctx, bid):
     cost += (0.03 + 0.012 * (8 - ctx["round"])) * 2.0 * bid  # liquidity for later auctions
     if e > 26:
         cost *= max(0.3, (32 - e) / 6.0)
+    cost *= ctx["p"]["energy_mult"] * ctx["p"]["bid_cost_mult"]
     return max(0.0, cost)
 
 
@@ -228,7 +353,8 @@ def choose_bid_for_player(game, player, profile=None, current_player_slot=None):
     # The engine allows one token per player; no legal bid exists if placed.
     if any(s.bidder == player.name for s in game.bid_slots.values()):
         return None
-    ctx = _context(game, player)
+    pname, params = _setup(game, player, profile, cfg)
+    ctx = _context(game, player, params)
     vals = _generic_values(ctx)
     k = game.action_count
     n = len(game.players)
@@ -245,7 +371,7 @@ def choose_bid_for_player(game, player, profile=None, current_player_slot=None):
         bid = legal[0]
         merged = sorted(std + [vals.get(c, 0.3) for c in slot.cards], reverse=True)
         card_gain = sum(merged[:k]) - base
-        order = cfg["order_weight"] * (n - number) / max(1, n - 1)
+        order = params["order_weight"] * (n - number) / max(1, n - 1)
         cost = _energy_cost(game, player, ctx, bid)
         options.append({"slot": number, "bid": bid, "utility": card_gain + order - cost,
                         "card_gain": round(card_gain, 3), "order": round(order, 3),
@@ -256,7 +382,7 @@ def choose_bid_for_player(game, player, profile=None, current_player_slot=None):
     best = max(options, key=lambda o: (round(o["utility"], 9), -o["bid"], -o["slot"]))
     _STATS["bids"] += 1
     _record({"type": "bid", "round": ctx["round"], "player": player.name,
-             "mode": ctx["mode"], "energy": player.energy,
+             "personality": pname, "mode": ctx["mode"], "energy": player.energy,
              "ve": round(ctx["ve"], 3), "chosen": best,
              "alternatives": options,
              "summary": f"{player.name} r{ctx['round']} slot {best['slot']} bid {best['bid']} "
@@ -291,6 +417,26 @@ def _home_key_factory(board, color):
     return key
 
 
+def _cartesian_frame(board, color):
+    """(forward, lateral) key in true Cartesian coordinates relative to the player's own start
+    zone. Unlike axial (q, r) dot products it is exactly rotation-symmetric, so tie-breaks do not
+    favour particular absolute directions."""
+    import math
+    cart = lambda p: (p[0] + p[1] / 2.0, p[1] * math.sqrt(3) / 2.0)
+    starts = [cart(c) for c in board.starting_spaces.get(color, set())] or [(0.0, 0.0)]
+    hx = sum(p[0] for p in starts) / len(starts)
+    hy = sum(p[1] for p in starts) / len(starts)
+    fx, fy = -hx, -hy
+    norm = (fx * fx + fy * fy) ** 0.5 or 1.0
+    fx, fy = fx / norm, fy / norm
+    lx, ly = -fy, fx
+
+    def key(pos):
+        x, y = cart(pos)
+        return ((x - hx) * fx + (y - hy) * fy, (x - hx) * lx + (y - hy) * ly)
+    return key
+
+
 def _build_world(game, player, ctx):
     w = _World()
     w.game, w.board, w.player, w.ctx = game, game.board, player, ctx
@@ -309,11 +455,20 @@ def _build_world(game, player, ctx):
     w.ready = {u.number for u in player.units if u in player.respawn_ready}
     w.energy = player.energy
     key = _home_key_factory(w.board, player.color)
+    w.frame = _cartesian_frame(w.board, player.color)  # rotation-symmetric tie-breaks
     w.spawn_order = sorted(w.board.starting_spaces.get(player.color, set()), key=key)
     cols = set(w.active) | set(w.next1)
     w.target_cells = [c for c, col in w.board.scoring_colors.items() if col in cols]
     w._cell_cache, w._exp_cache, w._gren_cache = {}, {}, {}
     return w
+
+
+def _tie(w, pos):
+    """Deterministic tie-break that depends only on the cell's position relative to the
+    player's own start zone (not on absolute board coordinates), so equal-valued choices
+    are made identically for every seat on a rotationally symmetric board."""
+    fwd, lat = w.frame(pos)
+    return (-round(fwd, 6), -round(lat, 6))
 
 
 def _exposure(w, pos, ab):
@@ -334,9 +489,8 @@ def _exposure(w, pos, ab):
         between = len(line) - 2
         dice = sim.adjusted_shoot_dice(between, accuracy=(eab == "ACCURACY"),
                                        dodge=(ab == "DODGE" and not cover))
-        success_per_die = 0.5 if cover else (5.0 / 6.0)
-        p = 1.0 if dice == 0 else success_per_die ** dice
-        keep *= 1.0 - p * PTRY
+        p = 1.0 if dice == 0 else 1.0 - (0.5 if cover else 1 / 6) ** dice
+        keep *= 1.0 - p * w.ctx["p"]["ptry"]
     risk = max(1.0 - keep, 0.02)
     w._exp_cache[key] = risk
     return risk
@@ -357,6 +511,7 @@ def _cell_value(w, pos, ab):
     if w.target_cells:
         d = min(sim.hex_distance(pos, t) for t in w.target_cells)
         v += 0.14 * (3 - min(d, 3))
+    v *= c["p"]["cell_mult"]
     v -= risk * loss * c["riskw"]
     w._cell_cache[key] = v
     return v
@@ -390,8 +545,7 @@ def _shots(w, pos, ab, rate, occ, exclude=()):
         between = len(line) - 2
         dice = sim.adjusted_shoot_dice(between * rate, accuracy=(ab == "ACCURACY"),
                                        dodge=(eab == "DODGE" and not cover))
-        success_per_die = 0.5 if cover else (5.0 / 6.0)
-        p = 1.0 if dice == 0 else success_per_die ** dice
+        p = 1.0 if dice == 0 else 1.0 - (0.5 if cover else 1 / 6) ** dice
         out.append((p, -between, eab is not None, name, num, epos, eab))
     out.sort(key=lambda t: (t[0], t[1], t[2], t[4]), reverse=True)
     return out
@@ -405,7 +559,7 @@ def _shot_value(w, pos, ab, rate, occ, shots=1):
         if not opts:
             break
         p, _, _, name, num, epos, eab = opts[0]
-        total += p * _kill_value(w, name, epos, eab) * STALE
+        total += p * _kill_value(w, name, epos, eab) * w.ctx["p"]["stale"] * w.ctx["p"]["shot_mult"]
         excl.add((name, num))
         if i == 0:
             first, first_p = (name, num), p
@@ -488,7 +642,7 @@ def _gren_enemy_table(w, pos):
         for (name, _, epos, eab) in w.enemies:
             ev += _gren_hit(w, token, epos) * _kill_value(w, name, epos, eab)
         table.append((ev, token))
-    table.sort(key=lambda t: (-t[0], t[1]))
+    table.sort(key=lambda t: (-round(t[0], 9), _tie(w, t[1])))
     w._gren_cache[pos] = table[:8]
     return w._gren_cache[pos]
 
@@ -511,8 +665,8 @@ def _grenade_value(w, pos, own_positions):
             h = _gren_hit(w, token, up)
             if h > 0:
                 ab = w.cur_ab_for_eval.get(un)
-                pen += h * (w.ctx["loss_base"] + ((w.ctx["vab"] + 0.9) if ab else 0.0))
-        val = (ev - pen) * GRENADE_STALE
+                pen += h * (w.ctx["loss_base"] + ((w.ctx["vab"] + 0.9) if ab else 0.0)) * w.ctx["p"]["ff_mult"]
+        val = (ev * w.ctx["p"]["grenade_mult"] - pen) * GRENADE_STALE
         if val > best[0]:
             best = (val, token)
     return best
@@ -521,6 +675,19 @@ def _grenade_value(w, pos, own_positions):
 # --------------------------------------------------------------------------
 # plan evaluation
 # --------------------------------------------------------------------------
+def _predict_spawn(w, occ):
+    """Where the engine would put a respawning unit, asked of its own placement helper on
+    scratch objects (nothing real is touched), so it matches whichever rule is installed."""
+    from types import SimpleNamespace
+    ghost = SimpleNamespace(position=None, alive=False)
+    tmp = SimpleNamespace(color=w.player.color, respawn_ready=[ghost])
+    try:
+        ok = sim.place_respawned_unit(tmp, ghost, w.board, set(occ))
+    except Exception:
+        ok = False
+    return ghost.position if ok else None
+
+
 def _evaluate(w, seq, trace=False):
     pos = dict(w.start_pos)
     ab = dict(w.start_ab)
@@ -548,7 +715,7 @@ def _evaluate(w, seq, trace=False):
         val = 0.0
         if un in ready:
             ready.discard(un)
-            spawn = next((c for c in w.spawn_order if c not in occ), None)
+            spawn = _predict_spawn(w, occ)
             if spawn is not None:
                 pos[un] = spawn
                 occ.add(spawn)
@@ -569,8 +736,8 @@ def _evaluate(w, seq, trace=False):
             val += got * ve_now()
             info["note"] = f"+{got} energy"
         elif card == "FLAG":
-            val += 2.0 * (1 - 0.3 * _exposure(w, p0, a))
-            info["note"] = "flag +2 VP"
+            val += ctx["p"]["flag_value"] * (1 - 0.3 * _exposure(w, p0, a))
+            info["note"] = f"flag +{ctx['p']['flag_value']:g} VP"
         elif card.startswith("ABILITY_"):
             new = card.split("_", 1)[1]
             if a:
@@ -606,7 +773,7 @@ def _evaluate(w, seq, trace=False):
             cands = _move_candidates(w, p0, card, a, occ)
             if cands:
                 scored = sorted(((_cell_value(w, d, a), d, path) for d, path in cands),
-                                key=lambda t: (-t[0], t[1]))
+                                key=lambda t: (-round(t[0], 9), _tie(w, t[1])))
                 _, dest, path = scored[0]
                 if card == "MOVE_AND_SHOOT":
                     top = scored[:3]
@@ -737,14 +904,18 @@ def plan_actions_for_player(game, player, profile=None):
     cfg = _cfg(profile)
     t0 = time.time()
     k = game.action_count
+    pname = _norm_name(cfg.get("personality", "normal"))
     try:
-        ctx = _context(game, player)
+        pname, params = _setup(game, player, profile, cfg)
+        ctx = _context(game, player, params)
         w = _build_world(game, player, ctx)
         avail = Counter(sim.PLAYER_ACTION_DECK)
         avail.update(c.upper() for c in game.bid_cards.get(player.name, []))
         units = [u.number for u in player.units]
-        seed_src = repr((cfg["seed"], ctx["round"], player.name, player.energy,
-                         sorted(avail.items()), tuple(sorted(w.start_pos.items(), key=lambda t: t[0]))))
+        seed_src = repr((cfg["seed"], pname, ctx["round"], player.name, player.energy,
+                         sorted(avail.items()),
+                         tuple((n_, None if p_ is None else tuple(round(v_, 4) + 0.0 for v_ in w.frame(p_)))
+                               for n_, p_ in sorted(w.start_pos.items(), key=lambda t: t[0]))))
         rng = random.Random(zlib.crc32(seed_src.encode()))
         seq, val = _search(w, avail, k, units, rng, cfg)
         total, steps, final_pos = _evaluate(w, seq, trace=True)
@@ -772,7 +943,7 @@ def plan_actions_for_player(game, player, profile=None):
     _STATS["plans"] += 1
     _STATS["plan_seconds"] += dt
     _record({"type": "plan", "round": ctx.get("round"), "player": player.name,
-             "mode": ctx.get("mode"), "estimated_value": round(total, 3),
+             "personality": pname, "mode": ctx.get("mode"), "estimated_value": round(total, 3),
              "ve": round(ctx.get("ve", 0), 3) if "ve" in ctx else None,
              "actions": steps, "final_positions": {k_: v_ for k_, v_ in final_pos.items()},
              "seconds": round(dt, 3), "error": err,
