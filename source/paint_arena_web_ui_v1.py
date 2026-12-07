@@ -515,18 +515,45 @@ class Handler(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--port', type=int, default=int(os.environ.get('PORT', '8765')));args=ap.parse_args()
- try:
-  server=ThreadingHTTPServer(('0.0.0.0',args.port),Handler)
- except OSError as e:
-  print(f'ERROR: Could not start the Paint Arena server on port {args.port}: {e}',flush=True)
-  print('Another Paint Arena instance may already be running. Close it or start with a different --port.',flush=True)
-  raise
- url=f'http://127.0.0.1:{args.port}/'
-print(f'Paint Arena server is ready on port {args.port}', flush=True)
-print('Choose player count, teams, controllers, and AI personalities in your browser.', flush=True)
-print('Keep this process running while playing.', flush=True)
- try:server.serve_forever()
- except KeyboardInterrupt:pass
- finally:server.server_close()
-if __name__=='__main__':main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        '--port',
+        type=int,
+        default=int(os.environ.get('PORT', '8765'))
+    )
+    args = ap.parse_args()
+
+    try:
+        server = ThreadingHTTPServer(
+            ('0.0.0.0', args.port),
+            Handler
+        )
+    except OSError as e:
+        print(
+            f'ERROR: Could not start the Paint Arena server '
+            f'on port {args.port}: {e}',
+            flush=True
+        )
+        raise
+
+    print(
+        f'Paint Arena server is ready on port {args.port}',
+        flush=True
+    )
+    print(
+        'Choose player count, teams, controllers, and AI personalities '
+        'in your browser.',
+        flush=True
+    )
+    print('Keep this process running while playing.', flush=True)
+
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == '__main__':
+    main()
