@@ -1,0 +1,53 @@
+{
+  "seed": 20261421,
+  "version": "v29",
+  "colors": [
+    "red",
+    "yellow",
+    "green",
+    "blue"
+  ],
+  "profile_names": [
+    "balanced",
+    "balanced",
+    "aggressive",
+    "strategic"
+  ],
+  "winner": "Red",
+  "rounds": 8,
+  "standings": [
+    {
+      "player": "Red",
+      "profile": "Balanced",
+      "rank": null,
+      "points": 84,
+      "energy": 14,
+      "track_tiebreak": 48
+    },
+    {
+      "player": "Blue",
+      "profile": "Strategic",
+      "rank": null,
+      "points": 68,
+      "energy": 9,
+      "track_tiebreak": 38
+    },
+    {
+      "player": "Green",
+      "profile": "Aggressive",
+      "rank": null,
+      "points": 36,
+      "energy": 12,
+      "track_tiebreak": 44
+    },
+    {
+      "player": "Yellow",
+      "profile": "Balanced",
+      "rank": null,
+      "points": 34,
+      "energy": 5,
+      "track_tiebreak": 39
+    }
+  ],
+  "elapsed_seconds": 20.564
+}
