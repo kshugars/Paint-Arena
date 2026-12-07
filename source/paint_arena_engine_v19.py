@@ -56,6 +56,10 @@ class PaintArenaGame:
  def __init__(self,board:sim.HexBoard,players:List[sim.Player],bid_slots:Optional[List[BidSlot]]=None,*,first_player_index:int=0,rng:Optional[random.Random]=None):
   if not 2<=len(players)<=6: raise ValueError("Paint Arena supports 2–6 players")
   self.board=board; self.players=players; self.by_name={p.name:p for p in players}
+  self.round_scoring=getattr(board,"round_scoring",None) or ROUND_SCORING
+  self.special_awards={r:SPECIAL_AWARDS[r] for r in SPECIAL_AWARDS}
+  if getattr(board,"special_rounds",None):
+   self.special_awards={r:SPECIAL_AWARDS[r] for r in board.special_rounds if r in SPECIAL_AWARDS}
   n=len(players)
   default_slots=[BidSlot(i+1,cap) for i,cap in enumerate(slot_capacities(n))]
   self.bid_slots={s.number:s for s in (bid_slots or default_slots)}
@@ -261,7 +265,7 @@ class PaintArenaGame:
   if not choices: return []
   max_len=max(map(len,choices)); choices=[path for path in choices if len(path)==max_len]
   round_no=self.round_index+1
-  active=set(ROUND_SCORING[round_no])
+  active=set(self.round_scoring.get(round_no,{}))
   scoring=[c for c,color in self.board.scoring_colors.items() if color in active]
   profile=getattr(self,"ai_profiles",{}).get(p.name)
   safety=getattr(profile,"safety_weight",0.8); scoring_weight=getattr(profile,"scoring_weight",1.0)
@@ -351,9 +355,9 @@ class PaintArenaGame:
 
  def score_and_cleanup(self):
   if self.phase!="SCORING": raise RuntimeError("Not in scoring phase")
-  rnd=self.round_index+1; awards=ROUND_SCORING[rnd]
+  rnd=self.round_index+1; awards=self.round_scoring.get(rnd,{})
   sim.score_scoring_spaces(self.players,self.board,set(awards),awards)
-  if rnd in SPECIAL_AWARDS: sim.score_special_tracks(self.players,SPECIAL_AWARDS[rnd])
+  if rnd in self.special_awards: sim.score_special_tracks(self.players,self.special_awards[rnd])
   # Killed this round become respawn-ready, but do not re-enter the board now.
   for p in self.players: sim.return_from_respawn(p,self.board,self.occupied())
   # Won bidding cards are discarded; unclaimed cards were returned to deck in finalize.
@@ -439,7 +443,7 @@ def make_simple_plan(game:PaintArenaGame,p:sim.Player,profile:str="balanced"):
       if nxt not in seen and game.board.can_step(pos,nxt,occ):
        seen.add(nxt); np=path0+[nxt]; options.append((nxt,np)); frontier.append((nxt,np))
    if options:
-    scoring=[c for c,col in game.board.scoring_colors.items() if col in ROUND_SCORING[game.round_index+1]]
+    scoring=[c for c,col in game.board.scoring_colors.items() if col in getattr(game,'round_scoring',ROUND_SCORING).get(game.round_index+1,{})]
     max_reachable=max(len(path0) for _,path0 in options)
     longest=[item for item in options if len(item[1])==max_reachable]
     dest,path=max(longest,key=lambda item:(item[0] in scoring,-min([sim.hex_distance(item[0],x) for x in scoring],default=99)))

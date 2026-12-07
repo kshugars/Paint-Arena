@@ -1,4 +1,4 @@
-"""Local browser UI for Paint Arena human playtest v2.2. Uses the corrected shared engine and seven AI personalities."""
+"""Local browser UI for Paint Arena human playtest v2.2.11. Uses the corrected shared engine and six board layouts."""
 from __future__ import annotations
 import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os
 from collections import Counter
@@ -47,13 +47,13 @@ HTML=r'''<!doctype html>
 @media(max-width:650px){.bid-slots{grid-template-columns:1fr}.bid-cell{min-height:42px}}
 
 </style></head><body>
-<header><div><h1>PAINT ARENA <span class="pill">HUMAN PLAYTEST</span></h1><small id="gamesubtitle">Configure players and start a game · Corrected AI · 10 personalities · Keep / Bloom / Whirl</small></div><div id="phase" class="statusline">Connecting…</div></header>
+<header><div><h1>PAINT ARENA <span class="pill">HUMAN PLAYTEST</span></h1><small id="gamesubtitle">Configure players and start a game · Corrected AI · 10 personalities · Keep / Bloom / Whirl / Tree / Funnel / Spark</small></div><div id="phase" class="statusline">Connecting…</div></header>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
 <h2>New game setup</h2><p class="muted">Choose 2–6 players, team colors, human or AI control, and an AI personality for each AI player. An all-AI game runs in spectator mode.</p>
-<div class="row" style="margin-bottom:12px"><div class="field"><label for="boardsetup">Board setup</label><select id="boardsetup"><option value="keep">Keep</option><option value="bloom">Bloom</option><option value="whirl">Whirl (recommended 3 players)</option></select></div><div class="field"><label for="playercount">Number of players</label><select id="playercount" onchange="buildSetupRows()"><option value="2">2 players</option><option value="3">3 players</option><option value="4" selected>4 players</option><option value="5">5 players</option><option value="6">6 players</option></select></div><div class="field"><label for="seed">Random seed</label><input id="seed" type="number" value="20261204"></div></div>
+<div class="row" style="margin-bottom:12px"><div class="field"><label for="boardsetup">Board setup</label><select id="boardsetup"><option value="keep">Keep</option><option value="bloom">Bloom</option><option value="whirl">Whirl (recommended 3 players)</option><option value="tree">Tree (recommended 2 players)</option><option value="funnel">Funnel (2–6 players)</option><option value="spark">Spark (recommended 3 players)</option></select></div><div id="boardrecommendation" class="muted" style="font-size:11px;max-width:180px">Keep scoring · 2 or 4 players recommended</div><div class="field"><label for="playercount">Number of players</label><select id="playercount" onchange="buildSetupRows()"><option value="2">2 players</option><option value="3">3 players</option><option value="4" selected>4 players</option><option value="5">5 players</option><option value="6">6 players</option></select></div><div class="field"><label for="seed">Random seed</label><input id="seed" type="number" value="20261204"></div></div>
 <div class="row" style="margin:10px 0"><label><input id="autoexec" type="checkbox" checked> Automatically execute one action per second</label></div><div id="setuprows" class="players"></div><div class="row" style="margin-top:16px"><button class="primary" onclick="startGame()">Start game</button><span id="setupmsg" class="muted"></span></div>
 </section>
-<main id="gameui" class="hidden"><section class="panel boardpanel"><div class="boardhead"><h2 id="boardtitle">Keep board</h2><div class="row"><label style="display:flex;align-items:center;gap:5px"><input id="showstarts" type="checkbox" checked onchange="renderBoard(state)" title="Show or hide starting-space markings"> Starting spaces</label><label style="display:flex;align-items:center;gap:5px"><input id="showplans" type="checkbox" title="Show or hide AI action planning overlays"> Show AI planning (toggle)</label><span id="round" class="pill">Round — / 8</span></div></div><div class="muted" style="font-size:12px;margin:4px 0 8px">Starting spaces: <span style="color:#f4d36b">team-colored dashed edge + S marker</span> · Ability rings: <span style="color:#ef4444">Red Stamina</span> · <span style="color:#22c55e">Green Accuracy</span> · <span style="color:#f97316">Orange Sneaky</span> · <span style="color:#3b82f6">Blue Smart</span> · <span style="color:#eab308">Yellow Fast</span> · <span style="color:#a855f7">Purple Dodge</span></div><div id="actionnotice" class="pill" style="display:block;margin:0 0 8px">Waiting for action…</div><div class="boardwrap"><svg id="board" viewBox="0 0 900 680" role="img" aria-label="Paint Arena hex board"></svg></div><div class="instructions">Click a unit to inspect it. During movement, highlighted hexes are legal destinations—click one to move there. During execution, the game pauses before every action; use “Resolve next action” to advance one action at a time. Scoring spaces are tinted; barrels are brown. Starting spaces have a subtle team-colored dashed outline and an “S” marker; toggle them above the board.</div></section>
+<main id="gameui" class="hidden"><section class="panel boardpanel"><div class="boardhead"><h2 id="boardtitle">Keep board</h2><div class="row"><button id="newgame" onclick="newGame()" disabled>New game</button><label style="display:flex;align-items:center;gap:5px"><input id="showstarts" type="checkbox" checked onchange="renderBoard(state)" title="Show or hide starting-space markings"> Starting spaces</label><label style="display:flex;align-items:center;gap:5px"><input id="showplans" type="checkbox" title="Show or hide AI action planning overlays"> Show AI planning (toggle)</label><span id="round" class="pill">Round — / 8</span></div></div><div class="muted" style="font-size:12px;margin:4px 0 8px">Starting spaces: <span style="color:#f4d36b">team-colored dashed edge + S marker</span> · Ability rings: <span style="color:#ef4444">Red Stamina</span> · <span style="color:#22c55e">Green Accuracy</span> · <span style="color:#f97316">Orange Sneaky</span> · <span style="color:#3b82f6">Blue Smart</span> · <span style="color:#eab308">Yellow Fast</span> · <span style="color:#a855f7">Purple Dodge</span></div><div id="actionnotice" class="pill" style="display:block;margin:0 0 8px">Waiting for action…</div><div class="boardwrap"><svg id="board" viewBox="0 0 900 680" role="img" aria-label="Paint Arena hex board"></svg></div><div class="instructions">Click a unit to inspect it. During movement, highlighted hexes are legal destinations—click one to move there. During execution, the game pauses before every action; use “Resolve next action” to advance one action at a time. Scoring spaces are tinted; barrels are brown. Starting spaces have a subtle team-colored dashed outline and an “S” marker; toggle them above the board.</div></section>
 <aside class="side"><section class="panel wide"><h2>Standings & resources</h2><div id="players" class="players"></div></section>
 <section class="panel wide"><h2>Scoring schedule</h2><div id="scoringschedule" class="unitlist muted">Scoring schedule loads with the game.</div></section><section class="panel wide"><h2>Selected unit</h2><div id="unitinfo" class="muted">Select a unit on the board.</div></section>
 <section class="panel prompt wide" id="promptpanel"><h2 id="prompttitle">Waiting for game</h2><div id="promptbody" class="promptbody"><span class="muted">The game is starting…</span></div></section>
@@ -66,11 +66,12 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const allColors=['blue','red','yellow','green','orange','white'];
 const profileLabels={ledger_claude:'Ledger (Claude)',tempoanchor_grok:'TempoAnchor (Grok)',vanguard_tempo:'Vanguard Tempo (Gemini)'};
 const abilityColors={STAMINA:'#ef4444',ACCURACY:'#22c55e',SNEAKY:'#f97316',SMART:'#3b82f6',FAST:'#eab308',DODGE:'#a855f7'};
-function buildSetupRows(){let n=Number($('playercount').value),root=$('setuprows'),defaults=n===2?['blue','green']:['blue','red','yellow','green','orange','white'];let rows='';for(let i=0;i<n;i++){let color=defaults[i];let ctl=i===0?'human':'ai';let prof=['aggressive','strategic','balanced'][Math.max(0,i-1)%3];rows+=`<div class="player" style="border-left-color:${colors[color]};min-width:0"><strong>Player ${i+1}</strong><div class="field"><label>Team color</label><select id="team${i}" onchange="updateSetupColor()">${allColors.map(c=>`<option value="${c}" ${c===color?'selected':''}>${c[0].toUpperCase()+c.slice(1)}</option>`).join('')}</select></div><div class="field"><label>Control</label><select id="control${i}" onchange="toggleProfile(${i})"><option value="human" ${ctl==='human'?'selected':''}>Human</option><option value="ai" ${ctl==='ai'?'selected':''}>AI</option></select></div><div class="field" id="profilewrap${i}" ${ctl==='human'?'style="opacity:.4"':''}><label>AI personality</label><select id="profile${i}" ${ctl==='human'?'disabled':''}><option value="aggressive" ${prof==='aggressive'?'selected':''}>Aggressive</option><option value="strategic" ${prof==='strategic'?'selected':''}>Strategic</option><option value="balanced" ${prof==='balanced'?'selected':''}>Balanced</option><option value="specialist">Specialist</option><option value="defensive">Defensive</option><option value="opportunistic">Opportunistic</option><option value="energy efficient">Energy Efficient</option><option value="ledger_claude">Ledger (Claude)</option><option value="tempoanchor_grok">TempoAnchor (Grok)</option><option value="vanguard_tempo">Vanguard Tempo (Gemini)</option></select></div></div>`;}root.innerHTML=rows;}
+function updateBoardRecommendation(){const b=$('boardsetup').value;const notes={keep:'Keep scoring · 2 or 4 players recommended',bloom:'Bloom scoring · player counts 2–6',whirl:'Whirl scoring · recommended 3 players',tree:'Tree scoring · recommended 2 players',funnel:'Funnel scoring · player counts 2–6',spark:'Spark scoring · recommended 3 players'};if($('boardrecommendation'))$('boardrecommendation').textContent=notes[b]||'';}
+ function buildSetupRows(){let n=Number($('playercount').value),root=$('setuprows'),defaults=n===2?['blue','green']:['blue','red','yellow','green','orange','white'];let rows='';for(let i=0;i<n;i++){let color=defaults[i];let ctl=i===0?'human':'ai';let prof=['aggressive','strategic','balanced'][Math.max(0,i-1)%3];rows+=`<div class="player" style="border-left-color:${colors[color]};min-width:0"><strong>Player ${i+1}</strong><div class="field"><label>Team color</label><select id="team${i}" onchange="updateSetupColor()">${allColors.map(c=>`<option value="${c}" ${c===color?'selected':''}>${c[0].toUpperCase()+c.slice(1)}</option>`).join('')}</select></div><div class="field"><label>Control</label><select id="control${i}" onchange="toggleProfile(${i})"><option value="human" ${ctl==='human'?'selected':''}>Human</option><option value="ai" ${ctl==='ai'?'selected':''}>AI</option></select></div><div class="field" id="profilewrap${i}" ${ctl==='human'?'style="opacity:.4"':''}><label>AI personality</label><select id="profile${i}" ${ctl==='human'?'disabled':''}><option value="aggressive" ${prof==='aggressive'?'selected':''}>Aggressive</option><option value="strategic" ${prof==='strategic'?'selected':''}>Strategic</option><option value="balanced" ${prof==='balanced'?'selected':''}>Balanced</option><option value="specialist">Specialist</option><option value="defensive">Defensive</option><option value="opportunistic">Opportunistic</option><option value="energy efficient">Energy Efficient</option><option value="ledger_claude">Ledger (Claude)</option><option value="tempoanchor_grok">TempoAnchor (Grok)</option><option value="vanguard_tempo">Vanguard Tempo (Gemini)</option></select></div></div>`;}root.innerHTML=rows;}
 function toggleProfile(i){let ai=$('control'+i).value==='ai';$('profile'+i).disabled=!ai;$('profilewrap'+i).style.opacity=ai?'1':'.4';}
 function updateSetupColor(){let n=Number($('playercount').value);for(let i=0;i<n;i++){let c=$('team'+i).value;$('team'+i).closest('.player').style.borderLeftColor=colors[c];}}
-async function startGame(){let n=Number($('playercount').value),players=[];for(let i=0;i<n;i++)players.push({color:$('team'+i).value,control:$('control'+i).value,profile:$('profile'+i).value});let colorsUsed=players.map(p=>p.color);if(new Set(colorsUsed).size!==n){$('setupmsg').textContent='Each player must have a different team color.';return;}if(n===2){let pair=colorsUsed.slice().sort().join(',');if(![['blue','green'],['red','yellow'],['orange','white']].some(x=>x.slice().sort().join(',')===pair)){$('setupmsg').textContent='For 2 players, choose an opposing pair: Blue/Green, Red/Yellow, or Orange/White.';return;}}$('setupmsg').textContent='Starting game…';let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:$('boardsetup').value,seed:Number($('seed').value)||20261204,auto_execute:$('autoexec').checked})});let j=await r.json();if(!r.ok){$('setupmsg').textContent=j.error||'Could not start game.';return;}$('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('gamesubtitle').textContent=players.map((p,i)=>`${p.color[0].toUpperCase()+p.color.slice(1)} ${p.control==='human'?'Human':(profileLabels[p.profile]||p.profile)}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · Corrected AI';$('boardtitle').textContent=({keep:'Keep',bloom:'Bloom',whirl:'Whirl'}[$('boardsetup').value]||'Keep')+' board';poll();}
-buildSetupRows();
+async function startGame(){let n=Number($('playercount').value),players=[];for(let i=0;i<n;i++)players.push({color:$('team'+i).value,control:$('control'+i).value,profile:$('profile'+i).value});let colorsUsed=players.map(p=>p.color);if(new Set(colorsUsed).size!==n){$('setupmsg').textContent='Each player must have a different team color.';return;}if(n===2){let pair=colorsUsed.slice().sort().join(',');if(![['blue','green'],['red','yellow'],['orange','white']].some(x=>x.slice().sort().join(',')===pair)){$('setupmsg').textContent='For 2 players, choose an opposing pair: Blue/Green, Red/Yellow, or Orange/White.';return;}}$('setupmsg').textContent='Starting game…';let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:$('boardsetup').value,seed:Number($('seed').value)||20261204,auto_execute:$('autoexec').checked})});let j=await r.json();if(!r.ok){$('setupmsg').textContent=j.error||'Could not start game.';return;}$('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('gamesubtitle').textContent=players.map((p,i)=>`${p.color[0].toUpperCase()+p.color.slice(1)} ${p.control==='human'?'Human':(profileLabels[p.profile]||p.profile)}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · Corrected AI';$('boardtitle').textContent=({keep:'Keep',bloom:'Bloom',whirl:'Whirl',tree:'Tree',funnel:'Funnel',spark:'Spark'}[$('boardsetup').value]||'Keep')+' board';poll();}
+buildSetupRows();$('boardsetup').addEventListener('change',updateBoardRecommendation);updateBoardRecommendation();
 function renderBoard(s){const svg=$('board');let cells=s.board.cells;let qmin=Math.min(...cells.map(p=>p[0])),qmax=Math.max(...cells.map(p=>p[0])),rmin=Math.min(...cells.map(p=>p[1])),rmax=Math.max(...cells.map(p=>p[1]));
  const pts=cells.map(([q,r])=>[Math.sqrt(3)*(q+r/2),1.5*r]);let xmin=Math.min(...pts.map(p=>p[0])),xmax=Math.max(...pts.map(p=>p[0])),ymin=Math.min(...pts.map(p=>p[1])),ymax=Math.max(...pts.map(p=>p[1]));let scale=Math.min(790/(xmax-xmin+2),590/(ymax-ymin+2));let X=x=>450+(x-(xmin+xmax)/2)*scale,Y=y=>340+(y-(ymin+ymax)/2)*scale;
  let out='<defs><marker id="shotArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L7,3 z" fill="#ffffff"/></marker></defs>';const movePrompt=s.prompt&&s.prompt.kind==='move'?s.prompt.data:null;const movePaths=movePrompt?movePrompt.paths:[];const destinations=new Set(movePaths.filter(p=>p.length).map(p=>p[p.length-1].join(',')));const grenadePrompt=s.prompt&&s.prompt.kind==='grenade'?s.prompt.data:null;const grenadeCells=new Set((grenadePrompt?.positions||[]).map(p=>p.join(',')));const grenadeChoice=grenadePrompt&&window.grenadePreview?window.grenadePreview:null;for(const [q,r] of cells){let x=X(Math.sqrt(3)*(q+r/2)),y=Y(1.5*r),sc=s.board.scoring[`${q},${r}`],bar=s.board.barrels.includes(`${q},${r}`),key=`${q},${r}`,valid=destinations.has(key),grenadeValid=grenadeCells.has(key);let cl='hex'+(sc?' scoring-'+sc.toLowerCase():'')+(bar?' barrel':'')+(selected&&selected.pos&&selected.pos[0]===q&&selected.pos[1]===r?' selected':'')+((valid||grenadeValid)?' valid':'');let click=valid?` onclick="chooseMoveAt(${q},${r})"`:grenadeValid?` onclick="chooseGrenadeAt(${q},${r})"`:'';out+=`<polygon class="${cl}" data-pos="${key}"${click} points="${Array.from({length:6},(_,i)=>`${x+scale*.99*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.99*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}"><title>${key}${valid?' · legal destination':''}</title></polygon>`;}
@@ -92,6 +93,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;let qmin=Ma
  }
  // Draw fixed wall edges between neighboring hexes.
  for(const edge of (s.board.walls||[])){let a=edge[0],b=edge[1],ax=X(Math.sqrt(3)*(a[0]+a[1]/2)),ay=Y(1.5*a[1]),bx=X(Math.sqrt(3)*(b[0]+b[1]/2)),by=Y(1.5*b[1]);let mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line class="wallline" x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50}"/>`;}
+  for(const item of (s.board.perimeter_walls||[])){const [q,r]=item[0],edge=Number(item[1]),cx=X(Math.sqrt(3)*(q+r/2)),cy=Y(1.5*r),ang=i=>Math.PI/3*i-Math.PI/6;const x1=cx+scale*.99*Math.cos(ang(edge)),y1=cy+scale*.99*Math.sin(ang(edge)),x2=cx+scale*.99*Math.cos(ang((edge+1)%6)),y2=cy+scale*.99*Math.sin(ang((edge+1)%6));out+=`<line class="wallline" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
  // Unit markers, offset slightly if multiple share a cell
  for(const p of s.players)for(const u of p.units){if(!u.position)continue;let [q,r]=u.position,x=X(Math.sqrt(3)*(q+r/2)),y=Y(1.5*r);let same=s.players.flatMap(pp=>pp.units.map(uu=>({...uu,color:pp.color,owner:pp.name}))).filter(uu=>uu.position&&uu.position[0]===q&&uu.position[1]===r);let idx=same.findIndex(uu=>uu.owner===p.name&&uu.number===u.number);let ang=2*Math.PI*idx/Math.max(1,same.length),ox=same.length>1?Math.cos(ang)*scale*.18:0,oy=same.length>1?Math.sin(ang)*scale*.18:0;let rad=scale*.50;let shotPrompt=s.prompt&&s.prompt.kind==='shot'?s.prompt.data:null;let shotIndex=shotPrompt?shotPrompt.targets.findIndex(t=>t.player===p.name&&t.unit===u.number):-1;let isPlanUnit=s.prompt&&s.prompt.kind==='plan'&&s.prompt.data.player===p.name;let unitClick=shotIndex>=0?`chooseShotAt('${esc(p.name)}',${u.number})`:isPlanUnit?`assignPlanUnit(${u.number})`:`selectUnit('${esc(p.name)}',${u.number})`;let shotStyle=shotIndex>=0?'stroke:#ffe08a;stroke-width:5;filter:drop-shadow(0 0 5px #ffd76b);':'';out+=`<circle class="unit" cx="${x+ox}" cy="${y+oy}" r="${rad}" fill="${colors[p.color]}" onclick="${unitClick}" style="cursor:pointer;${shotStyle}"/>`;let ability=String(u.ability||'').toUpperCase(),ring=abilityColors[ability];if(ring)out+=`<circle class="abilityring" cx="${x+ox}" cy="${y+oy}" r="${rad+5}" stroke="${ring}"/>`;out+=`<text class="unitlabel" x="${x+ox}" y="${y+oy}">${u.number}</text>`;}
  // Planning preview: show each assigned card beside its unit on the board.
@@ -209,14 +211,15 @@ function updatePlanOptions(){
 function submitPlan(){let actions=[];for(let i=0;i<state.prompt.data.action_count;i++){let card=$('pc'+i).value,unit=Number($('pu'+i).value);if(!card){$('planstatus').textContent=`Choose a card for Action ${i+1}.`;return;}actions.push({card,unit});}let counts={};for(let a of actions)counts[a.unit]=(counts[a.unit]||0)+1;if(Object.values(counts).some(n=>n>2)){$('planstatus').textContent='A unit may receive at most two actions.';return;}answer({actions});}
 function previewGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);window.grenadePreview=[q,r];if(state)renderBoard(state);}
 function submitGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);answer({position:[q,r]});}
-function render(s){state=s;$('phase').textContent=s.phase;$('round').textContent=`Round ${s.round_index+1} / 8`+(s.game_over?' · Complete':'');renderBoard(s);renderPlayers(s);renderScoringSchedule(s);renderPrompt(s.prompt);if(s.visual){let v=s.visual;$('actionnotice').textContent=v.kind==='shot'?(v.stage==='aim'?`${v.player}: lining up shot${v.target?' · '+v.target:''}`:v.stage==='dice'?`${v.player}: DICE ${v.faces.map(f=>f==='BLANK'?'🔴 '+f:f).join(' · ')}`:`${v.player}: ${v.hit?'HIT':'MISS'}${v.target?' · '+v.target:''}`):v.kind==='move'?`${v.player}: movement path`:v.kind==='grenade'?(v.stage==='land'?`${v.player}: grenade landed`:v.stage==='target'?`${v.player}: grenade → ${v.target}`:v.stage==='dice'?`${v.target}: DICE ${v.faces.map(f=>f==='BLANK'?'🔴 '+f:f).join(' · ')}`:`${v.player}: ${v.hit?'HIT':'MISS'} · ${v.target}`):v.kind==='notice'?`${v.player}: ${v.detail}`:`${v.player}: ${v.card} · Unit ${v.unit} · ${v.detail}`;}else if(s.phase==='EXECUTION')$('actionnotice').textContent='Execution in progress';$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');if(selected){let p=s.players.find(x=>x.name===selected.owner),u=p&&p.units.find(x=>x.number===selected.number);if(u)selectUnit(selected.owner,selected.number);}}
-async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch('/api/state',{cache:'no-store'});render(await r.json());}catch(e){$('phase').textContent='Server disconnected';}finally{pollInFlight=false;}}
+function render(s){state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=!s.finished;$('round').textContent=`Round ${s.round_index+1} / 8`+(s.game_over?' · Complete':'');renderBoard(s);renderPlayers(s);renderScoringSchedule(s);renderPrompt(s.prompt);if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}if(s.visual){let v=s.visual;$('actionnotice').textContent=v.kind==='shot'?(v.stage==='aim'?`${v.player}: lining up shot${v.target?' · '+v.target:''}`:v.stage==='dice'?`${v.player}: DICE ${v.faces.map(f=>f==='BLANK'?'🔴 '+f:f).join(' · ')}`:`${v.player}: ${v.hit?'HIT':'MISS'}${v.target?' · '+v.target:''}`):v.kind==='move'?`${v.player}: movement path`:v.kind==='grenade'?(v.stage==='land'?`${v.player}: grenade landed`:v.stage==='target'?`${v.player}: grenade → ${v.target}`:v.stage==='dice'?`${v.target}: DICE ${v.faces.map(f=>f==='BLANK'?'🔴 '+f:f).join(' · ')}`:`${v.player}: ${v.hit?'HIT':'MISS'} · ${v.target}`):v.kind==='notice'?`${v.player}: ${v.detail}`:`${v.player}: ${v.card} · Unit ${v.unit} · ${v.detail}`;}else if(s.phase==='EXECUTION')$('actionnotice').textContent='Execution in progress';$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');if(selected){let p=s.players.find(x=>x.name===selected.owner),u=p&&p.units.find(x=>x.number===selected.number);if(u)selectUnit(selected.owner,selected.number);}}
+async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;selected=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('setupmsg').textContent='Ready for a new game.';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
+ async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch('/api/state',{cache:'no-store'});render(await r.json());}catch(e){$('phase').textContent='Server disconnected';}finally{pollInFlight=false;}}
 $('showplans').addEventListener('change',()=>{if(state)renderBoard(state);});setInterval(poll,750);poll();
 </script></body></html>'''
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None
+  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.stage='IDLE'; self.worker_active=False
  def ask(self,kind,title,data):
   with self.cv:
    self.prompt={'kind':kind,'title':title,'data':data,'created':time.time()}; self.answer=None; self.cv.notify_all()
@@ -226,7 +229,7 @@ class Bridge:
  def snapshot(self):
   with self.cv:
    g=self.game; prompt=self.prompt; err=self.error; finished=self.finished; visual=self.visual; auto_execute=self.auto_execute
-  if g is None:return {'phase':'STARTING','round_index':0,'players':[],'board':{'cells':[],'scoring':{},'barrels':[]},'events':[],'visual':None,'ai_plans':[],'prompt':prompt,'game_over':False,'error':err}
+  if g is None:return {'phase':'STARTING','round_index':0,'players':[],'board':{'cells':[],'scoring':{},'barrels':[]},'events':[],'visual':None,'ai_plans':[],'prompt':prompt,'game_over':False,'error':err,'stage':self.stage,'finished':finished}
   players=[]
   for p in g.players:
    prof=g.ai_profiles.get(p.name);profile_name=prof.name if prof else getattr(g,'agent_labels',{}).get(p.name,'Human')
@@ -242,11 +245,13 @@ class Bridge:
     unit_rows.append({'number':u.number,'position':pos,'ability':u.ability,'alive':u.alive})
    players.append({'name':p.name,'color':p.color,'profile':profile_name,'points':p.points,'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track,'units':unit_rows})
   schedule=[]
+  scoring_by_round=getattr(g.board,'round_scoring_display',None) or getattr(g,'round_scoring',h.ENGINE.ROUND_SCORING)
+  special_by_round=getattr(g,'special_awards',h.ENGINE.SPECIAL_AWARDS)
   for rnd in range(1,9):
-   awards=h.ENGINE.ROUND_SCORING.get(rnd,{})
-   special=h.ENGINE.SPECIAL_AWARDS.get(rnd,[])
+   awards=scoring_by_round.get(rnd,{})
+   special=special_by_round.get(rnd,[])
    schedule.append({'round':rnd,'colors':[{'color':c,'value':v} for c,v in awards.items()],'special':special})
-  return {'phase':('COMPLETE' if (g.game_over or finished) else g.phase),'round_index':g.round_index,'scoring_schedule':schedule,'players':players,'board':{'cells':[list(x) for x in sorted(g.board.cells)],'scoring':{f'{q},{r}':c for (q,r),c in g.board.scoring_colors.items()},'barrels':[f'{q},{r}' for q,r in g.board.barrels],'walls':[[list(a),list(b)] for a,b in sorted(g.board.walls)],'starting_spaces':{color:[list(pos) for pos in sorted(positions)] for color,positions in g.board.starting_spaces.items()}},'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in g.events[-40:]],'visual':(visual if visual and time.time()<visual.get('expires',0) else None),'auto_execute':auto_execute,'ai_plans':([{'player':p.name,'unit':u,'cards':[a.card for a in g.plans[p.name] if a.unit_number==u]} for p in g.players if p.name in g.ai_profiles or p.name in getattr(g,'external_agent_names',set()) for u in sorted({a.unit_number for a in g.plans[p.name]})] if g.phase in ('EXECUTION','SCORING') else []),'prompt':prompt,'game_over':g.game_over or finished,'error':err,'seed':self.seed,'log_path':self.log_path}
+  return {'phase':('COMPLETE' if (g.game_over or finished) else g.phase),'round_index':g.round_index,'scoring_schedule':schedule,'players':players,'board':{'cells':[list(x) for x in sorted(g.board.cells)],'scoring':{f'{q},{r}':c for (q,r),c in g.board.scoring_colors.items()},'barrels':[f'{q},{r}' for q,r in g.board.barrels],'walls':[[list(a),list(b)] for a,b in sorted(g.board.walls)],'perimeter_walls':[[list(cell),int(edge_index)] for cell,edge_index in getattr(g.board,'perimeter_walls',[])],'starting_spaces':{color:[list(pos) for pos in sorted(positions)] for color,positions in g.board.starting_spaces.items()}},'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in g.events[-40:]],'visual':(visual if visual and time.time()<visual.get('expires',0) else None),'auto_execute':auto_execute,'ai_plans':([{'player':p.name,'unit':u,'cards':[a.card for a in g.plans[p.name] if a.unit_number==u]} for p in g.players if p.name in g.ai_profiles or p.name in getattr(g,'external_agent_names',set()) for u in sorted({a.unit_number for a in g.plans[p.name]})] if g.phase in ('EXECUTION','SCORING') else []),'prompt':prompt,'game_over':g.game_over or finished,'error':err,'seed':self.seed,'log_path':self.log_path,'stage':self.stage,'finished':finished}
  def submit(self,answer):
   with self.cv:
    if not self.prompt: return False,'No decision is currently waiting.'
@@ -309,11 +314,19 @@ def human_grenade(game,unit):
  return pos
 
 def game_worker(config,seed):
+ def set_stage(stage):
+  with B.cv:
+   B.stage=stage
+   B.cv.notify_all()
+  print(f'[Paint Arena] {stage}',flush=True)
  try:
-  rng=random.Random(seed);board_name=config.get('board','keep').lower();layout_file={'keep':'keep_board_setup_v14.json','bloom':'bloom_board_setup_v1.json','whirl':'whirl_board_setup_v1.json'}.get(board_name);
+  set_stage('WORKER_STARTED')
+  rng=random.Random(seed);board_name=config.get('board','keep').lower();layout_file={'keep':'keep_board_setup_v14.json','bloom':'bloom_board_setup_v1.json','whirl':'whirl_board_setup_v1.json','tree':'tree_board_setup_v1.json','funnel':'funnel_board_setup_v1.json','spark':'spark_board_setup_v1.json'}.get(board_name);
   if not layout_file: raise ValueError('Unknown board setup: '+board_name)
+  set_stage(f'LOADING_BOARD:{board_name}')
   layout=h.SIM.load_keep_layout_json(str(HERE/layout_file))
-  board=h.SIM.HexBoard(cells=layout.cells,walls=layout.walls,barrels=layout.barrels,scoring_colors=layout.scoring_colors,starting_spaces=layout.starting_spaces)
+  board=h.SIM.HexBoard(cells=layout.cells,walls=layout.walls,barrels=layout.barrels,scoring_colors=layout.scoring_colors,starting_spaces=layout.starting_spaces,perimeter_walls=layout.perimeter_walls,round_scoring=layout.round_scoring,round_scoring_display=layout.round_scoring_display,special_rounds=layout.special_rounds,recommended_players=layout.recommended_players,symmetry=layout.symmetry)
+  set_stage('BOARD_LOADED:CREATING_PLAYERS')
   specs=config['players']; n=len(specs)
   if n not in (2,3,4,5,6): raise ValueError('Choose between 2 and 6 players.')
   colors=[x['color'].lower() for x in specs]
@@ -344,12 +357,14 @@ def game_worker(config,seed):
    if key=='vanguard_tempo': external_agents[name]=vanguard_module.VanguardTempo()
    elif key=='ledger_claude': external_agents[name]=claude_module
    elif key=='tempoanchor_grok': external_agents[name]=grok_module
+  set_stage('CREATING_GAME_ENGINE')
   game=h.ENGINE.PaintArenaGame(board,players,rng=rng);game.ai_profiles=profiles;game.vanguard_names=set(vanguard_names);game.external_agent_names=set(external_names);game.agent_labels={name:EXTERNAL_AGENT_LABELS[key] for name,key in external_profiles.items()};game.external_agents=external_agents;game.agent_versions={name:(vanguard_module.AGENT_VERSION if key=='vanguard_tempo' else grok_module.get_agent_diagnostics().get('version','submitted') if key=='tempoanchor_grok' else 'submitted') for name,key in external_profiles.items()};game.card_value_log=[];game.plan_diagnostic_log=[]
   vanguard_agent=external_agents.get(next(iter(vanguard_names))) if vanguard_names else None
   if vanguard_agent is not None:vanguard_agent.install(game,vanguard_names)
   game_id=datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'_'+uuid.uuid4().hex[:8]
   game_log_path=str(Path('playtest_logs')/f'PaintArena_{game_id}_{board_name.title()}_{n}P.json')
-  with B.cv:B.game=game;B.cv.notify_all()
+  with B.cv:B.game=game;B.stage='GAME_READY';B.cv.notify_all()
+  print('[Paint Arena] GAME_READY',flush=True)
   def choose_move(this,player,unit,card):
    if player.name in human_names:return human_move(this,player,unit,card)
    return original_move(player,unit,card)
@@ -441,6 +456,7 @@ def game_worker(config,seed):
    return result
   game._execute_action=__import__('types').MethodType(step_execute,game)
   for _ in range(8):
+   set_stage(f'ROUND_{_+1}_START')
    # Same calibrated v2.8 bidding policy for AI seats; human seats choose interactively.
    game.begin_bidding();game._v26_profiles=dict(legacy_profiles);queue=list(game.bidding_order());turns=0
    while not game.bidding_complete():
@@ -479,9 +495,21 @@ def game_worker(config,seed):
   if game.game_over:save_configured_log(game,seed,B.log_path,board_name,game_id)
  except Exception as e:
   import traceback
-  with B.cv:B.error=f'{type(e).__name__}: {e}\n'+traceback.format_exc();B.cv.notify_all()
+  details=f'{type(e).__name__}: {e}\\n'+traceback.format_exc()
+  print('[Paint Arena] WORKER_ERROR\\n'+details,flush=True)
+  with B.cv:
+   B.error=details
+   B.started=False
+   B.stage='ERROR'
+   B.cv.notify_all()
  finally:
-  with B.cv:B.finished=True;B.prompt=None;B.cv.notify_all()
+  with B.cv:
+   B.finished=True
+   B.worker_active=False
+   B.prompt=None
+   if B.stage!='ERROR': B.stage='FINISHED'
+   B.cv.notify_all()
+  print(f'[Paint Arena] WORKER_EXIT stage={B.stage}',flush=True)
 
 def save_configured_log(game,seed,path,board_name='unknown',game_id=None):
  payload={'game_id':game_id,'board':board_name,'player_count':len(game.players),'created_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'seed':seed,'ai_version':'2.8','agent_versions':{game.agent_labels[name]:game.agent_versions.get(name,'submitted') for name in getattr(game,'external_agent_names',set())},'players':[{'name':p.name,'color':p.color,'control':'human' if p.name not in game.ai_profiles and p.name not in getattr(game,'external_agent_names',set()) else 'ai','profile':game.ai_profiles[p.name].name if p.name in game.ai_profiles else getattr(game,'agent_labels',{}).get(p.name)} for p in game.players],'rounds_completed':game.round_index,'status':'complete' if game.game_over else 'in_progress','winner':(game.winner().name if game.game_over and game.winner() else ('TIE' if game.game_over else None)),'standings':[{'player':p.name,'color':p.color,'points':p.points,'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track} for p in game.standings()],'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in game.events],
@@ -499,60 +527,99 @@ class Handler(BaseHTTPRequestHandler):
   else:self._json({'error':'Not found'},404)
  def do_POST(self):
   try:
-   n=int(self.headers.get('Content-Length','0'));payload=json.loads(self.rfile.read(n) or b'{}')
+   n=int(self.headers.get('Content-Length','0'))
+   payload=json.loads(self.rfile.read(n) or b'{}')
    if self.path=='/api/start':
     with B.cv:
-     if B.started:self._json({'error':'A game has already been started. Restart the server to configure another game.'},409);return
+     if B.started or B.worker_active:
+      self._json({'error':'A game is already running or has finished. Use New game to return to setup.'},409)
+      return
      specs=payload.get('players',[])
-     if len(specs) not in (2,3,4,5,6):self._json({'error':'Choose between 2 and 6 players.'},400);return
-     if payload.get('board','keep').lower() not in ('keep','bloom','whirl'):self._json({'error':'Choose Keep, Bloom, or Whirl.'},400);return
-     if any(x.get('control') not in ('human','ai') or (x.get('profile','').lower() not in h.PROFILES and x.get('profile','').lower() not in EXTERNAL_AGENT_LABELS) or x.get('color') not in ('blue','red','yellow','green','orange','white') for x in specs):self._json({'error':'Invalid player configuration.'},400);return
-     B.started=True;B.seed=int(payload.get('seed',20261204));B.auto_execute=bool(payload.get('auto_execute',True));B.config={'players':specs,'board':payload.get('board','keep')}
-    threading.Thread(target=game_worker,args=(B.config,B.seed),daemon=True).start();self._json({'ok':True});return
-   if self.path!='/api/answer':self._json({'error':'Not found'},404);return
-   ok,msg=B.submit(payload);self._json({'ok':ok,'message':msg},200 if ok else 409)
-  except Exception as e:self._json({'error':str(e)},400)
+     if len(specs) not in (2,3,4,5,6):
+      self._json({'error':'Choose between 2 and 6 players.'},400)
+      return
+     board_name=payload.get('board','keep').lower()
+     if board_name not in ('keep','bloom','whirl','tree','funnel','spark'):
+      self._json({'error':'Choose Keep, Bloom, Whirl, Tree, Funnel, or Spark.'},400)
+      return
+     if any(x.get('control') not in ('human','ai') or (x.get('profile','').lower() not in h.PROFILES and x.get('profile','').lower() not in EXTERNAL_AGENT_LABELS) or x.get('color') not in ('blue','red','yellow','green','orange','white') for x in specs):
+      self._json({'error':'Invalid player configuration.'},400)
+      return
+     B.started=True
+     B.worker_active=True
+     B.finished=False
+     B.error=None
+     B.game=None
+     B.prompt=None
+     B.answer=None
+     B.visual=None
+     B.stage='STARTING_WORKER'
+     B.seed=int(payload.get('seed',20261204))
+     B.auto_execute=bool(payload.get('auto_execute',True))
+     B.config={'players':specs,'board':board_name}
+    try:
+     worker=threading.Thread(target=game_worker,args=(B.config,B.seed),daemon=True,name='PaintArenaGameWorker')
+     worker.start()
+    except Exception as e:
+     with B.cv:
+      B.started=False
+      B.worker_active=False
+      B.stage='ERROR'
+      B.error=f'Could not start game worker: {e}'
+      B.finished=True
+      B.cv.notify_all()
+     self._json({'error':B.error},500)
+     return
+    self._json({'ok':True})
+    return
+   if self.path=='/api/reset':
+    with B.cv:
+     if B.worker_active:
+      self._json({'error':'The game worker is still active. Wait for it to finish or report an error.'},409)
+      return
+     B.prompt=None
+     B.answer=None
+     B.game=None
+     B.error=None
+     B.finished=False
+     B.seed=20261204
+     B.log_path=None
+     B.config=None
+     B.started=False
+     B.auto_execute=True
+     B.visual=None
+     B.stage='IDLE'
+     B.worker_active=False
+     B.cv.notify_all()
+    self._json({'ok':True})
+    return
+   if self.path!='/api/answer':
+    self._json({'error':'Not found'},404)
+    return
+   ok,msg=B.submit(payload)
+   self._json({'ok':ok,'message':msg},200 if ok else 409)
+  except Exception as e:
+   self._json({'error':str(e)},400)
  def log_message(self,*args):pass
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument(
-        '--port',
-        type=int,
-        default=int(os.environ.get('PORT', '8765'))
-    )
-    args = ap.parse_args()
-
-    try:
-        server = ThreadingHTTPServer(
-            ('0.0.0.0', args.port),
-            Handler
-        )
-    except OSError as e:
-        print(
-            f'ERROR: Could not start the Paint Arena server '
-            f'on port {args.port}: {e}',
-            flush=True
-        )
-        raise
-
-    print(
-        f'Paint Arena server is ready on port {args.port}',
-        flush=True
-    )
-    print(
-        'Choose player count, teams, controllers, and AI personalities '
-        'in your browser.',
-        flush=True
-    )
-    print('Keep this process running while playing.', flush=True)
-
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
-
-if __name__ == '__main__':
-    main()
+ ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=int(os.environ.get('PORT','8765')));args=ap.parse_args()
+ try:
+  server=ThreadingHTTPServer(('0.0.0.0',args.port),Handler)
+ except OSError as e:
+  print(f'ERROR: Could not start the Paint Arena server on port {args.port}: {e}',flush=True)
+  print('Another Paint Arena instance may already be running. Close it or start with a different --port.',flush=True)
+  raise
+ url=f'http://127.0.0.1:{args.port}/'
+ print(f'Paint Arena UI is ready at {url}',flush=True)
+ print('Choose player count, teams, controllers, and AI personalities in your browser.',flush=True)
+ print('Keep this window open while playing. Press Ctrl+C to stop.',flush=True)
+ # Open only after the HTTP server has successfully bound its port.
+ try:
+  webbrowser.open(url)
+ except Exception as e:
+  print(f'Browser could not be opened automatically: {e}',flush=True)
+ try:server.serve_forever()
+ except KeyboardInterrupt:pass
+ finally:server.server_close()
+if __name__=='__main__':main()

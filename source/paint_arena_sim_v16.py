@@ -30,7 +30,7 @@ Confirmed user clarifications:
 
 from dataclasses import dataclass, field
 from collections import Counter
-from typing import Dict, List, Optional, Tuple, Set, Iterable
+from typing import Dict, List, Optional, Tuple, Set, Iterable, Any
 import random
 import json
 
@@ -190,6 +190,12 @@ class HexBoard:
     barrels: Set[Hex] = field(default_factory=set)
     scoring_colors: Dict[Hex, str] = field(default_factory=dict)
     starting_spaces: Dict[str, Set[Hex]] = field(default_factory=dict)
+    perimeter_walls: List[Tuple[Hex, int]] = field(default_factory=list)
+    round_scoring: Dict[int, Dict[str, int]] = field(default_factory=dict)
+    round_scoring_display: Dict[int, Dict[str, int]] = field(default_factory=dict)
+    special_rounds: Set[int] = field(default_factory=set)
+    recommended_players: Any = None
+    symmetry: str = ""
 
     def has_wall_between(self, a: Hex, b: Hex) -> bool:
         if hex_distance(a, b) != 1:
@@ -541,6 +547,12 @@ class BoardLayout:
     starting_spaces: Dict[str, Set[Hex]] = field(default_factory=dict)
     scoring_colors: Dict[Hex, str] = field(default_factory=dict)
     source_reference: str = ""
+    perimeter_walls: List[Tuple[Hex, int]] = field(default_factory=list)
+    round_scoring: Dict[int, Dict[str, int]] = field(default_factory=dict)
+    round_scoring_display: Dict[int, Dict[str, int]] = field(default_factory=dict)
+    special_rounds: Set[int] = field(default_factory=set)
+    recommended_players: Any = None
+    symmetry: str = ""
 
     def validate(self) -> List[str]:
         errors = []
@@ -554,6 +566,11 @@ class BoardLayout:
                 errors.append(f"Wall endpoint outside board: {edge}")
             elif hex_distance(a, b) != 1:
                 errors.append(f"Wall does not connect adjacent hexes: {edge}")
+        for cell, edge_index in self.perimeter_walls:
+            if cell not in self.cells:
+                errors.append(f"Perimeter wall cell outside board: {cell}")
+            if not 0 <= int(edge_index) < 6:
+                errors.append(f"Invalid perimeter edge index on {cell}: {edge_index}")
         for barrel in self.barrels:
             if barrel not in self.cells:
                 errors.append(f"Barrel outside playable board: {barrel}")
@@ -1169,10 +1186,25 @@ def load_keep_layout_json(path: str) -> BoardLayout:
             for color, ids in data["scoring_spaces"].items()
             for cell_id in ids
         },
+        perimeter_walls=[
+            (id_to_hex[item["cell"]], int(item["edge_index"]))
+            for item in data.get("perimeter_walls", [])
+        ],
+        round_scoring={
+            int(rnd): {color: int(points) for color, points in awards.items() if int(points) > 0}
+            for rnd, awards in data.get("round_scoring", {}).items()
+        },
+        round_scoring_display={
+            int(rnd): {color: int(points) for color, points in awards.items()}
+            for rnd, awards in data.get("round_scoring", {}).items()
+        },
+        special_rounds=set(int(rnd) for rnd in data.get("special_rounds", [])),
+        recommended_players=data.get("recommended_players"),
+        symmetry=data.get("symmetry", ""),
     )
     errors = layout.validate()
     if errors:
-        raise ValueError("Invalid Keep JSON: " + "; ".join(errors))
+        raise ValueError("Invalid board JSON: " + "; ".join(errors))
     return layout
 
 
