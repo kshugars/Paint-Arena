@@ -1,6 +1,6 @@
 """Local browser UI for Paint Arena human playtest v2.2. Uses the corrected shared engine and seven AI personalities."""
 from __future__ import annotations
-import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime
+import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os
 from collections import Counter
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -515,22 +515,17 @@ class Handler(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8765);args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--port', type=int, default=int(os.environ.get('PORT', '8765')));args=ap.parse_args()
  try:
-  server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+  server=ThreadingHTTPServer(('0.0.0.0',args.port),Handler)
  except OSError as e:
   print(f'ERROR: Could not start the Paint Arena server on port {args.port}: {e}',flush=True)
   print('Another Paint Arena instance may already be running. Close it or start with a different --port.',flush=True)
   raise
  url=f'http://127.0.0.1:{args.port}/'
- print(f'Paint Arena UI is ready at {url}',flush=True)
- print('Choose player count, teams, controllers, and AI personalities in your browser.',flush=True)
- print('Keep this window open while playing. Press Ctrl+C to stop.',flush=True)
- # Open only after the HTTP server has successfully bound its port.
- try:
-  webbrowser.open(url)
- except Exception as e:
-  print(f'Browser could not be opened automatically: {e}',flush=True)
+print(f'Paint Arena server is ready on port {args.port}', flush=True)
+print('Choose player count, teams, controllers, and AI personalities in your browser.', flush=True)
+print('Keep this process running while playing.', flush=True)
  try:server.serve_forever()
  except KeyboardInterrupt:pass
  finally:server.server_close()
