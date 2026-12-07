@@ -1,0 +1,30 @@
+Paint Arena Graphical Playtest v1.7
+
+New in this version
+- Units with abilities now display a colored ring around their team marker:
+  Red = STAMINA
+  Green = ACCURACY
+  Orange = SNEAKY
+  Blue = SMART
+  Yellow = FAST
+  Purple = DODGE
+- Grenade resolution now displays HIT or MISS beside every unit included in
+  the grenade's resolved results, in addition to the grenade landing marker.
+- Ability ring colors are also explained in a legend above the board.
+
+Preserved
+- Official v2.8 AI and game rules.
+- Graphical bidding, human/AI setup, spectator mode, step-through execution,
+  optional one-action-per-second execution, and existing movement/shot visuals.
+
+Validation
+- Python source compilation passed.
+- Inline JavaScript syntax check passed with Node.
+- Bundled AI-only eight-round self-test passed.
+- Bundled human-seat eight-round integration test passed.
+- ZIP integrity check passed.
+
+Note
+- The bundled test scripts emit a non-fatal spreadsheet-runtime warmup warning
+  from the Python environment on stderr; both tests exit with code 0 and report
+  status=passed.

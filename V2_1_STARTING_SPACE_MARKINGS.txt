@@ -1,0 +1,17 @@
+PAINT ARENA GRAPHICAL PLAYTEST v2.1
+
+Starting-space identification:
+- Added a “Starting spaces” checkbox above the board (on by default).
+- Every starting space is marked with a subtle translucent inset, a dashed outline in that team's color, and a small “S” badge.
+- The markers are drawn beneath the unit pieces, so units remain visible and clickable even when standing on starting spaces.
+- The markings are informational only; all 115 playable spaces retain identical gameplay behavior.
+- The starting-space coordinates are supplied from the board layout data, not inferred from unit positions.
+
+Validation:
+- Python source compilation passed.
+- Inline JavaScript syntax check passed.
+- Bundled AI-only 8-round self-test passed.
+- Bundled human-seat 8-round integration test passed (8 rounds, 418 events).
+- ZIP integrity check passed.
+- No full browser visual-interaction test was performed.
+- Official AI v2.8 and game rules were not changed.
