@@ -1,0 +1,2433 @@
+{
+  "board": "Keep",
+  "version": "setup-transcription-v1.4-user-corrected-wall-edges",
+  "source_reference": "keep_full_board_reference.png (2048x2048, uncropped)",
+  "geometry": {
+    "central_hexagon_spaces": 61,
+    "extensions": 6,
+    "spaces_per_extension": 9,
+    "extension_shape": "4-space inner row + 5-space outer row",
+    "all_spaces_gameplay_equivalent": true,
+    "starting_spaces_are_setup_only": true
+  },
+  "counts": {
+    "playable_spaces": 115,
+    "starting_spaces": 30,
+    "starting_spaces_per_zone": 5,
+    "blue_scoring_spaces": 12,
+    "green_scoring_spaces": 12,
+    "red_scoring_spaces": 7,
+    "barrels": 9,
+    "walls": 12,
+    "edges_per_wall": 3,
+    "total_wall_edges": 36
+  },
+  "starting_spaces": {
+    "green": [
+      "H098",
+      "H099",
+      "H100",
+      "H101",
+      "H102"
+    ],
+    "white": [
+      "H066",
+      "H067",
+      "H068",
+      "H069",
+      "H070"
+    ],
+    "red": [
+      "H075",
+      "H076",
+      "H077",
+      "H078",
+      "H079"
+    ],
+    "blue": [
+      "H084",
+      "H085",
+      "H086",
+      "H087",
+      "H088"
+    ],
+    "orange": [
+      "H093",
+      "H094",
+      "H095",
+      "H096",
+      "H097"
+    ],
+    "yellow": [
+      "H111",
+      "H112",
+      "H113",
+      "H114",
+      "H115"
+    ]
+  },
+  "starting_zone_color_note": "The lower-left outer border is uncolored in the reference; it is provisionally labeled white.",
+  "scoring_spaces": {
+    "blue": [
+      "H003",
+      "H044",
+      "H050",
+      "H024",
+      "H021",
+      "H038",
+      "H018",
+      "H059",
+      "H012",
+      "H041",
+      "H047",
+      "H015"
+    ],
+    "green": [
+      "H017",
+      "H053",
+      "H054",
+      "H020",
+      "H013",
+      "H025",
+      "H009",
+      "H008",
+      "H049",
+      "H037",
+      "H045",
+      "H042"
+    ],
+    "red": [
+      "H030",
+      "H039",
+      "H040",
+      "H032",
+      "H023",
+      "H022",
+      "H031"
+    ]
+  },
+  "barrels": [
+    "H054",
+    "H041",
+    "H031",
+    "H009",
+    "H024",
+    "H038",
+    "H008",
+    "H053",
+    "H021"
+  ],
+  "walls": [
+    {
+      "wall_number": 1,
+      "spaces": [
+        "H008",
+        "H003",
+        "H009",
+        "H004"
+      ],
+      "edge_ids": [
+        [
+          "H008",
+          "H003"
+        ],
+        [
+          "H003",
+          "H009"
+        ],
+        [
+          "H009",
+          "H004"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            1,
+            -3
+          ],
+          [
+            2,
+            -4
+          ]
+        ],
+        [
+          [
+            2,
+            -4
+          ],
+          [
+            2,
+            -3
+          ]
+        ],
+        [
+          [
+            2,
+            -3
+          ],
+          [
+            3,
+            -4
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 2,
+      "spaces": [
+        "H044",
+        "H045",
+        "H051",
+        "H052"
+      ],
+      "edge_ids": [
+        [
+          "H044",
+          "H045"
+        ],
+        [
+          "H045",
+          "H051"
+        ],
+        [
+          "H051",
+          "H052"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            -4,
+            2
+          ],
+          [
+            -3,
+            2
+          ]
+        ],
+        [
+          [
+            -3,
+            2
+          ],
+          [
+            -4,
+            3
+          ]
+        ],
+        [
+          [
+            -4,
+            3
+          ],
+          [
+            -3,
+            3
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 3,
+      "spaces": [
+        "H061",
+        "H060",
+        "H089",
+        "H090"
+      ],
+      "edge_ids": [
+        [
+          "H061",
+          "H060"
+        ],
+        [
+          "H060",
+          "H089"
+        ],
+        [
+          "H089",
+          "H090"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            0,
+            4
+          ],
+          [
+            -1,
+            4
+          ]
+        ],
+        [
+          [
+            -1,
+            4
+          ],
+          [
+            -1,
+            5
+          ]
+        ],
+        [
+          [
+            -1,
+            5
+          ],
+          [
+            -2,
+            5
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 4,
+      "spaces": [
+        "H012",
+        "H013",
+        "H006",
+        "H007"
+      ],
+      "edge_ids": [
+        [
+          "H012",
+          "H013"
+        ],
+        [
+          "H013",
+          "H006"
+        ],
+        [
+          "H006",
+          "H007"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -2
+          ]
+        ],
+        [
+          [
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -3
+          ]
+        ],
+        [
+          [
+            -1,
+            -3
+          ],
+          [
+            0,
+            -3
+          ]
+        ]
+      ],
+      "pattern": "3 user-specified shared edges",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 5,
+      "spaces": [
+        "H018",
+        "H017",
+        "H011",
+        "H010"
+      ],
+      "edge_ids": [
+        [
+          "H018",
+          "H017"
+        ],
+        [
+          "H017",
+          "H011"
+        ],
+        [
+          "H011",
+          "H010"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            4,
+            -2
+          ],
+          [
+            3,
+            -2
+          ]
+        ],
+        [
+          [
+            3,
+            -2
+          ],
+          [
+            4,
+            -3
+          ]
+        ],
+        [
+          [
+            4,
+            -3
+          ],
+          [
+            3,
+            -3
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 6,
+      "spaces": [
+        "H050",
+        "H049",
+        "H056",
+        "H055"
+      ],
+      "edge_ids": [
+        [
+          "H050",
+          "H049"
+        ],
+        [
+          "H049",
+          "H056"
+        ],
+        [
+          "H056",
+          "H055"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 7,
+      "spaces": [
+        "H032",
+        "H031",
+        "H040",
+        "H039"
+      ],
+      "edge_ids": [
+        [
+          "H032",
+          "H031"
+        ],
+        [
+          "H031",
+          "H040"
+        ],
+        [
+          "H040",
+          "H039"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 8,
+      "spaces": [
+        "H054",
+        "H059",
+        "H058"
+      ],
+      "edge_ids": [
+        [
+          "H054",
+          "H059"
+        ],
+        [
+          "H053",
+          "H059"
+        ],
+        [
+          "H053",
+          "H058"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            -1,
+            3
+          ],
+          [
+            -2,
+            4
+          ]
+        ],
+        [
+          [
+            -2,
+            3
+          ],
+          [
+            -2,
+            4
+          ]
+        ],
+        [
+          [
+            -2,
+            3
+          ],
+          [
+            -3,
+            4
+          ]
+        ]
+      ],
+      "pattern": "3 user-specified shared edges",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 9,
+      "spaces": [
+        "H064",
+        "H065",
+        "H004",
+        "H005"
+      ],
+      "edge_ids": [
+        [
+          "H064",
+          "H065"
+        ],
+        [
+          "H065",
+          "H004"
+        ],
+        [
+          "H004",
+          "H005"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            3,
+            -5
+          ],
+          [
+            4,
+            -5
+          ]
+        ],
+        [
+          [
+            4,
+            -5
+          ],
+          [
+            3,
+            -4
+          ]
+        ],
+        [
+          [
+            3,
+            -4
+          ],
+          [
+            4,
+            -4
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 10,
+      "spaces": [
+        "H063",
+        "H062",
+        "H002",
+        "H001"
+      ],
+      "edge_ids": [
+        [
+          "H063",
+          "H062"
+        ],
+        [
+          "H062",
+          "H002"
+        ],
+        [
+          "H002",
+          "H001"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            2,
+            -5
+          ],
+          [
+            1,
+            -5
+          ]
+        ],
+        [
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ]
+        ],
+        [
+          [
+            1,
+            -4
+          ],
+          [
+            0,
+            -4
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 11,
+      "spaces": [
+        "H091",
+        "H092",
+        "H058",
+        "H057"
+      ],
+      "edge_ids": [
+        [
+          "H091",
+          "H092"
+        ],
+        [
+          "H092",
+          "H058"
+        ],
+        [
+          "H058",
+          "H057"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            -3,
+            5
+          ],
+          [
+            -4,
+            5
+          ]
+        ],
+        [
+          [
+            -4,
+            5
+          ],
+          [
+            -3,
+            4
+          ]
+        ],
+        [
+          [
+            -3,
+            4
+          ],
+          [
+            -4,
+            4
+          ]
+        ]
+      ],
+      "pattern": "3-edge Z/backwards-Z zigzag",
+      "user_confirmed": true
+    },
+    {
+      "wall_number": 12,
+      "spaces": [
+        "H023",
+        "H022",
+        "H031",
+        "H030"
+      ],
+      "edge_ids": [
+        [
+          "H023",
+          "H022"
+        ],
+        [
+          "H022",
+          "H031"
+        ],
+        [
+          "H031",
+          "H030"
+        ]
+      ],
+      "edges": [
+        [
+          [
+            1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ]
+      ],
+      "pattern": "3 user-specified shared edges",
+      "user_confirmed": true
+    }
+  ],
+  "cells": [
+    {
+      "id": "H001",
+      "q": 0,
+      "r": -4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        882,
+        1727
+      ]
+    },
+    {
+      "id": "H002",
+      "q": 1,
+      "r": -4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        1654
+      ]
+    },
+    {
+      "id": "H003",
+      "q": 2,
+      "r": -4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": false,
+      "source_image_center_px": [
+        631,
+        1582
+      ]
+    },
+    {
+      "id": "H004",
+      "q": 3,
+      "r": -4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        1509
+      ]
+    },
+    {
+      "id": "H005",
+      "q": 4,
+      "r": -4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        1437
+      ]
+    },
+    {
+      "id": "H006",
+      "q": -1,
+      "r": -3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        1654
+      ]
+    },
+    {
+      "id": "H007",
+      "q": 0,
+      "r": -3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        882,
+        1582
+      ]
+    },
+    {
+      "id": "H008",
+      "q": 1,
+      "r": -3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": true,
+      "source_image_center_px": [
+        756,
+        1509
+      ]
+    },
+    {
+      "id": "H009",
+      "q": 2,
+      "r": -3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": true,
+      "source_image_center_px": [
+        630,
+        1437
+      ]
+    },
+    {
+      "id": "H010",
+      "q": 3,
+      "r": -3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        1364
+      ]
+    },
+    {
+      "id": "H011",
+      "q": 4,
+      "r": -3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        1292
+      ]
+    },
+    {
+      "id": "H012",
+      "q": -2,
+      "r": -2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        1582
+      ]
+    },
+    {
+      "id": "H013",
+      "q": -1,
+      "r": -2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        1509
+      ]
+    },
+    {
+      "id": "H014",
+      "q": 0,
+      "r": -2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        882,
+        1437
+      ]
+    },
+    {
+      "id": "H015",
+      "q": 1,
+      "r": -2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        1364
+      ]
+    },
+    {
+      "id": "H016",
+      "q": 2,
+      "r": -2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        630,
+        1292
+      ]
+    },
+    {
+      "id": "H017",
+      "q": 3,
+      "r": -2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        1219
+      ]
+    },
+    {
+      "id": "H018",
+      "q": 4,
+      "r": -2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        1147
+      ]
+    },
+    {
+      "id": "H019",
+      "q": -3,
+      "r": -1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        1509
+      ]
+    },
+    {
+      "id": "H020",
+      "q": -2,
+      "r": -1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        1437
+      ]
+    },
+    {
+      "id": "H021",
+      "q": -1,
+      "r": -1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": true,
+      "source_image_center_px": [
+        1007,
+        1364
+      ]
+    },
+    {
+      "id": "H022",
+      "q": 0,
+      "r": -1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "red",
+      "barrel": false,
+      "source_image_center_px": [
+        882,
+        1292
+      ]
+    },
+    {
+      "id": "H023",
+      "q": 1,
+      "r": -1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "red",
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        1219
+      ]
+    },
+    {
+      "id": "H024",
+      "q": 2,
+      "r": -1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": true,
+      "source_image_center_px": [
+        630,
+        1147
+      ]
+    },
+    {
+      "id": "H025",
+      "q": 3,
+      "r": -1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        1074
+      ]
+    },
+    {
+      "id": "H026",
+      "q": 4,
+      "r": -1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        1002
+      ]
+    },
+    {
+      "id": "H027",
+      "q": -4,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        1437
+      ]
+    },
+    {
+      "id": "H028",
+      "q": -3,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        1364
+      ]
+    },
+    {
+      "id": "H029",
+      "q": -2,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        1292
+      ]
+    },
+    {
+      "id": "H030",
+      "q": -1,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "red",
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        1219
+      ]
+    },
+    {
+      "id": "H031",
+      "q": 0,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "red",
+      "barrel": true,
+      "source_image_center_px": [
+        882,
+        1147
+      ]
+    },
+    {
+      "id": "H032",
+      "q": 1,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "red",
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        1074
+      ]
+    },
+    {
+      "id": "H033",
+      "q": 2,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        630,
+        1002
+      ]
+    },
+    {
+      "id": "H034",
+      "q": 3,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        930
+      ]
+    },
+    {
+      "id": "H035",
+      "q": 4,
+      "r": 0,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        857
+      ]
+    },
+    {
+      "id": "H036",
+      "q": -4,
+      "r": 1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        1292
+      ]
+    },
+    {
+      "id": "H037",
+      "q": -3,
+      "r": 1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        1219
+      ]
+    },
+    {
+      "id": "H038",
+      "q": -2,
+      "r": 1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": true,
+      "source_image_center_px": [
+        1133,
+        1147
+      ]
+    },
+    {
+      "id": "H039",
+      "q": -1,
+      "r": 1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "red",
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        1074
+      ]
+    },
+    {
+      "id": "H040",
+      "q": 0,
+      "r": 1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "red",
+      "barrel": false,
+      "source_image_center_px": [
+        882,
+        1002
+      ]
+    },
+    {
+      "id": "H041",
+      "q": 1,
+      "r": 1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": true,
+      "source_image_center_px": [
+        756,
+        929
+      ]
+    },
+    {
+      "id": "H042",
+      "q": 2,
+      "r": 1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": false,
+      "source_image_center_px": [
+        630,
+        857
+      ]
+    },
+    {
+      "id": "H043",
+      "q": 3,
+      "r": 1,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        785
+      ]
+    },
+    {
+      "id": "H044",
+      "q": -4,
+      "r": 2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        1147
+      ]
+    },
+    {
+      "id": "H045",
+      "q": -3,
+      "r": 2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        1074
+      ]
+    },
+    {
+      "id": "H046",
+      "q": -2,
+      "r": 2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        1002
+      ]
+    },
+    {
+      "id": "H047",
+      "q": -1,
+      "r": 2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        929
+      ]
+    },
+    {
+      "id": "H048",
+      "q": 0,
+      "r": 2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        882,
+        857
+      ]
+    },
+    {
+      "id": "H049",
+      "q": 1,
+      "r": 2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        785
+      ]
+    },
+    {
+      "id": "H050",
+      "q": 2,
+      "r": 2,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": false,
+      "source_image_center_px": [
+        630,
+        712
+      ]
+    },
+    {
+      "id": "H051",
+      "q": -4,
+      "r": 3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        1002
+      ]
+    },
+    {
+      "id": "H052",
+      "q": -3,
+      "r": 3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        929
+      ]
+    },
+    {
+      "id": "H053",
+      "q": -2,
+      "r": 3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": true,
+      "source_image_center_px": [
+        1133,
+        857
+      ]
+    },
+    {
+      "id": "H054",
+      "q": -1,
+      "r": 3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "green",
+      "barrel": true,
+      "source_image_center_px": [
+        1007,
+        784
+      ]
+    },
+    {
+      "id": "H055",
+      "q": 0,
+      "r": 3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        881,
+        712
+      ]
+    },
+    {
+      "id": "H056",
+      "q": 1,
+      "r": 3,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        640
+      ]
+    },
+    {
+      "id": "H057",
+      "q": -4,
+      "r": 4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        857
+      ]
+    },
+    {
+      "id": "H058",
+      "q": -3,
+      "r": 4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        784
+      ]
+    },
+    {
+      "id": "H059",
+      "q": -2,
+      "r": 4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": "blue",
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        712
+      ]
+    },
+    {
+      "id": "H060",
+      "q": -1,
+      "r": 4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        640
+      ]
+    },
+    {
+      "id": "H061",
+      "q": 0,
+      "r": 4,
+      "region": "central_hex",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        881,
+        567
+      ]
+    },
+    {
+      "id": "H062",
+      "q": 1,
+      "r": -5,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        1799
+      ]
+    },
+    {
+      "id": "H063",
+      "q": 2,
+      "r": -5,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        631,
+        1727
+      ]
+    },
+    {
+      "id": "H064",
+      "q": 3,
+      "r": -5,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        1654
+      ]
+    },
+    {
+      "id": "H065",
+      "q": 4,
+      "r": -5,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        1582
+      ]
+    },
+    {
+      "id": "H066",
+      "q": 1,
+      "r": -6,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "white",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        1944
+      ]
+    },
+    {
+      "id": "H067",
+      "q": 2,
+      "r": -6,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "white",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        631,
+        1872
+      ]
+    },
+    {
+      "id": "H068",
+      "q": 3,
+      "r": -6,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "white",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        1799
+      ]
+    },
+    {
+      "id": "H069",
+      "q": 4,
+      "r": -6,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "white",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        1727
+      ]
+    },
+    {
+      "id": "H070",
+      "q": 5,
+      "r": -6,
+      "region": "extension_side_2",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "white",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        254,
+        1654
+      ]
+    },
+    {
+      "id": "H071",
+      "q": 5,
+      "r": -4,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        254,
+        1364
+      ]
+    },
+    {
+      "id": "H072",
+      "q": 5,
+      "r": -3,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        254,
+        1220
+      ]
+    },
+    {
+      "id": "H073",
+      "q": 5,
+      "r": -2,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        254,
+        1075
+      ]
+    },
+    {
+      "id": "H074",
+      "q": 5,
+      "r": -1,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        254,
+        930
+      ]
+    },
+    {
+      "id": "H075",
+      "q": 6,
+      "r": -5,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "red",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        128,
+        1437
+      ]
+    },
+    {
+      "id": "H076",
+      "q": 6,
+      "r": -4,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "red",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        128,
+        1292
+      ]
+    },
+    {
+      "id": "H077",
+      "q": 6,
+      "r": -3,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "red",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        128,
+        1147
+      ]
+    },
+    {
+      "id": "H078",
+      "q": 6,
+      "r": -2,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "red",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        128,
+        1002
+      ]
+    },
+    {
+      "id": "H079",
+      "q": 6,
+      "r": -1,
+      "region": "extension_side_3",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "red",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        128,
+        857
+      ]
+    },
+    {
+      "id": "H080",
+      "q": 4,
+      "r": 1,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        712
+      ]
+    },
+    {
+      "id": "H081",
+      "q": 3,
+      "r": 2,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        640
+      ]
+    },
+    {
+      "id": "H082",
+      "q": 2,
+      "r": 3,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        630,
+        567
+      ]
+    },
+    {
+      "id": "H083",
+      "q": 1,
+      "r": 4,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        495
+      ]
+    },
+    {
+      "id": "H084",
+      "q": 5,
+      "r": 1,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "blue",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        254,
+        640
+      ]
+    },
+    {
+      "id": "H085",
+      "q": 4,
+      "r": 2,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "blue",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        379,
+        567
+      ]
+    },
+    {
+      "id": "H086",
+      "q": 3,
+      "r": 3,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "blue",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        505,
+        495
+      ]
+    },
+    {
+      "id": "H087",
+      "q": 2,
+      "r": 4,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "blue",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        630,
+        422
+      ]
+    },
+    {
+      "id": "H088",
+      "q": 1,
+      "r": 5,
+      "region": "extension_side_4",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "blue",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        756,
+        350
+      ]
+    },
+    {
+      "id": "H089",
+      "q": -1,
+      "r": 5,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        495
+      ]
+    },
+    {
+      "id": "H090",
+      "q": -2,
+      "r": 5,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        567
+      ]
+    },
+    {
+      "id": "H091",
+      "q": -3,
+      "r": 5,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        639
+      ]
+    },
+    {
+      "id": "H092",
+      "q": -4,
+      "r": 5,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        712
+      ]
+    },
+    {
+      "id": "H093",
+      "q": -1,
+      "r": 6,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "orange",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        350
+      ]
+    },
+    {
+      "id": "H094",
+      "q": -2,
+      "r": 6,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "orange",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        422
+      ]
+    },
+    {
+      "id": "H095",
+      "q": -3,
+      "r": 6,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "orange",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        494
+      ]
+    },
+    {
+      "id": "H096",
+      "q": -4,
+      "r": 6,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "orange",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        567
+      ]
+    },
+    {
+      "id": "H097",
+      "q": -5,
+      "r": 6,
+      "region": "extension_side_5",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "orange",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1509,
+        639
+      ]
+    },
+    {
+      "id": "H098",
+      "q": -1,
+      "r": -5,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "green",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        1944
+      ]
+    },
+    {
+      "id": "H099",
+      "q": -2,
+      "r": -4,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "green",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        1872
+      ]
+    },
+    {
+      "id": "H100",
+      "q": -4,
+      "r": -2,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "green",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        1727
+      ]
+    },
+    {
+      "id": "H101",
+      "q": -3,
+      "r": -3,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "green",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        1799
+      ]
+    },
+    {
+      "id": "H102",
+      "q": -5,
+      "r": -1,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "green",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1509,
+        1654
+      ]
+    },
+    {
+      "id": "H103",
+      "q": -2,
+      "r": -3,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1133,
+        1727
+      ]
+    },
+    {
+      "id": "H104",
+      "q": -1,
+      "r": -4,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1007,
+        1799
+      ]
+    },
+    {
+      "id": "H105",
+      "q": -3,
+      "r": -2,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1258,
+        1654
+      ]
+    },
+    {
+      "id": "H106",
+      "q": -4,
+      "r": -1,
+      "region": "extension_side_1",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1384,
+        1582
+      ]
+    },
+    {
+      "id": "H107",
+      "q": -5,
+      "r": 4,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1509,
+        929
+      ]
+    },
+    {
+      "id": "H108",
+      "q": -5,
+      "r": 3,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1509,
+        1074
+      ]
+    },
+    {
+      "id": "H109",
+      "q": -5,
+      "r": 2,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1509,
+        1219
+      ]
+    },
+    {
+      "id": "H110",
+      "q": -5,
+      "r": 1,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": null,
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1509,
+        1364
+      ]
+    },
+    {
+      "id": "H111",
+      "q": -6,
+      "r": 5,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "yellow",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1635,
+        857
+      ]
+    },
+    {
+      "id": "H112",
+      "q": -6,
+      "r": 4,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "yellow",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1635,
+        1002
+      ]
+    },
+    {
+      "id": "H113",
+      "q": -6,
+      "r": 3,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "yellow",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1635,
+        1147
+      ]
+    },
+    {
+      "id": "H114",
+      "q": -6,
+      "r": 2,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "yellow",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1635,
+        1292
+      ]
+    },
+    {
+      "id": "H115",
+      "q": -6,
+      "r": 1,
+      "region": "extension_side_6",
+      "gameplay_space_type": "ordinary",
+      "starting_zone": "yellow",
+      "scoring_color": null,
+      "barrel": false,
+      "source_image_center_px": [
+        1635,
+        1437
+      ]
+    }
+  ],
+  "source_image_registration": {
+    "origin_pixel": [
+      881.54672951,
+      1146.93653556
+    ],
+    "q_vector_px": [
+      -125.56206270289174,
+      -72.47078977624695
+    ],
+    "r_vector_px": [
+      -0.01948637289445382,
+      -144.9753309404023
+    ],
+    "note": "Affine fit to the source image's hex-edge lattice; use for source-image overlays only."
+  },
+  "status": "Walls 4, 8 and 12 updated to exact user-specified edge pairs. Wall 8 uses corrected spaces 054-059, 053-059, 053-058. Other nine walls retained from v1.3."
+}

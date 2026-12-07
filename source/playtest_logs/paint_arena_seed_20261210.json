@@ -1,0 +1,10300 @@
+{
+  "seed": 20261210,
+  "ai_version": "2.8",
+  "players": [
+    {
+      "name": "Blue",
+      "color": "blue",
+      "control": "ai",
+      "profile": "Aggressive"
+    },
+    {
+      "name": "Red",
+      "color": "red",
+      "control": "ai",
+      "profile": "Strategic"
+    },
+    {
+      "name": "Yellow",
+      "color": "yellow",
+      "control": "ai",
+      "profile": "Balanced"
+    },
+    {
+      "name": "Green",
+      "color": "green",
+      "control": "ai",
+      "profile": "Aggressive"
+    },
+    {
+      "name": "Orange",
+      "color": "orange",
+      "control": "ai",
+      "profile": "Strategic"
+    },
+    {
+      "name": "White",
+      "color": "white",
+      "control": "ai",
+      "profile": "Balanced"
+    }
+  ],
+  "rounds_completed": 8,
+  "status": "complete",
+  "winner": "Blue",
+  "standings": [
+    {
+      "player": "Blue",
+      "color": "blue",
+      "points": 42,
+      "energy": 6,
+      "kill_track": 0,
+      "respawn_track": 29,
+      "ability_track": 3
+    },
+    {
+      "player": "Orange",
+      "color": "orange",
+      "points": 32,
+      "energy": 17,
+      "kill_track": 2,
+      "respawn_track": 28,
+      "ability_track": 2
+    },
+    {
+      "player": "Green",
+      "color": "green",
+      "points": 30,
+      "energy": 9,
+      "kill_track": 4,
+      "respawn_track": 28,
+      "ability_track": 0
+    },
+    {
+      "player": "Red",
+      "color": "red",
+      "points": 25,
+      "energy": 11,
+      "kill_track": 2,
+      "respawn_track": 28,
+      "ability_track": 3
+    },
+    {
+      "player": "Yellow",
+      "color": "yellow",
+      "points": 25,
+      "energy": 8,
+      "kill_track": 6,
+      "respawn_track": 28,
+      "ability_track": 1
+    },
+    {
+      "player": "White",
+      "color": "white",
+      "points": 20,
+      "energy": 5,
+      "kill_track": 2,
+      "respawn_track": 28,
+      "ability_track": 1
+    }
+  ],
+  "events": [
+    {
+      "phase": "BIDDING",
+      "player": null,
+      "detail": "Player-count bidding slots refreshed; each slot has 13 legal bid values",
+      "data": {}
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 5,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 1,
+        "bid": 5,
+        "cards": [
+          "SHOOT"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 2,
+        "bid": 5,
+        "cards": [
+          "GRENADE",
+          "RUN"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 3,
+        "bid": 0,
+        "cards": [
+          "RUN",
+          "DIVE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 4,
+        "bid": 5,
+        "cards": [
+          "ABILITY_SNEAKY",
+          "RUN"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 5,
+        "bid": 5,
+        "cards": [
+          "MOVE_AND_SHOOT",
+          "GRENADE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 6,
+        "bid": 5,
+        "cards": [
+          "ABILITY_SMART",
+          "RUN",
+          "THINK"
+        ]
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Blue",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Red",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Yellow",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Green",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Orange",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "White",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Execution started; actions resolve in bidding-slot order, one action per player per pass",
+      "data": {}
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -4,
+          -2
+        ],
+        "target": "Orange:2",
+        "target_position": [
+          -4,
+          6
+        ],
+        "shot_line": [
+          [
+            -4,
+            -2
+          ],
+          [
+            -4,
+            -1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -4,
+            2
+          ],
+          [
+            -4,
+            3
+          ],
+          [
+            -4,
+            4
+          ],
+          [
+            -4,
+            5
+          ],
+          [
+            -4,
+            6
+          ]
+        ],
+        "dice": 7,
+        "faces": [
+          "BLANK",
+          "BLOCKED",
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "BLOCKED"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Grenade resolved",
+      "data": {
+        "token": [
+          6,
+          -5
+        ],
+        "results": {
+          "Red:1": true,
+          "Red:2": false,
+          "Red:3": false
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          3,
+          3
+        ],
+        "target": "White:3",
+        "target_position": [
+          3,
+          -6
+        ],
+        "shot_line": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            3,
+            -5
+          ],
+          [
+            3,
+            -6
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "BLOCKED",
+          "BLANK",
+          "BLANK",
+          "NO",
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "BLOCKED"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          3,
+          -6
+        ],
+        "target": "Yellow:3",
+        "target_position": [
+          -6,
+          3
+        ],
+        "shot_line": [
+          [
+            3,
+            -6
+          ],
+          [
+            2,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -5,
+            2
+          ],
+          [
+            -6,
+            3
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "BLANK",
+          "BLOCKED",
+          "BLANK",
+          "BLOCKED",
+          "BLANK",
+          "BLANK",
+          "NO",
+          "BLOCKED"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -6,
+          3
+        ],
+        "target": "White:3",
+        "target_position": [
+          3,
+          -6
+        ],
+        "shot_line": [
+          [
+            -6,
+            3
+          ],
+          [
+            -5,
+            2
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            2,
+            -5
+          ],
+          [
+            3,
+            -6
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "BLOCKED",
+          "NO",
+          "BLANK",
+          "BLOCKED",
+          "BLOCKED"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "THINK",
+        "amount": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 1,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              3,
+              3
+            ]
+          },
+          "Red": {
+            "2": [
+              6,
+              -4
+            ],
+            "3": [
+              6,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              3
+            ]
+          },
+          "Green": {
+            "1": [
+              -5,
+              -1
+            ],
+            "2": [
+              -4,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -3,
+              6
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -6
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -3,
+          -3
+        ],
+        "target": "Orange:3",
+        "target_position": [
+          -3,
+          6
+        ],
+        "shot_line": [
+          [
+            -3,
+            -3
+          ],
+          [
+            -3,
+            -2
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -3,
+            2
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            -3,
+            4
+          ],
+          [
+            -3,
+            5
+          ],
+          [
+            -3,
+            6
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "NO",
+          "BLOCKED",
+          "BLOCKED",
+          "BLANK",
+          "NO",
+          "BLANK",
+          "BLANK",
+          "BLANK"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          6,
+          -3
+        ],
+        "target": "Orange:3",
+        "target_position": [
+          -3,
+          6
+        ],
+        "shot_line": [
+          [
+            6,
+            -3
+          ],
+          [
+            5,
+            -2
+          ],
+          [
+            4,
+            -1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            -1,
+            4
+          ],
+          [
+            -2,
+            5
+          ],
+          [
+            -3,
+            6
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "BLOCKED",
+          "NO",
+          "BLOCKED",
+          "BLANK",
+          "BLOCKED"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          3,
+          -6
+        ],
+        "target": "Yellow:3",
+        "target_position": [
+          -6,
+          3
+        ],
+        "shot_line": [
+          [
+            3,
+            -6
+          ],
+          [
+            2,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -5,
+            2
+          ],
+          [
+            -6,
+            3
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "BLANK",
+          "BLOCKED",
+          "NO",
+          "BLANK",
+          "NO",
+          "BLOCKED",
+          "NO",
+          "BLANK"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Grenade resolved",
+      "data": {
+        "token": [
+          -6,
+          1
+        ],
+        "results": {
+          "Yellow:1": false,
+          "Yellow:2": true,
+          "Yellow:3": true,
+          "Green:1": false,
+          "Green:2": false
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 3,
+        "path": [
+          [
+            -2,
+            5
+          ],
+          [
+            -2,
+            4
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 2,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              3,
+              3
+            ]
+          },
+          "Red": {
+            "2": [
+              6,
+              -4
+            ],
+            "3": [
+              6,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -5,
+              -1
+            ],
+            "2": [
+              -4,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -6
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -3,
+          -3
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          6,
+          -3
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          3,
+          3
+        ],
+        "target": "White:3",
+        "target_position": [
+          3,
+          -6
+        ],
+        "shot_line": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            3,
+            -5
+          ],
+          [
+            3,
+            -6
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "NO",
+          "BLOCKED",
+          "BLANK",
+          "BLANK",
+          "BLOCKED"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            2,
+            -5
+          ],
+          [
+            2,
+            -4
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 3,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              3,
+              3
+            ]
+          },
+          "Red": {
+            "2": [
+              6,
+              -4
+            ],
+            "3": [
+              6,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -5,
+              -1
+            ],
+            "2": [
+              -4,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            -3,
+            -2
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "REST",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 2,
+        "path": [
+          [
+            2,
+            3
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "RUN",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 4,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              3
+            ],
+            "3": [
+              3,
+              3
+            ]
+          },
+          "Red": {
+            "2": [
+              6,
+              -4
+            ],
+            "3": [
+              6,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -5,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            5,
+            -3
+          ],
+          [
+            4,
+            -2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 2,
+        "path": [
+          [
+            2,
+            2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 1,
+        "ability": "SNEAKY",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 5,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              3,
+              3
+            ]
+          },
+          "Red": {
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              6,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -5,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "SCORING_CLEANUP",
+      "player": null,
+      "detail": "Round scoring and cleanup completed",
+      "data": {
+        "round": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": null,
+      "detail": "Player-count bidding slots refreshed; each slot has 13 legal bid values",
+      "data": {}
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 1,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 2,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 4,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 1,
+        "bid": 3,
+        "cards": [
+          "STEP"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 2,
+        "bid": 3,
+        "cards": [
+          "FLAG",
+          "SHOOT"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 3,
+        "bid": 3,
+        "cards": [
+          "ABILITY_ACCURACY",
+          "SHOOT_AND_MOVE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 4,
+        "bid": 3,
+        "cards": [
+          "DIVE",
+          "FLAG"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 5,
+        "bid": 0,
+        "cards": [
+          "RUN",
+          "DIVE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 6,
+        "bid": 0,
+        "cards": [
+          "DIVE",
+          "ABILITY_ACCURACY",
+          "QUICK_SHOT"
+        ]
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Blue",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Red",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Yellow",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Green",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Orange",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "White",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Execution started; actions resolve in bidding-slot order, one action per player per pass",
+      "data": {}
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 2,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          3,
+          -6
+        ],
+        "target": "Blue:3",
+        "target_position": [
+          3,
+          3
+        ],
+        "shot_line": [
+          [
+            3,
+            -6
+          ],
+          [
+            3,
+            -5
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "BLOCKED",
+          "NO",
+          "BLOCKED",
+          "BLANK",
+          "NO"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          3,
+          3
+        ],
+        "target": "White:3",
+        "target_position": [
+          3,
+          -6
+        ],
+        "shot_line": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            3,
+            -5
+          ],
+          [
+            3,
+            -6
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "NO",
+          "NO",
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "NO",
+          "BLOCKED"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 2,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 1,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "DIVE",
+        "unit": 1,
+        "path": [
+          [
+            -4,
+            -1
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -1
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 1,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              3,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              6,
+              -5
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              6,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -4,
+          6
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          3,
+          -6
+        ],
+        "target": "Blue:3",
+        "target_position": [
+          3,
+          3
+        ],
+        "shot_line": [
+          [
+            3,
+            -6
+          ],
+          [
+            3,
+            -5
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "BLANK",
+          "BLOCKED",
+          "BLOCKED",
+          "BLOCKED"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -6,
+          2
+        ],
+        "target": "Green:2",
+        "target_position": [
+          -2,
+          -2
+        ],
+        "shot_line": [
+          [
+            -6,
+            2
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        "dice": 3,
+        "faces": [
+          "NO",
+          "BLOCKED",
+          "NO"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          6,
+          -5
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 2,
+        "ability": "ACCURACY",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 2,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ]
+          },
+          "Red": {
+            "1": [
+              6,
+              -5
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              6,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Flag scored",
+      "data": {
+        "points": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "DIVE",
+        "unit": 1,
+        "path": [
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            1
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -2,
+          -1
+        ],
+        "target": "White:3",
+        "target_position": [
+          3,
+          -6
+        ],
+        "shot_line": [
+          [
+            -2,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            2,
+            -5
+          ],
+          [
+            3,
+            -6
+          ]
+        ],
+        "dice": 8,
+        "faces": [
+          "NO",
+          "BLANK",
+          "BLOCKED",
+          "BLANK",
+          "BLANK",
+          "NO",
+          "BLOCKED",
+          "BLANK"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -2,
+          -1
+        ],
+        "dice_rate": 2,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 3,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ]
+          },
+          "Red": {
+            "1": [
+              6,
+              -5
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              6,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -2,
+          4
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            1,
+            -5
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 2,
+        "ability": "ACCURACY",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -3,
+          1
+        ],
+        "target": "Green:3",
+        "target_position": [
+          -3,
+          -3
+        ],
+        "shot_line": [
+          [
+            -3,
+            1
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -3,
+            -2
+          ],
+          [
+            -3,
+            -3
+          ]
+        ],
+        "dice": 3,
+        "faces": [
+          "NO",
+          "BLANK",
+          "BLANK"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 3,
+        "path": [
+          [
+            5,
+            -2
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 4,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ]
+          },
+          "Red": {
+            "1": [
+              6,
+              -5
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              5,
+              -2
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -3,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            -4,
+            5
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 1,
+        "path": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 3,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "DIVE",
+        "unit": 3,
+        "path": [
+          [
+            4,
+            -1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 3,
+        "path": [
+          [
+            -2,
+            -3
+          ],
+          [
+            -1,
+            -3
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 5,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              3
+            ],
+            "2": [
+              2,
+              2
+            ]
+          },
+          "Red": {
+            "1": [
+              6,
+              -5
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -1,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -4,
+              5
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              3,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "SCORING_CLEANUP",
+      "player": null,
+      "detail": "Round scoring and cleanup completed",
+      "data": {
+        "round": 2
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": null,
+      "detail": "Player-count bidding slots refreshed; each slot has 13 legal bid values",
+      "data": {}
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 2,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 1,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 2,
+        "previous_bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 5,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 1,
+        "bid": 5,
+        "cards": [
+          "SHOOT_AND_MOVE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 2,
+        "bid": 3,
+        "cards": [
+          "QUICK_SHOT",
+          "STEP"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 3,
+        "bid": 0,
+        "cards": [
+          "STEP",
+          "SHOOT"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 4,
+        "bid": 3,
+        "cards": [
+          "ABILITY_FAST",
+          "STEP"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 5,
+        "bid": 1,
+        "cards": [
+          "ABILITY_SNEAKY",
+          "QUICK_SHOT"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 6,
+        "bid": 0,
+        "cards": [
+          "SHOOT",
+          "ABILITY_DODGE",
+          "ABILITY_FAST"
+        ]
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Blue",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Red",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Yellow",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Green",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Orange",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "White",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Execution started; actions resolve in bidding-slot order, one action per player per pass",
+      "data": {}
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 3,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -2,
+          -1
+        ],
+        "target": "White:3",
+        "target_position": [
+          3,
+          -6
+        ],
+        "shot_line": [
+          [
+            -2,
+            -1
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            2,
+            -5
+          ],
+          [
+            3,
+            -6
+          ]
+        ],
+        "dice": 4,
+        "faces": [
+          "BLANK",
+          "BLOCKED",
+          "BLOCKED",
+          "BLOCKED"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          2,
+          1
+        ],
+        "target": "Blue:2",
+        "target_position": [
+          2,
+          2
+        ],
+        "shot_line": [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "dice": 0,
+        "faces": [],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 1,
+        "ability": "FAST",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            -4,
+            2
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 1,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              3
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              6,
+              -5
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -4,
+              2
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -1,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -4,
+              5
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -1,
+          -3
+        ],
+        "target": "White:1",
+        "target_position": [
+          1,
+          -5
+        ],
+        "shot_line": [
+          [
+            -1,
+            -3
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            1,
+            -5
+          ]
+        ],
+        "dice": 2,
+        "faces": [
+          "BLANK",
+          "BLANK"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -1,
+          -3
+        ],
+        "dice_rate": 2,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          2,
+          1
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -6,
+          2
+        ],
+        "target": "Green:2",
+        "target_position": [
+          -2,
+          -2
+        ],
+        "shot_line": [
+          [
+            -6,
+            2
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        "dice": 3,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "NO"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 2,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              3
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              6,
+              -5
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -4,
+              2
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -1,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -4,
+              5
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -2,
+          -1
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            5,
+            -4
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 1,
+        "path": [
+          [
+            -4,
+            4
+          ],
+          [
+            -4,
+            3
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "QUICK_SHOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -6,
+          2
+        ],
+        "target": "Green:2",
+        "target_position": [
+          -2,
+          -2
+        ],
+        "shot_line": [
+          [
+            -6,
+            2
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        "dice": 3,
+        "faces": [
+          "NO",
+          "NO",
+          "BLOCKED"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 3,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              3
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              5,
+              -4
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -4,
+              2
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -1,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -4,
+              3
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 3,
+        "path": [
+          [
+            -2,
+            -3
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            -3,
+            5
+          ],
+          [
+            -3,
+            4
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "REST",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -4,
+          2
+        ],
+        "target": "Orange:1",
+        "target_position": [
+          -4,
+          3
+        ],
+        "shot_line": [
+          [
+            -4,
+            2
+          ],
+          [
+            -4,
+            3
+          ]
+        ],
+        "dice": 0,
+        "faces": [],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 4,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              3
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              5,
+              -4
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -4,
+              2
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "2": [
+              -3,
+              4
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            2,
+            2
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            4,
+            -3
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -2,
+          4
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 2,
+        "ability": "SNEAKY",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 3,
+        "ability": "FAST",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 5,
+        "positions": {
+          "Blue": {
+            "1": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -3
+            ],
+            "2": [
+              4,
+              -2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -4,
+              2
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "2": [
+              -3,
+              4
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "SCORING_CLEANUP",
+      "player": null,
+      "detail": "Round scoring and cleanup completed",
+      "data": {
+        "round": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": null,
+      "detail": "Player-count bidding slots refreshed; each slot has 13 legal bid values",
+      "data": {}
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 2,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 6,
+        "previous_bid": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 9
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 1,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 3,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 4,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 4,
+        "previous_bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 2
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 1,
+        "bid": 7,
+        "cards": [
+          "THINK"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 2,
+        "bid": 1,
+        "cards": [
+          "SHOOT",
+          "RUN"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 3,
+        "bid": 3,
+        "cards": [
+          "MOVE_AND_SHOOT",
+          "ABILITY_SMART"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 4,
+        "bid": 2,
+        "cards": [
+          "ABILITY_DODGE",
+          "ABILITY_STAMINA"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 5,
+        "bid": 0,
+        "cards": [
+          "THINK",
+          "FLAG"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 6,
+        "bid": 9,
+        "cards": [
+          "ABILITY_STAMINA",
+          "GRENADE",
+          "SHOOT"
+        ]
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Blue",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Red",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Yellow",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Green",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Orange",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "White",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Execution started; actions resolve in bidding-slot order, one action per player per pass",
+      "data": {}
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 1,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 2,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -2,
+          -2
+        ],
+        "target": "Yellow:2",
+        "target_position": [
+          -6,
+          2
+        ],
+        "shot_line": [
+          [
+            -2,
+            -2
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -6,
+            2
+          ]
+        ],
+        "dice": 1,
+        "faces": [
+          "BLANK"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 1,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            -3,
+            1
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 2,
+        "path": [
+          [
+            3,
+            -1
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 1,
+        "positions": {
+          "Blue": {
+            "1": [
+              2,
+              2
+            ],
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -3
+            ],
+            "2": [
+              3,
+              -1
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -3,
+              4
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -5,
+          6
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          2,
+          4
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -2,
+          -2
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          1,
+          -6
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Grenade resolved",
+      "data": {
+        "token": [
+          2,
+          1
+        ],
+        "results": {
+          "Blue:1": true,
+          "Blue:2": false,
+          "Red:2": true,
+          "Red:3": true
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 2,
+        "positions": {
+          "Blue": {
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -3,
+              4
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "THINK",
+        "amount": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 3,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 3,
+        "positions": {
+          "Blue": {
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "2": [
+              -2,
+              -2
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -3,
+              4
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              2,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            -3,
+            3
+          ],
+          [
+            -3,
+            2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 1,
+        "ability": "SMART",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          2,
+          -6
+        ],
+        "target": "Green:2",
+        "target_position": [
+          -2,
+          -2
+        ],
+        "shot_line": [
+          [
+            2,
+            -6
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        "dice": 3,
+        "faces": [
+          "BLOCKED",
+          "BLOCKED",
+          "BLANK"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Energy gained",
+      "data": {
+        "card": "THINK",
+        "amount": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 4,
+        "positions": {
+          "Blue": {
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              1,
+              5
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -2,
+              -1
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -3,
+              2
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              2,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 3,
+        "path": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 1,
+        "path": [
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Flag scored",
+      "data": {
+        "points": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 1,
+        "ability": "STAMINA",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 5,
+        "positions": {
+          "Blue": {
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -1,
+              0
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -3,
+              2
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              2,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "SCORING_CLEANUP",
+      "player": null,
+      "detail": "Round scoring and cleanup completed",
+      "data": {
+        "round": 4
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": null,
+      "detail": "Player-count bidding slots refreshed; each slot has 13 legal bid values",
+      "data": {}
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 3,
+        "previous_bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 4,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 1,
+        "bid": 7,
+        "cards": [
+          "ABILITY_DODGE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 2,
+        "bid": 7,
+        "cards": [
+          "RUN",
+          "ABILITY_SMART"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 3,
+        "bid": 7,
+        "cards": [
+          "RUN",
+          "GRENADE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 4,
+        "bid": 3,
+        "cards": [
+          "SHOOT",
+          "DIVE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 5,
+        "bid": 3,
+        "cards": [
+          "ABILITY_SNEAKY",
+          "SHOOT"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 6,
+        "bid": 0,
+        "cards": [
+          "QUICK_SHOT",
+          "ABILITY_SNEAKY",
+          "SHOOT"
+        ]
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Blue",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Red",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Yellow",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Green",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Orange",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "White",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Execution started; actions resolve in bidding-slot order, one action per player per pass",
+      "data": {}
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 1,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            -2,
+            2
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 2,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 2,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 2,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 1,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -3
+            ],
+            "2": [
+              6,
+              -5
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -1,
+              0
+            ],
+            "2": [
+              -5,
+              -1
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -1,
+              1
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              2,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          1,
+          5
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -1,
+          1
+        ],
+        "target": "Green:1",
+        "target_position": [
+          -1,
+          0
+        ],
+        "shot_line": [
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "dice": 0,
+        "faces": [],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -6,
+          2
+        ],
+        "target": "White:3",
+        "target_position": [
+          2,
+          -6
+        ],
+        "shot_line": [
+          [
+            -6,
+            2
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            2,
+            -6
+          ]
+        ],
+        "dice": 7,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "NO",
+          "BLOCKED",
+          "NO"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -5,
+          -1
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 1,
+        "ability": "SNEAKY",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          6,
+          -5
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 2,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              4
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -3
+            ],
+            "2": [
+              6,
+              -5
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "2": [
+              -5,
+              -1
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -1,
+              1
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              2,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Grenade resolved",
+      "data": {
+        "token": [
+          -3,
+          1
+        ],
+        "results": {
+          "Yellow:1": false,
+          "Yellow:2": false,
+          "Yellow:3": false,
+          "Orange:2": false
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 3,
+        "path": [
+          [
+            2,
+            -5
+          ],
+          [
+            1,
+            -4
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            4,
+            -2
+          ]
+        ],
+        "energy_gained": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 3,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "2": [
+              6,
+              -5
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "2": [
+              -5,
+              -1
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -1,
+              1
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 1,
+        "ability": "SMART",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -3,
+          1
+        ],
+        "target": "Orange:2",
+        "target_position": [
+          -1,
+          1
+        ],
+        "shot_line": [
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "dice": 1,
+        "faces": [
+          "BLANK"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": true,
+        "cover_barrel": [
+          -2,
+          1
+        ],
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 3,
+        "path": [
+          [
+            0,
+            -3
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 3,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 4,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              6,
+              -4
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "2": [
+              -5,
+              -1
+            ],
+            "3": [
+              -2,
+              -3
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              0,
+              -3
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 3,
+        "ability": "DODGE",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -2,
+          4
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 3,
+        "path": [
+          [
+            -2,
+            -2
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            1,
+            -5
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          6,
+          -4
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 5,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              6,
+              -4
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -3,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "2": [
+              -5,
+              -1
+            ],
+            "3": [
+              -2,
+              -2
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              0,
+              -3
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "SCORING_CLEANUP",
+      "player": null,
+      "detail": "Round scoring and cleanup completed",
+      "data": {
+        "round": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": null,
+      "detail": "Player-count bidding slots refreshed; each slot has 13 legal bid values",
+      "data": {}
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 5,
+        "previous_bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 3,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 1,
+        "bid": 5,
+        "cards": [
+          "DIVE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 2,
+        "bid": 5,
+        "cards": [
+          "QUICK_SHOT",
+          "GRENADE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 3,
+        "bid": 3,
+        "cards": [
+          "DIVE",
+          "ABILITY_SMART"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 4,
+        "bid": 0,
+        "cards": [
+          "RUN",
+          "SHOOT"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 5,
+        "bid": 5,
+        "cards": [
+          "MOVE_AND_SHOOT",
+          "GRENADE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 6,
+        "bid": 3,
+        "cards": [
+          "ABILITY_DODGE",
+          "FLAG",
+          "FLAG"
+        ]
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Blue",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Red",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Yellow",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Green",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Orange",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "White",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Execution started; actions resolve in bidding-slot order, one action per player per pass",
+      "data": {}
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 1,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          1,
+          -5
+        ],
+        "target": "Green:3",
+        "target_position": [
+          -2,
+          -2
+        ],
+        "shot_line": [
+          [
+            1,
+            -5
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        "dice": 4,
+        "faces": [
+          "NO",
+          "NO",
+          "BLOCKED",
+          "BLANK"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          1,
+          -5
+        ],
+        "dice_rate": 2,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 2,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            -4,
+            2
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Flag scored",
+      "data": {
+        "points": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 1,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              6,
+              -4
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -4,
+              2
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -5,
+              -1
+            ],
+            "3": [
+              -2,
+              -2
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              0,
+              -3
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Grenade resolved",
+      "data": {
+        "token": [
+          0,
+          -3
+        ],
+        "results": {
+          "White:1": false,
+          "White:3": true
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -4,
+          6
+        ],
+        "target": "Yellow:1",
+        "target_position": [
+          -4,
+          2
+        ],
+        "shot_line": [
+          [
+            -4,
+            6
+          ],
+          [
+            -4,
+            5
+          ],
+          [
+            -4,
+            4
+          ],
+          [
+            -4,
+            3
+          ],
+          [
+            -4,
+            2
+          ]
+        ],
+        "dice": 3,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLANK"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -6,
+          2
+        ],
+        "target": "Green:3",
+        "target_position": [
+          -2,
+          -2
+        ],
+        "shot_line": [
+          [
+            -6,
+            2
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        "dice": 3,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLOCKED"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Grenade resolved",
+      "data": {
+        "token": [
+          6,
+          -5
+        ],
+        "results": {
+          "Red:1": false,
+          "Red:2": true,
+          "Red:3": false
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Flag scored",
+      "data": {
+        "points": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 2,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "3": [
+              6,
+              -4
+            ]
+          },
+          "Yellow": {
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          1,
+          -5
+        ],
+        "target": "Yellow:2",
+        "target_position": [
+          -6,
+          2
+        ],
+        "shot_line": [
+          [
+            1,
+            -5
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -6,
+            2
+          ]
+        ],
+        "dice": 6,
+        "faces": [
+          "NO",
+          "BLOCKED",
+          "BLANK",
+          "BLOCKED",
+          "NO",
+          "BLOCKED"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 4
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -6,
+          2
+        ],
+        "target": "White:1",
+        "target_position": [
+          1,
+          -5
+        ],
+        "shot_line": [
+          [
+            -6,
+            2
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            1,
+            -5
+          ]
+        ],
+        "dice": 6,
+        "faces": [
+          "NO",
+          "BLOCKED",
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "BLANK"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "RUN",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 3,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "3": [
+              6,
+              -4
+            ]
+          },
+          "Yellow": {
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "RUN",
+        "unit": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 3,
+        "ability": "SMART",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "REST",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 3,
+        "path": [
+          [
+            5,
+            -3
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 2,
+        "ability": "DODGE",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 4,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              3
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "3": [
+              5,
+              -3
+            ]
+          },
+          "Yellow": {
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -6,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "DIVE",
+        "unit": 2,
+        "path": [
+          [
+            -4,
+            -1
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -1
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -5,
+          6
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 3,
+        "path": [
+          [
+            -5,
+            1
+          ],
+          [
+            -5,
+            2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 3,
+        "path": [
+          [
+            4,
+            -3
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 3,
+        "path": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 5,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              3,
+              2
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "3": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -5,
+              2
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -2,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "SCORING_CLEANUP",
+      "player": null,
+      "detail": "Round scoring and cleanup completed",
+      "data": {
+        "round": 6
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": null,
+      "detail": "Player-count bidding slots refreshed; each slot has 13 legal bid values",
+      "data": {}
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 4,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 1,
+        "bid": 3,
+        "cards": [
+          "ABILITY_ACCURACY"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 2,
+        "bid": 3,
+        "cards": [
+          "MOVE_AND_SHOOT",
+          "STEP"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 3,
+        "bid": 3,
+        "cards": [
+          "THINK",
+          "STEP"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 4,
+        "bid": 3,
+        "cards": [
+          "THINK",
+          "ABILITY_STAMINA"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 5,
+        "bid": 0,
+        "cards": [
+          "SHOOT",
+          "RUN"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 6,
+        "bid": 0,
+        "cards": [
+          "RUN",
+          "ABILITY_FAST",
+          "ABILITY_FAST"
+        ]
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Blue",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Red",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Yellow",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Green",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Orange",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "White",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Execution started; actions resolve in bidding-slot order, one action per player per pass",
+      "data": {}
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 2,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -6,
+          2
+        ],
+        "target": "White:1",
+        "target_position": [
+          1,
+          -5
+        ],
+        "shot_line": [
+          [
+            -6,
+            2
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            1,
+            -5
+          ]
+        ],
+        "dice": 6,
+        "faces": [
+          "BLOCKED",
+          "BLOCKED",
+          "BLOCKED",
+          "NO",
+          "NO",
+          "NO"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "THINK",
+        "amount": 6
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 3,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 3,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 3,
+        "path": [
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 1,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -5,
+              2
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -2,
+              -1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              1,
+              -5
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          6,
+          -5
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -6,
+          2
+        ],
+        "target": "White:1",
+        "target_position": [
+          1,
+          -5
+        ],
+        "shot_line": [
+          [
+            -6,
+            2
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            1,
+            -5
+          ]
+        ],
+        "dice": 6,
+        "faces": [
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "BLANK"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -4,
+          6
+        ],
+        "target": "Green:1",
+        "target_position": [
+          -4,
+          -2
+        ],
+        "shot_line": [
+          [
+            -4,
+            6
+          ],
+          [
+            -4,
+            5
+          ],
+          [
+            -4,
+            4
+          ],
+          [
+            -4,
+            3
+          ],
+          [
+            -4,
+            2
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -4,
+            -1
+          ],
+          [
+            -4,
+            -2
+          ]
+        ],
+        "dice": 7,
+        "faces": [
+          "NO",
+          "BLOCKED",
+          "BLOCKED",
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "BLANK"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 2,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -5,
+              2
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -2,
+              -1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -4,
+          2
+        ],
+        "target": "Green:1",
+        "target_position": [
+          -4,
+          -2
+        ],
+        "shot_line": [
+          [
+            -4,
+            2
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -4,
+            -1
+          ],
+          [
+            -4,
+            -2
+          ]
+        ],
+        "dice": 6,
+        "faces": [
+          "BLOCKED",
+          "BLOCKED",
+          "BLANK",
+          "BLANK",
+          "BLOCKED",
+          "BLANK"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "MOVE_AND_SHOOT",
+        "unit": 3,
+        "path": [
+          [
+            -4,
+            2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 4
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 1,
+        "ability": "FAST",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 3,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              5
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -4,
+              2
+            ]
+          },
+          "Green": {
+            "2": [
+              -2,
+              -1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -4,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 3,
+        "ability": "ACCURACY",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 1,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            -3,
+            5
+          ],
+          [
+            -3,
+            4
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 2,
+        "shooter_position": [
+          -2,
+          -1
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            1,
+            4
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 4,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              4
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              2,
+              1
+            ]
+          },
+          "Red": {
+            "1": [
+              4,
+              -2
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -4,
+              2
+            ]
+          },
+          "Green": {
+            "2": [
+              -2,
+              -1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -3,
+              4
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            3,
+            -1
+          ]
+        ],
+        "energy_gained": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -2,
+          4
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Energy gained",
+      "data": {
+        "card": "THINK",
+        "amount": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "SHOOT",
+        "unit": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 3,
+        "path": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 5,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              4
+            ],
+            "2": [
+              2,
+              2
+            ],
+            "3": [
+              1,
+              0
+            ]
+          },
+          "Red": {
+            "1": [
+              3,
+              -1
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -4,
+              2
+            ]
+          },
+          "Green": {
+            "2": [
+              -2,
+              -1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -3,
+              4
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "SCORING_CLEANUP",
+      "player": null,
+      "detail": "Round scoring and cleanup completed",
+      "data": {
+        "round": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": null,
+      "detail": "Player-count bidding slots refreshed; each slot has 13 legal bid values",
+      "data": {}
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 2,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 2,
+        "bid": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 1,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 1,
+        "bid": 7
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 4,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 4,
+        "bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 3,
+        "previous_bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 3,
+        "bid": 5
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 6,
+        "previous_bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Outbid; token returned and player must bid again",
+      "data": {
+        "slot": 6,
+        "previous_bid": 1
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 6,
+        "bid": 3
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Placed bidding token",
+      "data": {
+        "slot": 5,
+        "bid": 0
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "White",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 1,
+        "bid": 7,
+        "cards": [
+          "FLAG"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Orange",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 2,
+        "bid": 7,
+        "cards": [
+          "THINK",
+          "RUN"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Blue",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 3,
+        "bid": 5,
+        "cards": [
+          "QUICK_SHOT",
+          "DIVE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Green",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 4,
+        "bid": 1,
+        "cards": [
+          "STEP",
+          "SHOOT"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Yellow",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 5,
+        "bid": 0,
+        "cards": [
+          "SHOOT_AND_MOVE",
+          "SHOOT_AND_MOVE"
+        ]
+      }
+    },
+    {
+      "phase": "BIDDING",
+      "player": "Red",
+      "detail": "Paid bid and acquired slot cards",
+      "data": {
+        "slot": 6,
+        "bid": 3,
+        "cards": [
+          "ABILITY_ACCURACY",
+          "STEP",
+          "ABILITY_STAMINA"
+        ]
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Blue",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Red",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Yellow",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Green",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "Orange",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "PLANNING",
+      "player": "White",
+      "detail": "Plan submitted",
+      "data": {
+        "actions": 5
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Execution started; actions resolve in bidding-slot order, one action per player per pass",
+      "data": {}
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 1,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "THINK",
+        "amount": 6
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 2,
+        "path": [
+          [
+            2,
+            1
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Respawn action consumed; unit placed",
+      "data": {
+        "unit": 1,
+        "placed": true
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 3,
+        "path": [
+          [
+            -3,
+            1
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 1,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              4
+            ],
+            "2": [
+              2,
+              1
+            ],
+            "3": [
+              1,
+              0
+            ]
+          },
+          "Red": {
+            "1": [
+              3,
+              -1
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -3,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -2,
+              -1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "2": [
+              -3,
+              4
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              2,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          2,
+          -6
+        ],
+        "target": "Yellow:2",
+        "target_position": [
+          -6,
+          2
+        ],
+        "shot_line": [
+          [
+            2,
+            -6
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -4,
+            0
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -6,
+            2
+          ]
+        ],
+        "dice": 7,
+        "faces": [
+          "BLANK",
+          "BLOCKED",
+          "BLANK",
+          "NO",
+          "BLOCKED",
+          "NO",
+          "BLANK"
+        ],
+        "hit": false,
+        "killed": false,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 4
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 1,
+        "shooter_position": [
+          -4,
+          -2
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Shot resolved",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          -3,
+          1
+        ],
+        "target": "Orange:2",
+        "target_position": [
+          -3,
+          4
+        ],
+        "shot_line": [
+          [
+            -3,
+            1
+          ],
+          [
+            -3,
+            2
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            -3,
+            4
+          ]
+        ],
+        "dice": 2,
+        "faces": [
+          "BLANK",
+          "BLANK"
+        ],
+        "hit": true,
+        "killed": true,
+        "behind_cover": false,
+        "cover_barrel": null,
+        "blocked_face_caused_miss": false,
+        "sneaky_targets_blocked": []
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Ability acquired",
+      "data": {
+        "unit": 2,
+        "ability": "STAMINA",
+        "replaced": false
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 2,
+        "positions": {
+          "Blue": {
+            "1": [
+              1,
+              4
+            ],
+            "2": [
+              2,
+              1
+            ],
+            "3": [
+              1,
+              0
+            ]
+          },
+          "Red": {
+            "1": [
+              3,
+              -1
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              4,
+              -3
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -6,
+              2
+            ],
+            "3": [
+              -3,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -2,
+              -1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              2,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Flag scored",
+      "data": {
+        "points": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "RUN",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 1,
+        "path": [
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            -5,
+            2
+          ],
+          [
+            -4,
+            2
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 3,
+        "path": [
+          [
+            4,
+            -2
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 3,
+        "positions": {
+          "Blue": {
+            "1": [
+              0,
+              3
+            ],
+            "2": [
+              2,
+              1
+            ],
+            "3": [
+              1,
+              0
+            ]
+          },
+          "Red": {
+            "1": [
+              3,
+              -1
+            ],
+            "2": [
+              6,
+              -5
+            ],
+            "3": [
+              4,
+              -2
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -4,
+              2
+            ],
+            "3": [
+              -3,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -2,
+              -1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              2,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Skipped action: unit was eliminated this round",
+      "data": {
+        "card": "STEP",
+        "unit": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 1,
+        "path": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Energy gained",
+      "data": {
+        "card": "REST",
+        "amount": 3
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "RUN",
+        "unit": 2,
+        "path": [
+          [
+            5,
+            -4
+          ],
+          [
+            4,
+            -3
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 4,
+        "positions": {
+          "Blue": {
+            "1": [
+              0,
+              1
+            ],
+            "2": [
+              2,
+              1
+            ],
+            "3": [
+              1,
+              0
+            ]
+          },
+          "Red": {
+            "1": [
+              3,
+              -1
+            ],
+            "2": [
+              4,
+              -3
+            ],
+            "3": [
+              4,
+              -2
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -6,
+              1
+            ],
+            "2": [
+              -4,
+              2
+            ],
+            "3": [
+              -3,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -1,
+              0
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -2,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              2,
+              -6
+            ],
+            "2": [
+              2,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "White",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 2,
+        "path": [
+          [
+            1,
+            -4
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Orange",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 3,
+        "path": [
+          [
+            -1,
+            4
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Blue",
+      "detail": "No legal opponent target; shot unavailable",
+      "data": {
+        "unit": 3,
+        "shooter_position": [
+          1,
+          0
+        ],
+        "dice_rate": 1,
+        "sneaky_targets_blocked": [
+          {
+            "target": "White:2",
+            "target_position": [
+              1,
+              -4
+            ],
+            "cover_barrel": [
+              1,
+              -3
+            ],
+            "shot_line": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                -1
+              ],
+              [
+                1,
+                -2
+              ],
+              [
+                1,
+                -3
+              ],
+              [
+                1,
+                -4
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Green",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 2,
+        "path": [
+          [
+            -1,
+            1
+          ]
+        ],
+        "energy_gained": 1
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Yellow",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "WALK",
+        "unit": 1,
+        "path": [
+          [
+            -5,
+            1
+          ]
+        ],
+        "energy_gained": 0
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": "Red",
+      "detail": "Movement action resolved",
+      "data": {
+        "card": "STEP",
+        "unit": 1,
+        "path": [
+          [
+            3,
+            -2
+          ]
+        ],
+        "energy_gained": 2
+      }
+    },
+    {
+      "phase": "EXECUTION",
+      "player": null,
+      "detail": "Pass completed",
+      "data": {
+        "pass_number": 5,
+        "positions": {
+          "Blue": {
+            "1": [
+              0,
+              1
+            ],
+            "2": [
+              2,
+              1
+            ],
+            "3": [
+              1,
+              0
+            ]
+          },
+          "Red": {
+            "1": [
+              3,
+              -2
+            ],
+            "2": [
+              4,
+              -3
+            ],
+            "3": [
+              4,
+              -2
+            ]
+          },
+          "Yellow": {
+            "1": [
+              -5,
+              1
+            ],
+            "2": [
+              -4,
+              2
+            ],
+            "3": [
+              -3,
+              1
+            ]
+          },
+          "Green": {
+            "1": [
+              -4,
+              -2
+            ],
+            "2": [
+              -1,
+              1
+            ],
+            "3": [
+              -5,
+              -1
+            ]
+          },
+          "Orange": {
+            "1": [
+              -5,
+              6
+            ],
+            "3": [
+              -1,
+              4
+            ]
+          },
+          "White": {
+            "1": [
+              2,
+              -6
+            ],
+            "2": [
+              1,
+              -4
+            ],
+            "3": [
+              1,
+              -6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "phase": "SCORING_CLEANUP",
+      "player": null,
+      "detail": "Round scoring and cleanup completed",
+      "data": {
+        "round": 8
+      }
+    }
+  ]
+}

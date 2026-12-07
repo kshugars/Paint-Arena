@@ -1,0 +1,9 @@
+seed,round,player,profile,depth,selected_card,selected_unit,selected_immediate_value,best_alternative_card,best_alternative_unit,alternative_immediate_value,alternative_complete_utility_delta_vs_baseline,interpretation
+20261486,1,Red,Aggressive,5,WALK,2,0.0336,WALK,1,0.1008,-0.2037,Alternative worse
+20261486,7,Green,Balanced,5,STEP,1,-0.30966,REST,1,2.51455,-5.37871,Alternative worse
+20261486,7,Red,Aggressive,4,WALK,1,-0.3802,STEP,1,0.07293,0.0,Equivalent complete utility
+20261487,8,Red,Strategic,5,RUN,4,-0.06751,WALK,3,0.15969,-12.87619,Alternative worse
+20261489,2,Blue,Aggressive,5,WALK,2,-0.169,RUN,2,0.7168,0.0,Equivalent complete utility
+20261489,3,Yellow,Strategic,3,WALK,4,-0.1108,STEP,4,0.33324,4.68862,Alternative better in isolated continuation
+20261490,7,Yellow,Balanced,5,STEP,1,-0.57109,REST,1,2.46273,-0.1763,Alternative slightly worse
+20261490,7,Green,Aggressive,5,RUN,3,-0.54001,RUN,2,0.59169,-7.34675,Alternative worse

@@ -1,0 +1,250 @@
+{
+ "bid_decision_round3": {
+  "type": "bid",
+  "round": 3,
+  "player": "Green",
+  "mode": "accrue",
+  "energy": 15,
+  "ve": 0.21,
+  "chosen": {
+   "slot": 4,
+   "bid": 0,
+   "utility": 1.7663951958610493,
+   "card_gain": 1.766,
+   "order": 0.0,
+   "cost": 0.0,
+   "cards": [
+    "SHOOT_AND_MOVE",
+    "RUN",
+    "ABILITY_STAMINA"
+   ],
+   "occupied": false
+  },
+  "alternatives": [
+   {
+    "slot": 1,
+    "bid": 1,
+    "utility": 0.3932984549326013,
+    "card_gain": 0.47,
+    "order": 0.55,
+    "cost": 0.626,
+    "cards": [
+     "SHOOT"
+    ],
+    "occupied": true
+   },
+   {
+    "slot": 2,
+    "bid": 3,
+    "utility": -0.5393205926864466,
+    "card_gain": 0.72,
+    "order": 0.367,
+    "cost": 1.626,
+    "cards": [
+     "DIVE",
+     "SHOOT"
+    ],
+    "occupied": true
+   },
+   {
+    "slot": 3,
+    "bid": 0,
+    "utility": 1.0917079945799457,
+    "card_gain": 0.908,
+    "order": 0.183,
+    "cost": 0.0,
+    "cards": [
+     "RUN",
+     "QUICK_SHOT"
+    ],
+    "occupied": false
+   },
+   {
+    "slot": 4,
+    "bid": 0,
+    "utility": 1.7663951958610493,
+    "card_gain": 1.766,
+    "order": 0.0,
+    "cost": 0.0,
+    "cards": [
+     "SHOOT_AND_MOVE",
+     "RUN",
+     "ABILITY_STAMINA"
+    ],
+    "occupied": false
+   }
+  ],
+  "summary": "Green r3 slot 4 bid 0 u=1.77"
+ },
+ "plan_decision_round3": {
+  "type": "plan",
+  "round": 3,
+  "player": "Green",
+  "mode": "accrue",
+  "estimated_value": 10.67,
+  "ve": 0.197,
+  "actions": [
+   {
+    "idx": 0,
+    "card": "WALK",
+    "unit": 2,
+    "note": "respawn consumes this action",
+    "to": [
+     -1,
+     -5
+    ]
+   },
+   {
+    "idx": 1,
+    "card": "SHOOT_AND_MOVE",
+    "unit": 3,
+    "from": [
+     -2,
+     -2
+    ],
+    "target": null,
+    "p_hit": 0.0,
+    "to": [
+     -2,
+     -1
+    ],
+    "path": [
+     [
+      -2,
+      -1
+     ]
+    ],
+    "value": 0.242
+   },
+   {
+    "idx": 2,
+    "card": "REST",
+    "unit": 4,
+    "from": [
+     -2,
+     -4
+    ],
+    "note": "+3 energy",
+    "value": 0.592
+   },
+   {
+    "idx": 3,
+    "card": "ABILITY_STAMINA",
+    "unit": 2,
+    "from": [
+     -1,
+     -5
+    ],
+    "note": "gain STAMINA",
+    "value": 1.243
+   },
+   {
+    "idx": 4,
+    "card": "STEP",
+    "unit": 1,
+    "from": [
+     -5,
+     -1
+    ],
+    "to": [
+     -4,
+     -1
+    ],
+    "path": [
+     [
+      -4,
+      -1
+     ]
+    ],
+    "value": 0.197
+   },
+   {
+    "idx": 5,
+    "card": "SHOOT",
+    "unit": 1,
+    "from": [
+     -4,
+     -1
+    ],
+    "target": [
+     "Yellow",
+     3
+    ],
+    "p_hit": 0.972,
+    "value": 3.26
+   },
+   {
+    "idx": 6,
+    "card": "RUN",
+    "unit": 4,
+    "from": [
+     -2,
+     -4
+    ],
+    "to": [
+     -2,
+     -2
+    ],
+    "path": [
+     [
+      -2,
+      -3
+     ],
+     [
+      -2,
+      -2
+     ]
+    ],
+    "value": 0.0
+   }
+  ],
+  "final_positions": {
+   "1": [
+    -4,
+    -1
+   ],
+   "2": [
+    -1,
+    -5
+   ],
+   "3": [
+    -2,
+    -1
+   ],
+   "4": [
+    -2,
+    -2
+   ]
+  },
+  "seconds": 0.047,
+  "error": null,
+  "summary": "Green r3 WALK@u2, SHOOT_AND_MOVE@u3, REST@u4, ABILITY_STAMINA@u2, STEP@u1, SHOOT@u1, RUN@u4"
+ },
+ "agent": {
+  "name": "Ledger",
+  "identity": "Checkpoint accountant: prices every resource by marginal special-track rank points and acts only when expected value beats risk.",
+  "config": {
+   "seed": 0,
+   "search_iterations": 240,
+   "restarts": 3,
+   "verbose": false,
+   "keep_history": true,
+   "history_limit": 64,
+   "order_weight": 0.55
+  },
+  "stats": {
+   "bids": 13,
+   "plans": 8,
+   "fallbacks": 0,
+   "plan_seconds": 0.5298657417297363,
+   "last_error": null
+  },
+  "modes": [
+   "accrue",
+   "contest",
+   "guard",
+   "scramble"
+  ],
+  "notes": "Planned paths/targets are advisory: the engine recomputes movement and shot targets at execution time."
+ }
+}
