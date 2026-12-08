@@ -357,7 +357,7 @@ def resolve_grenade(board: HexBoard, thrower_player: Player, thrower: Unit,
     return results
 
 def resolve_move_card(board: HexBoard, owner: Player, unit: Unit,
-                      card: str, path: List[Hex], occupied: Set[Hex]) -> ActionOutcome:
+                      card: str, path: List[Hex], occupied: Set[Hex], *, faster_movement: bool = False) -> ActionOutcome:
     distance = {
         "WALK": 2 if unit.ability == "FAST" else 1,
         "RUN": 2, "DIVE": 3, "STEP": 1, "STEP_PLAYER": 1,
@@ -368,6 +368,8 @@ def resolve_move_card(board: HexBoard, owner: Player, unit: Unit,
         if any((b[0] - a[0], b[1] - a[1]) != direction
                for a, b in zip(path, path[1:])):
             raise ValueError("Dive movement must follow one straight direction")
+    if faster_movement and card in ("WALK", "RUN", "DIVE", "MOVE_AND_SHOOT", "SHOOT_AND_MOVE"):
+        distance += 1
     moved = board.move(unit, path, occupied, distance, owner) if distance else []
     outcome = ActionOutcome(card, moved=moved)
     if card in ("WALK", "RUN", "DIVE", "STEP", "STEP_PLAYER", "MOVE_AND_SHOOT", "SHOOT_AND_MOVE"):
