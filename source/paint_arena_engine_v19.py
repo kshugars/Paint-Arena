@@ -240,8 +240,8 @@ class PaintArenaGame:
  def _choose_move_path(self,p,u,card):
   """Choose a longest legal path now, using the board as it exists at execution."""
   if u.position is None or not u.alive: return []
-  steps={"WALK":2 if u.ability=="FAST" else 1,"RUN":2,"DIVE":3,
-         "STEP":1,"MOVE_AND_SHOOT":1,"SHOOT_AND_MOVE":1}.get(card,0)
+  steps={"WALK":(2 if u.ability=="FAST" else 1),"RUN":2,"DIVE":3,"STEP":1,"MOVE_AND_SHOOT":1,"SHOOT_AND_MOVE":1}.get(card,0)
+  if getattr(self,"faster_movement",False) and card in {"WALK","RUN","DIVE","MOVE_AND_SHOOT","SHOOT_AND_MOVE"}: steps+=1
   if not steps: return []
   occupied=self.occupied()-{u.position}; start=u.position
   if card=="DIVE":
@@ -317,10 +317,10 @@ class PaintArenaGame:
     if card=="SHOOT_AND_MOVE":
      self._shoot(p,u,None,None,2)
      path=self._choose_move_path(p,u,card)
-     out=sim.resolve_move_card(self.board,p,u,card,path,self.occupied())
+     out=sim.resolve_move_card(self.board,p,u,card,path,self.occupied(),faster_movement=getattr(self,"faster_movement",False))
     else:
      path=self._choose_move_path(p,u,card)
-     out=sim.resolve_move_card(self.board,p,u,card,path,self.occupied())
+     out=sim.resolve_move_card(self.board,p,u,card,path,self.occupied(),faster_movement=getattr(self,"faster_movement",False))
      if card=="MOVE_AND_SHOOT": self._shoot(p,u,None,None,2)
     self.log("EXECUTION",p.name,"Movement action resolved",card=card,unit=u.number,path=out.moved,energy_gained=out.energy_gained)
    elif card in {"REST","THINK"}:
@@ -424,12 +424,13 @@ def make_simple_plan(game:PaintArenaGame,p:sim.Player,profile:str="balanced"):
   a=PlannedAction(card,un)
   if card in {"WALK","RUN","DIVE","STEP","MOVE_AND_SHOOT","SHOOT_AND_MOVE"} and u.position is not None:
    steps={"WALK":2 if u.ability=="FAST" else 1,"RUN":2,"DIVE":3,"STEP":1,"MOVE_AND_SHOOT":1,"SHOOT_AND_MOVE":1}[card]
+   if getattr(game,"faster_movement",False) and card!="STEP": steps+=1
    occ=game.occupied()-{u.position}
    if card=="DIVE":
     options=[]
     for direction in sim.HEX_DIRECTIONS:
      path0=[]; cur=u.position
-     for _ in range(3):
+     for _ in range(steps):
       nxt=sim.hex_add(cur,direction)
       if not game.board.can_step(cur,nxt,occ): break
       path0.append(nxt); cur=nxt
