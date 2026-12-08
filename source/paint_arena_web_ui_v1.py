@@ -1,4 +1,4 @@
-"""Local browser UI for Paint Arena human playtest v2.2.15. Uses the corrected shared engine and six board layouts."""
+"""Local browser UI for Paint Arena human playtest v2.2.16. Uses the corrected shared engine and six board layouts."""
 from __future__ import annotations
 import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os
 from collections import Counter
@@ -37,14 +37,14 @@ HTML=r'''<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paint Arena Playtest</title>
 <style>
 :root{--bg:#10151d;--panel:#1b2430;--panel2:#222e3b;--line:#344252;--text:#e8edf3;--muted:#9eacba;--accent:#e4b85c}
-*{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial}header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#151d27;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:14px;max-width:1600px;margin:auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.boardpanel{min-height:600px}.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.boardwrap{overflow-anchor:none;scroll-margin-top:8px;background:#111923;border-radius:9px;overflow:hidden;min-height:530px;display:flex;align-items:center;justify-content:center}svg{width:100%;height:auto;max-height:75vh}.hex{fill:#253341;stroke:#506174;stroke-width:1.1}.hex.scoring-red{fill:#74413f}.hex.scoring-blue{fill:#365b83}.hex.scoring-green{fill:#426c53}.hex.scoring-yellow{fill:#79683b}.hex.barrel{fill:#9b6935;stroke:#e0b16a;stroke-width:2}.hex.wall{stroke:#e5e9ef;stroke-width:3}.wallline{stroke:#e5e9ef;stroke-width:5;stroke-linecap:round;pointer-events:none}.hex.selected{stroke:#fff;stroke-width:3}.hex.valid{stroke:#f4d17e;stroke-width:3;cursor:pointer;filter:drop-shadow(0 0 5px #f4d17e)}.hex.valid:hover{fill:#8a7445}.destlabel{font-size:10px;fill:#fff;text-anchor:middle;pointer-events:none;font-weight:700}.unit{stroke:#10151d;stroke-width:2}.unitlabel{font-size:23px;font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.actionline{stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 7;filter:drop-shadow(0 0 5px #111);pointer-events:none}.actionlabel{font-size:18px;font-weight:900;fill:#fff;stroke:#111;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.actionlabel.misstext,.grenadeoutcome.misstext{fill:#ff3434}.actionlabel.hittext,.grenadeoutcome.hittext{fill:#65e39a}.planlabel{font-size:10px;font-weight:800;fill:#fff;stroke:#10151d;stroke-width:3;paint-order:stroke;text-anchor:middle;pointer-events:none}.plan-preview-control{display:flex;flex-direction:column;gap:4px;margin-top:7px}.plan-preview-control label{font-size:11px;color:var(--muted)}.plan-intro{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.plan-intro span{font-size:12px;color:var(--muted)}.plan-section-title{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 7px}.plan-card-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.plan-card{border:1px solid var(--line);background:#263445;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:5px;font-size:11px}.plan-card span{color:var(--muted)}.plan-card.depleted{opacity:.35}.plan-unit-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plan-unit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px;background:#1d2b3a;color:var(--text);cursor:pointer}.plan-unit span{font-size:10px;color:var(--muted)}.plan-unit.full{opacity:.5}.plan-action-slots{display:flex;flex-direction:column;gap:7px}.plan-action{border:1px solid var(--line);border-radius:9px;padding:9px;background:#1b2836;cursor:pointer}.plan-action.active{border:2px solid #67d8bb;background:#203b3a}.plan-action-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.plan-action-head span{color:var(--muted)}.plan-action-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.plan-action-controls select{min-width:0;width:100%}@media(max-width:620px){.plan-unit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-action-controls{grid-template-columns:1fr}}.abilityring{fill:none;stroke-width:4;pointer-events:none;filter:drop-shadow(0 0 3px #111)}.grenade-target{fill:#32d46b;fill-opacity:.18;stroke:#35ef78;stroke-width:6;filter:drop-shadow(0 0 6px #20d96a);pointer-events:none}.grenadeoutcome{font-size:13px;font-weight:1000;fill:#fff;stroke:#10151d;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.side{display:flex;flex-direction:column;gap:12px}.players{display:grid;grid-template-columns:1fr 1fr;gap:8px}.player{background:var(--panel2);border-radius:8px;padding:9px;border-left:4px solid #888}.player strong{display:block}.player .stats{color:var(--muted);font-size:12px}.player.you{outline:1px solid var(--accent)}h2{font-size:15px;margin:0 0 10px}.prompt{border-color:#a17d36;background:#2a281f}.prompt h2{color:#f1cf7d}.promptbody{display:grid;gap:9px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:4px}label{color:var(--muted);font-size:12px}select,input,button{font:inherit;color:var(--text);background:#111923;border:1px solid #4a5a6d;border-radius:7px;padding:8px}button{cursor:pointer;background:#34485c}button.primary{background:#8b692d;border-color:#c69a48;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.choice{display:flex;justify-content:space-between;align-items:center;background:#253341;padding:8px;border-radius:7px;gap:8px}.choice button{white-space:nowrap}.cardsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actionrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.log{max-height:210px;overflow:auto;font-size:12px;color:var(--muted)}.log div{padding:4px 0;border-bottom:1px solid #2b3744}.statusline{color:var(--muted)}.pill{padding:3px 7px;border-radius:99px;background:#2b3948;font-size:11px}.instructions{color:var(--muted);font-size:12px;margin-top:8px}.hidden{display:none}.unitlist{display:grid;gap:5px}.unititem{display:flex;justify-content:space-between;padding:6px;background:#253341;border-radius:6px;font-size:12px}
+*{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial}header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#151d27;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:14px;max-width:1600px;margin:auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.boardpanel{min-height:600px}.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.boardwrap{overflow-anchor:none;scroll-margin-top:8px;background:#111923;border-radius:9px;overflow:hidden;min-height:530px;display:flex;align-items:center;justify-content:center}svg{width:100%;height:auto;max-height:75vh}.hex{fill:#253341;stroke:#506174;stroke-width:1.1}.hex.scoring-red{fill:#74413f}.hex.scoring-blue{fill:#365b83}.hex.scoring-green{fill:#426c53}.hex.scoring-yellow{fill:#79683b}.hex.barrel{fill:#9b6935;stroke:#e0b16a;stroke-width:2}.hex.wall{stroke:#e5e9ef;stroke-width:3}.wallline{stroke:#e5e9ef;stroke-width:5;stroke-linecap:round;pointer-events:none}.hex.selected{stroke:#fff;stroke-width:3}.hex.valid{stroke:#f4d17e;stroke-width:3;cursor:pointer;filter:drop-shadow(0 0 5px #f4d17e)}.hex.valid:hover{fill:#8a7445}.destlabel{font-size:10px;fill:#fff;text-anchor:middle;pointer-events:none;font-weight:700}.unit{stroke:#10151d;stroke-width:2}.unitlabel{font-size:23px;font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.actionline{stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 7;filter:drop-shadow(0 0 5px #111);pointer-events:none}.actionlabel{font-size:18px;font-weight:900;fill:#fff;stroke:#111;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.actionlabel.misstext,.grenadeoutcome.misstext{fill:#ff3434}.actionlabel.blockedtext,.grenadeoutcome.blockedtext{fill:#3b82f6}.actionlabel.hittext,.grenadeoutcome.hittext{fill:#65e39a}.planlabel{font-size:10px;font-weight:800;fill:#fff;stroke:#10151d;stroke-width:3;paint-order:stroke;text-anchor:middle;pointer-events:none}.plan-preview-control{display:flex;flex-direction:column;gap:4px;margin-top:7px}.plan-preview-control label{font-size:11px;color:var(--muted)}.plan-intro{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.plan-intro span{font-size:12px;color:var(--muted)}.plan-section-title{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 7px}.plan-card-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.plan-card{border:1px solid var(--line);background:#263445;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:5px;font-size:11px}.plan-card span{color:var(--muted)}.plan-card.depleted{opacity:.35}.plan-unit-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plan-unit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px;background:#1d2b3a;color:var(--text);cursor:pointer}.plan-unit span{font-size:10px;color:var(--muted)}.plan-unit.full{opacity:.5}.plan-action-slots{display:flex;flex-direction:column;gap:7px}.plan-action{border:1px solid var(--line);border-radius:9px;padding:9px;background:#1b2836;cursor:pointer}.plan-action.active{border:2px solid #67d8bb;background:#203b3a}.plan-action-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.plan-action-head span{color:var(--muted)}.plan-action-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.plan-action-controls select{min-width:0;width:100%}@media(max-width:620px){.plan-unit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-action-controls{grid-template-columns:1fr}}.abilityring{fill:none;stroke-width:4;pointer-events:none;filter:drop-shadow(0 0 3px #111)}.grenade-target{fill:#32d46b;fill-opacity:.18;stroke:#35ef78;stroke-width:6;filter:drop-shadow(0 0 6px #20d96a);pointer-events:none}.grenadeoutcome{font-size:13px;font-weight:1000;fill:#fff;stroke:#10151d;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.side{display:flex;flex-direction:column;gap:12px}.players{display:grid;grid-template-columns:1fr 1fr;gap:8px}.player{background:var(--panel2);border-radius:8px;padding:9px;border-left:4px solid #888}.player strong{display:block}.player .stats{color:var(--muted);font-size:12px}.player.you{outline:1px solid var(--accent)}h2{font-size:15px;margin:0 0 10px}.prompt{border-color:#a17d36;background:#2a281f}.prompt h2{color:#f1cf7d}.promptbody{display:grid;gap:9px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:4px}label{color:var(--muted);font-size:12px}select,input,button{font:inherit;color:var(--text);background:#111923;border:1px solid #4a5a6d;border-radius:7px;padding:8px}button{cursor:pointer;background:#34485c}button.primary{background:#8b692d;border-color:#c69a48;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.choice{display:flex;justify-content:space-between;align-items:center;background:#253341;padding:8px;border-radius:7px;gap:8px}.choice button{white-space:nowrap}.cardsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actionrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.log{max-height:210px;overflow:auto;font-size:12px;color:var(--muted)}.log div{padding:4px 0;border-bottom:1px solid #2b3744}.statusline{color:var(--muted)}.pill{padding:3px 7px;border-radius:99px;background:#2b3948;font-size:11px}.instructions{color:var(--muted);font-size:12px;margin-top:8px}.hidden{display:none}.unitlist{display:grid;gap:5px}.unititem{display:flex;justify-content:space-between;padding:6px;background:#253341;border-radius:6px;font-size:12px}
 @media(max-width:950px){main{grid-template-columns:1fr}.boardwrap{min-height:360px}.boardpanel{min-height:400px}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}}@media(max-width:600px){main{padding:8px}.side{display:flex}.boardwrap{min-height:300px}header{padding:10px}}
 .setup-arena{position:relative;min-height:720px;border:1px solid #344252;border-radius:12px;background:#141d27;overflow:hidden;margin-top:10px}
 #setuppreview{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(48%,560px);height:78%;max-height:520px;overflow:visible}
 .setup-seats{position:absolute;inset:0;pointer-events:none}
-.setup-seat{position:absolute;width:190px;min-height:106px;transform:translate(-50%,-50%);padding:7px 9px;background:#202d3a;border:1px solid #526273;border-left:5px solid #888;border-radius:9px;display:grid;grid-template-columns:1fr 1fr;gap:5px 7px;pointer-events:auto;box-shadow:0 4px 14px #0006}
+.setup-seat{position:absolute;width:190px;min-height:132px;transform:translate(-50%,-50%);padding:7px 9px;background:#202d3a;border:1px solid #526273;border-left:5px solid #888;border-radius:9px;display:grid;grid-template-columns:1fr 1fr;gap:5px 7px;pointer-events:auto;box-shadow:0 4px 14px #0006}
 .setup-seat strong{grid-column:1/-1;font-size:12px;line-height:1.1}
-.setup-seat .field{gap:2px}.setup-seat label{font-size:10px}.setup-seat select{font-size:11px;padding:4px;min-width:0;width:100%}
+.setup-seat .field{gap:2px}.setup-seat label{font-size:10px}.setup-seat select{font-size:11px;padding:4px;min-width:0;width:100%}.setup-seat option[value="random"]{font-style:italic}
 @media(max-width:850px){.setup-arena{min-height:760px}#setuppreview{width:76%;height:55%;top:50%}.setup-seat{width:31%;min-height:105px}.setup-seat:nth-child(1){left:18%!important;top:12%!important}.setup-seat:nth-child(2){left:50%!important;top:12%!important}.setup-seat:nth-child(3){left:82%!important;top:12%!important}.setup-seat:nth-child(4){left:18%!important;top:88%!important}.setup-seat:nth-child(5){left:50%!important;top:88%!important}.setup-seat:nth-child(6){left:82%!important;top:88%!important}}
 
 
@@ -69,13 +69,13 @@ HTML=r'''<!doctype html>
 @media(max-width:650px){.bid-slots{grid-template-columns:1fr}.bid-cell{min-height:42px}}
 
 </style></head><body>
-<header><div><h1>PAINT ARENA <span class="pill">HUMAN PLAYTEST</span></h1><small id="gamesubtitle">Configure players and start a game · Corrected AI · 10 personalities · Keep / Bloom / Whirl / Tree / Funnel / Spark</small></div><div id="phase" class="statusline">Connecting…</div></header>
+<header><div><h1>PAINT ARENA <span class="pill">HUMAN PLAYTEST</span></h1><small id="gamesubtitle">Configure players and start a game · Per-team AI difficulty · Keep / Bloom / Whirl / Tree / Funnel / Spark</small></div><div id="phase" class="statusline">Connecting…</div></header>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
-<h2>New game setup</h2><p class="muted">Choose a board, difficulty, and which of the six team seats are active. Each active seat can be human- or AI-controlled. An all-AI game runs in spectator mode.</p>
+<h2>New game setup</h2><p class="muted">Choose a board, optional movement variant, and which of the six team seats are active. Set each AI team’s difficulty and personality independently. Each active seat can be human- or AI-controlled. An all-AI game runs in spectator mode.</p>
 <div class="row" style="margin-bottom:12px">
 <div class="field"><label for="boardsetup">Board setup</label><select id="boardsetup"><option value="keep">Keep</option><option value="bloom">Bloom</option><option value="whirl">Whirl (recommended 3 players)</option><option value="tree">Tree (recommended 2 players)</option><option value="funnel">Funnel (2–6 players)</option><option value="spark">Spark (recommended 3 players)</option></select></div>
 <div id="boardrecommendation" class="muted" style="font-size:11px;max-width:180px">Keep scoring · any player combination</div>
-<div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" onchange="updateDifficultyProfiles()"><option value="easy" selected>Easy</option><option value="hard">Hard</option></select></div>
+<div class="field"><label for="fastermovement">Variant</label><select id="fastermovement"><option value="off" selected>Standard movement</option><option value="on">Faster movement</option></select></div>
 <div class="field"><label for="seed">Random seed</label><input id="seed" type="number" value="20261204"></div>
 </div>
 <div class="row" style="margin:10px 0"><label><input id="autoexec" type="checkbox" checked> Automatically execute one action every 1.5 seconds</label></div>
@@ -97,17 +97,17 @@ const profileLabels={ledger_normal:'Ledger — Normal (Claude)',ledger_rusher:'L
 const abilityColors={STAMINA:'#ef4444',ACCURACY:'#22c55e',SNEAKY:'#f97316',SMART:'#3b82f6',FAST:'#eab308',DODGE:'#a855f7'};
 function updateBoardRecommendation(){const b=$('boardsetup').value;const notes={keep:'Keep scoring · any player combination',bloom:'Bloom scoring · any player combination',whirl:'Whirl scoring · any player combination',tree:'Tree scoring · any player combination',funnel:'Funnel scoring · any player combination',spark:'Spark scoring · any player combination'};if($('boardrecommendation'))$('boardrecommendation').textContent=notes[b]||'';}
 const easyProfiles=[
- ['aggressive','Aggressive'],['strategic','Strategic'],['balanced','Balanced'],
+ ['random','Random'],['aggressive','Aggressive'],['strategic','Strategic'],['balanced','Balanced'],
  ['specialist','Specialist'],['defensive','Defensive'],['opportunistic','Opportunistic'],
  ['energy efficient','Energy Efficient']
 ];
 const hardProfiles=[
- ['ledger_normal','Normal'],['ledger_rusher','Rusher'],['ledger_turtle','Turtle'],
+ ['random','Random'],['ledger_normal','Normal'],['ledger_rusher','Rusher'],['ledger_turtle','Turtle'],
  ['ledger_banker','Banker'],['ledger_zone_holder','Zone Holder'],['ledger_demolitionist','Demolitionist']
 ];
-function profileChoices(selected){
- let list=$('difficulty').value==='hard'?hardProfiles:easyProfiles;
- return list.map(([v,label])=>`<option value="${v}" ${v===selected?'selected':''}>${label}</option>`).join('');
+function profileChoices(selected,difficulty){
+ let list=difficulty==='hard'?hardProfiles:easyProfiles;
+ return list.map(([v,label])=>v==='random'?`<option value="random" ${v===selected?'selected':''}><i>Random</i></option>`:`<option value="${v}" ${v===selected?'selected':''}>${label}</option>`).join('');
 }
 let setupLayoutCache={};
 async function loadSetupPreview(){
@@ -124,11 +124,10 @@ function drawSetupPreview(d){
  const scoring=d.scoring_spaces||{},scoreAt={};for(const [color,ids] of Object.entries(scoring))for(const id of ids)scoreAt[id]=color;for(const c of cells)if(c.scoring_color)scoreAt[c.id]=c.scoring_color;
  const colorMap={blue:'#397ec2',red:'#d4514c',yellow:'#d8b64e',green:'#48a66b',orange:'#d9823b',white:'#d7dde4'};
  let out='<rect width="600" height="500" fill="#141d27"/>'; 
- for(const c of cells){let x=X(Math.sqrt(3)*(c.q+c.r/2)),y=Y(1.5*c.r),fill=colorMap[startAt[c.id]]||({red:'#74413f',blue:'#365b83',green:'#426c53'}[scoreAt[c.id]]||'#253341');out+=`<polygon points="${Array.from({length:6},(_,i)=>`${x+scale*.92*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.92*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}" fill="${fill}" fill-opacity="${startAt[c.id]?'0.92':scoreAt[c.id]?'0.95':'0.7'}" stroke="#657589" stroke-width="1"/>`;out+=`<text x="${x}" y="${y+scale*.15}" text-anchor="middle" font-size="${Math.max(6,scale*.19)}" font-weight="800" fill="#fff">${c.id.replace('H','')}</text>`;}
+ for(const c of cells){let x=X(Math.sqrt(3)*(c.q+c.r/2)),y=Y(1.5*c.r),fill=colorMap[startAt[c.id]]||({red:'#74413f',blue:'#365b83',green:'#426c53'}[scoreAt[c.id]]||'#253341');out+=`<polygon points="${Array.from({length:6},(_,i)=>`${x+scale*.92*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.92*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}" fill="${fill}" fill-opacity="${startAt[c.id]?'0.92':scoreAt[c.id]?'0.95':'0.7'}" stroke="#657589" stroke-width="1"/>`;}
  for(const e of d.walls||[]){for(const pair of (e.edge_ids||[])){let a=d.cells.find(c=>c.id===pair[0]),b=d.cells.find(c=>c.id===pair[1]);if(!a||!b)continue;let ax=X(Math.sqrt(3)*(a.q+a.r/2)),ay=Y(1.5*a.r),bx=X(Math.sqrt(3)*(b.q+b.r/2)),by=Y(1.5*b.r),mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50}" stroke="#e6eaf0" stroke-width="3"/>`;}}
  for(const id of d.barrels||[]){let c=d.cells.find(x=>x.id===id);if(!c)continue;let x=X(Math.sqrt(3)*(c.q+c.r/2)),y=Y(1.5*c.r);out+=`<circle cx="${x}" cy="${y}" r="${scale*.22}" fill="#b77a3c" stroke="#f0c27a" stroke-width="1.5"/>`;}
  for(const item of d.perimeter_walls||[]){let c=d.cells.find(x=>x.id===(item.cell||item[0]));if(!c)continue;let cx=X(Math.sqrt(3)*(c.q+c.r/2)),cy=Y(1.5*c.r),edge=Number(item.edge_index??item[1]),ang=i=>Math.PI/3*i-Math.PI/6;let x1=cx+scale*.92*Math.cos(ang(edge)),y1=cy+scale*.92*Math.sin(ang(edge)),x2=cx+scale*.92*Math.cos(ang((edge+1)%6)),y2=cy+scale*.92*Math.sin(ang((edge+1)%6));out+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e6eaf0" stroke-width="3"/>`;}
- if(d.symmetry==='left_right'){let r0=-6,r1=6,x0=X(Math.sqrt(3)*(-r0/2)),y0=Y(1.5*r0),x1=X(Math.sqrt(3)*(-r1/2)),y1=Y(1.5*r1);out+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#f4d36b" stroke-width="2" stroke-dasharray="8 6" opacity=".85"/>`;out+=`<text x="300" y="486" text-anchor="middle" font-size="10" fill="#f4d36b">Tree symmetry axis</text>`;}
  svg.innerHTML=out;
  // Position each compact seat card around the board using the centroid of its actual starting spaces.
  let all=Object.entries(starts).map(([color,ids])=>{let ps=ids.map(id=>d.cells.find(c=>c.id===id)).filter(Boolean);let cx=ps.reduce((a,c)=>a+Math.sqrt(3)*(c.q+c.r/2),0)/ps.length,cy=ps.reduce((a,c)=>a+1.5*c.r,0)/ps.length;let angle=Math.atan2(cy,cx);return {color,angle};});
@@ -137,51 +136,42 @@ function drawSetupPreview(d){
 function buildSetupRows(){
  let root=$('setuprows'),rows='';
  const enabledDefaults=[true,true,true,true,false,false],controls=['human','ai','ai','ai','ai','ai'];
- const easyDefaults=['aggressive','strategic','balanced','specialist','defensive','opportunistic'];
+ const easyDefaults=['random','random','random','random','random','random'];
  for(let i=0;i<6;i++){
-  let color=allColors[i],enabled=enabledDefaults[i],ctl=controls[i],prof=easyDefaults[i];
+  let color=allColors[i],enabled=enabledDefaults[i],ctl=controls[i],prof=easyDefaults[i],difficulty='easy';
   rows+=`<div class="setup-seat" id="seat-${color}" style="border-left-color:${colors[color]};opacity:${enabled?1:.55}">
    <strong>${color[0].toUpperCase()+color.slice(1)}</strong>
    <div class="field"><label>Player</label><select id="enabled${i}" onchange="toggleSeat(${i})"><option value="on" ${enabled?'selected':''}>On</option><option value="off" ${!enabled?'selected':''}>Off</option></select></div>
    <div class="field"><label>Control</label><select id="control${i}" onchange="toggleProfile(${i})"><option value="human" ${ctl==='human'?'selected':''}>Human</option><option value="ai" ${ctl==='ai'?'selected':''}>AI</option></select></div>
-   <div class="field" style="grid-column:1/-1" id="profilewrap${i}" ${ctl==='human'?'style="opacity:.4"':''}><label>AI personality</label><select id="profile${i}" ${ctl==='human'||!enabled?'disabled':''}>${profileChoices(prof)}</select></div>
+   <div class="field"><label>Difficulty</label><select id="difficulty${i}" onchange="updateSeatProfiles(${i})"><option value="easy" selected>Easy</option><option value="hard">Hard</option></select></div>
+   <div class="field" style="grid-column:1/-1" id="profilewrap${i}"><label>AI personality</label><select id="profile${i}" ${ctl==='human'||!enabled?'disabled':''}>${profileChoices(prof,difficulty)}</select></div>
   </div>`;
  }
  root.innerHTML=rows;for(let i=0;i<6;i++)toggleSeat(i);loadSetupPreview();
 }
-function updateDifficultyProfiles(){
- for(let i=0;i<6;i++){
-  let el=$('profile'+i);if(!el)continue;
-  let old=el.value;
-  el.innerHTML=profileChoices(old);
- }
-}
+function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,$('difficulty'+i).value);if(![...el.options].some(o=>o.value===old))el.value='random';}
 function toggleSeat(i){
  let on=$('enabled'+i).value==='on';
  $('seat-'+allColors[i]).style.opacity=on?'1':'.5';
- $('control'+i).disabled=!on;
+ $('control'+i).disabled=!on;$('difficulty'+i).disabled=!on||$('control'+i).value!=='ai';
  $('profile'+i).disabled=!on||$('control'+i).value!=='ai';
  $('profilewrap'+i).style.opacity=(!on||$('control'+i).value!=='ai')?'.4':'1';
 }
-function toggleProfile(i){
- let ai=$('control'+i).value==='ai',on=$('enabled'+i).value==='on';
- $('profile'+i).disabled=!ai||!on;
- $('profilewrap'+i).style.opacity=ai&&on?'1':'.4';
-}
+function toggleProfile(i){let ai=$('control'+i).value==='ai',on=$('enabled'+i).value==='on';$('difficulty'+i).disabled=!ai||!on;$('profile'+i).disabled=!ai||!on;$('profilewrap'+i).style.opacity=ai&&on?'1':'.4';}
 async function startGame(){
  let players=[];
  for(let i=0;i<6;i++){
   if($('enabled'+i).value!=='on')continue;
-  players.push({color:allColors[i],control:$('control'+i).value,profile:$('profile'+i).value});
+  players.push({color:allColors[i],control:$('control'+i).value,difficulty:$('difficulty'+i).value,profile:$('profile'+i).value});
  }
  let n=players.length,colorsUsed=players.map(p=>p.color);
  if(n<2||n>6){$('setupmsg').textContent='Turn on between 2 and 6 players.';return;}
- let difficulty=$('difficulty').value;
+ let faster_movement=$('fastermovement').value==='on';
  $('setupmsg').textContent='Starting game…';
- let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,difficulty,board:$('boardsetup').value,seed:Number($('seed').value)||20261204,auto_execute:$('autoexec').checked})});
+ let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:$('boardsetup').value,faster_movement,seed:Number($('seed').value)||20261204,auto_execute:$('autoexec').checked})});
  let j=await r.json();if(!r.ok){$('setupmsg').textContent=j.error||'Could not start game.';return;}
  $('setup').classList.add('hidden');$('gameui').classList.remove('hidden');
- $('gamesubtitle').textContent=players.map(p=>`${p.color[0].toUpperCase()+p.color.slice(1)} ${p.control==='human'?'Human':(profileLabels[p.profile]||p.profile.replace(/^ledger_/,'Ledger — '))}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · '+(difficulty==='hard'?'Hard':'Easy')+' AI';
+ $('gamesubtitle').textContent=players.map(p=>`${p.color[0].toUpperCase()+p.color.slice(1)} ${p.control==='human'?'Human':((p.profile==='random'?'Random':(profileLabels[p.profile]||p.profile.replace(/^ledger_/,'Ledger — '))))}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · '+(faster_movement?' · Faster movement':'');
  $('boardtitle').textContent=({keep:'Keep',bloom:'Bloom',whirl:'Whirl',tree:'Tree',funnel:'Funnel',spark:'Spark'}[$('boardsetup').value]||'Keep')+' board';poll();
 }
 buildSetupRows();$('boardsetup').addEventListener('change',()=>{updateBoardRecommendation();loadSetupPreview();});updateBoardRecommendation();
@@ -246,12 +236,12 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;let qmin=Ma
  }
  const vis=s.visual;
  // Shot dice remain visible together in the reserved right-hand board area until the result stage.
- if(vis && vis.kind==='shot' && ['die','result'].includes(vis.stage) && Array.isArray(vis.dice_results)){
+ if(vis && ['shot','grenade'].includes(vis.kind) && ['die','result'].includes(vis.stage) && Array.isArray(vis.dice_results)){
   const dice=vis.dice_results,dieSize=Math.max(30,scale*1.85),gap=8,cols=3,startX=790,startY=155;
-  out+=`<rect x="770" y="105" width="330" height="${Math.max(150,Math.ceil(dice.length/cols)*(dieSize+gap)+65)}" rx="12" fill="#1b2633" stroke="#526477" stroke-width="2"/><text x="935" y="135" text-anchor="middle" font-size="19" font-weight="900" fill="#e8edf3">SHOT DICE</text>`;
+  out+=`<rect x="770" y="105" width="330" height="${Math.max(150,Math.ceil(dice.length/cols)*(dieSize+gap)+65)}" rx="12" fill="#1b2633" stroke="#526477" stroke-width="2"/><text x="935" y="135" text-anchor="middle" font-size="19" font-weight="900" fill="#e8edf3">${vis.kind==='shot'?'SHOT':'GRENADE'} DICE</text>`;
   dice.forEach((face,i)=>{let col=i%cols,row=Math.floor(i/cols),x=startX+col*(dieSize+gap),y=startY+row*(dieSize+gap);out+=`<rect x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" rx="5" fill="#f1f4f7" stroke="#9eacba" stroke-width="2"/>`;if(face==='NO')out+=`<path d="M${x+dieSize*.22},${y+dieSize*.22} L${x+dieSize*.78},${y+dieSize*.78} M${x+dieSize*.78},${y+dieSize*.22} L${x+dieSize*.22},${y+dieSize*.78}" stroke="#d62828" stroke-width="${Math.max(4,dieSize*.12)}" stroke-linecap="round"/>`;else if(face==='BLOCKED')out+=`<text x="${x+dieSize/2}" y="${y+dieSize*.69}" text-anchor="middle" font-size="${dieSize*.62}" font-weight="1000" fill="#2463b5">B</text>`;out+=`<text x="${x+dieSize/2}" y="${y+dieSize+13}" text-anchor="middle" font-size="10" fill="#d5dee8">${i+1}</text>`;});
  }
- if(vis && vis.kind==='grenade' && vis.stage==='result' && vis.to){let [q,r]=vis.to,x=X(Math.sqrt(3)*(q+r/2)),y=Y(1.5*r);out+=`<text class="grenadeoutcome ${vis.hit?'hittext':'misstext'}" x="${x}" y="${y-scale*.34}">${vis.hit?'HIT':'MISS'}</text>`;}
+ if(vis && vis.kind==='grenade' && vis.stage==='result' && vis.to){let [q,r]=vis.to,x=X(Math.sqrt(3)*(q+r/2)),y=Y(1.5*r),label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="grenadeoutcome ${cls}" x="${x}" y="${y-scale*.34}">${label}</text>`;}
  if(vis && vis.kind==='grenade' && ['target','die','result'].includes(vis.stage) && vis.from && vis.to){let a=vis.from,b=vis.to,ax=X(Math.sqrt(3)*(a[0]+a[1]/2)),ay=Y(1.5*a[1]),bx=X(Math.sqrt(3)*(b[0]+b[1]/2)),by=Y(1.5*b[1]);out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#32d46b" marker-end="url(#shotArrow)"/>`;}
  // Pending grenade target preview: green circle marks the chosen landing hex before throw.
  if(s.prompt && s.prompt.kind==='grenade' && window.grenadePreview){
@@ -260,7 +250,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;let qmin=Ma
  }
  // Temporary action graphics.
  if(vis && vis.kind==='move' && vis.path && vis.path.length){let pts=vis.path.map(pos=>{let [q,r]=pos;return [X(Math.sqrt(3)*(q+r/2)),Y(1.5*r)];});out+=`<polyline class="actionline" points="${pts.map(p=>p.join(',')).join(' ')}" stroke="#f3d36b" fill="none"/>`;let b=pts[pts.length-1];out+=`<text class="actionlabel" x="${b[0]}" y="${b[1]-scale*.60}">MOVE</text>`;}
- else if(vis && vis.kind==='shot' && ['aim','die','result'].includes(vis.stage) && vis.from && vis.to && vis.from.length===2 && vis.to.length===2){let a=vis.from,b=vis.to,ax=X(Math.sqrt(3)*(a[0]+a[1]/2)),ay=Y(1.5*a[1]),bx=X(Math.sqrt(3)*(b[0]+b[1]/2)),by=Y(1.5*b[1]);out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${vis.stage==='result'?(vis.hit?'#65e39a':'#f07878'):'#ffffff'}" marker-end="url(#shotArrow)"/>`;if(vis.stage==='result')out+=`<text class="actionlabel ${vis.hit?'hittext':'misstext'}" x="${ax}" y="${ay-scale*.60}">${vis.hit?'HIT':'MISS'}</text>`;}
+ else if(vis && vis.kind==='shot' && ['aim','die','result'].includes(vis.stage) && vis.from && vis.to && vis.from.length===2 && vis.to.length===2){let a=vis.from,b=vis.to,ax=X(Math.sqrt(3)*(a[0]+a[1]/2)),ay=Y(1.5*a[1]),bx=X(Math.sqrt(3)*(b[0]+b[1]/2)),by=Y(1.5*b[1]);out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${vis.stage==='result'?(vis.hit?'#65e39a':'#f07878'):'#ffffff'}" marker-end="url(#shotArrow)"/>`;if(vis.stage==='result'){let label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="actionlabel ${cls}" x="${ax}" y="${ay-scale*.60}">${label}</text>`;}}
  else if(vis && vis.kind==='grenade' && vis.at){let [q,r]=vis.at,x=X(Math.sqrt(3)*(q+r/2)),y=Y(1.5*r);out+=`<circle class="grenade-target" cx="${x}" cy="${y}" r="${scale*.48}"/>`;if(vis.actor_at){let [aq,ar]=vis.actor_at,ax=X(Math.sqrt(3)*(aq+ar/2)),ay=Y(1.5*ar);out+=`<text class="actionlabel" x="${ax}" y="${ay-scale*.60}">GRENADE</text>`;}}
  if(vis && vis.kind==='action' && vis.actor_at){let [aq,ar]=vis.actor_at,ax=X(Math.sqrt(3)*(aq+ar/2)),ay=Y(1.5*ar);out+=`<text class="actionlabel" x="${ax}" y="${ay-scale*.60}">${esc(vis.card)} · ${esc(vis.detail)}</text>`;}
  if(vis && vis.kind==='grenade' && vis.results){for(const [key,hit] of Object.entries(vis.results)){let split=key.lastIndexOf(':'),ownerName=key.slice(0,split),num=Number(key.slice(split+1)),owner=s.players.find(pp=>pp.name===ownerName),unit=owner&&owner.units.find(uu=>uu.number===num);if(split<0||!unit||!unit.position)continue;let [uq,ur]=unit.position,ux=X(Math.sqrt(3)*(uq+ur/2)),uy=Y(1.5*ur);out+=`<text class="grenadeoutcome ${hit?'hittext':'misstext'}" x="${ux}" y="${uy-scale*.34}">${hit?'HIT':'MISS'}</text>`;}}
@@ -458,6 +448,11 @@ def game_worker(config,seed,generation):
   board=h.SIM.HexBoard(cells=layout.cells,walls=layout.walls,barrels=layout.barrels,scoring_colors=layout.scoring_colors,starting_spaces=layout.starting_spaces,perimeter_walls=layout.perimeter_walls,round_scoring=layout.round_scoring,round_scoring_display=layout.round_scoring_display,special_rounds=layout.special_rounds,recommended_players=layout.recommended_players,symmetry=layout.symmetry)
   set_stage('BOARD_LOADED:CREATING_PLAYERS')
   specs=config['players']; n=len(specs)
+  for spec in specs:
+   if spec.get('control')=='ai' and str(spec.get('profile','')).lower()=='random':
+    choices=list(LEDGER_PERSONALITY_LABELS) if str(spec.get('difficulty','easy')).lower()=='hard' else list(h.PROFILES)
+    spec['profile']=rng.choice(choices)
+  faster_movement=bool(config.get('faster_movement',False))
   if n not in (2,3,4,5,6): raise ValueError('Choose between 2 and 6 players.')
   colors=[x['color'].lower() for x in specs]
   if len(set(colors))!=n: raise ValueError('Team colors must be unique.')
@@ -486,6 +481,7 @@ def game_worker(config,seed,generation):
   set_stage('CREATING_GAME_ENGINE')
   game=h.ENGINE.PaintArenaGame(board,players,rng=rng)
   game.ai_profiles=profiles
+  game.faster_movement=faster_movement
   game.external_agent_names=set(hard_names)
   game.agent_labels={name:LEDGER_PERSONALITY_LABELS[key] for name,key in hard_profiles.items()}
   game.external_agents=external_agents
@@ -540,7 +536,7 @@ def game_worker(config,seed,generation):
     for die_index,face in enumerate(faces,1):
      dice_results.append(face)
      publish_visual(dict(base,stage='die',face=face,die_index=die_index,die_total=len(faces),dice_results=list(dice_results)),0.5)
-    publish_visual(dict(base,stage='result',hit=bool(d.get('hit')),dice_results=list(dice_results)),1.5)
+    publish_visual(dict(base,stage='result',hit=bool(d.get('hit')),blocked=bool(d.get('blocked_face_caused_miss')),dice_results=list(dice_results)),1.5)
    return result
   game._choose_move_path=__import__('types').MethodType(choose_move,game)
   game._shoot=__import__('types').MethodType(shoot,game)
@@ -577,10 +573,13 @@ def game_worker(config,seed,generation):
      target_pos=positions_before.get(target_key)
      if target_pos is not None:
       faces=list(getattr(hit,'faces',[]) or [])
-      publish_visual({'kind':'grenade','player':player.name,'unit':unit.number,'at':at,'from':at,'to':target_pos,'stage':'target','target':target_key},1.5)
+      publish_visual({'kind':'grenade','player':player.name,'unit':unit.number,'at':at,'from':at,'to':target_pos,'stage':'target','target':target_key,'dice_results':[]},1.5)
+      dice_results=[]
       for die_index,face in enumerate(faces,1):
-       publish_visual({'kind':'grenade','player':player.name,'unit':unit.number,'at':at,'from':at,'to':target_pos,'stage':'die','face':face,'die_index':die_index,'die_total':len(faces),'target':target_key},1.5)
-      publish_visual({'kind':'grenade','player':player.name,'unit':unit.number,'at':at,'from':at,'to':target_pos,'stage':'result','hit':bool(getattr(hit,'hit',False)),'target':target_key},1.5)
+       dice_results.append(face)
+       publish_visual({'kind':'grenade','player':player.name,'unit':unit.number,'at':at,'from':at,'to':target_pos,'stage':'die','face':face,'die_index':die_index,'die_total':len(faces),'dice_results':list(dice_results),'target':target_key},0.5)
+      blocked=bool(not getattr(hit,'hit',False) and 'BLOCKED' in str(getattr(hit,'reason','')).upper() and 'NO' not in faces)
+      publish_visual({'kind':'grenade','player':player.name,'unit':unit.number,'at':at,'from':at,'to':target_pos,'stage':'result','hit':bool(getattr(hit,'hit',False)),'blocked':blocked,'dice_results':list(dice_results),'target':target_key},1.5)
    for ev in new_events:
     d=ev.data or {}
     if ev.detail=='Energy gained':
@@ -690,20 +689,15 @@ class Handler(BaseHTTPRequestHandler):
      if len(specs) not in (2,3,4,5,6):
       self._json({'error':'Choose between 2 and 6 players.'},400)
       return
-     difficulty=str(payload.get('difficulty','easy')).lower()
-     if difficulty not in ('easy','hard'):
-      self._json({'error':'Choose Easy or Hard difficulty.'},400)
-      return
      board_name=payload.get('board','keep').lower()
      if board_name not in ('keep','bloom','whirl','tree','funnel','spark'):
       self._json({'error':'Choose Keep, Bloom, Whirl, Tree, Funnel, or Spark.'},400)
       return
-     allowed_profiles=set(LEDGER_PERSONALITY_LABELS) if difficulty=='hard' else set(h.PROFILES)
      if len({x.get('color') for x in specs})!=len(specs) or any(
       x.get('control') not in ('human','ai') or x.get('color') not in ('blue','red','yellow','green','orange','white') or
-      (x.get('control')=='ai' and x.get('profile','').lower() not in allowed_profiles)
+      (x.get('control')=='ai' and (str(x.get('difficulty','easy')).lower() not in ('easy','hard') or (x.get('profile','').lower()!='random' and x.get('profile','').lower() not in (set(LEDGER_PERSONALITY_LABELS) if str(x.get('difficulty','easy')).lower()=='hard' else set(h.PROFILES)))))
       for x in specs):
-      self._json({'error':'Invalid player configuration for the selected difficulty.'},400)
+      self._json({'error':'Invalid player configuration. Check each AI team’s difficulty and personality.'},400)
       return
      B.generation+=1
      generation=B.generation
@@ -718,7 +712,7 @@ class Handler(BaseHTTPRequestHandler):
      B.stage='STARTING_WORKER'
      B.seed=int(payload.get('seed',20261204))
      B.auto_execute=bool(payload.get('auto_execute',True))
-     B.config={'players':specs,'board':board_name,'difficulty':difficulty}
+     B.config={'players':specs,'board':board_name,'faster_movement':bool(payload.get('faster_movement',False))}
      worker_config=dict(B.config);worker_seed=B.seed
     try:
      worker=threading.Thread(target=game_worker,args=(worker_config,worker_seed,generation),daemon=True,name='PaintArenaGameWorker')
@@ -775,7 +769,7 @@ def main():
   raise
  url=f'http://127.0.0.1:{args.port}/'
  print(f'Paint Arena UI is ready at {url}',flush=True)
- print('Choose board, difficulty, active team seats, controllers, and AI personalities in your browser.',flush=True)
+ print('Choose board, optional variant, active team seats, per-team difficulty, controllers, and AI personalities in your browser.',flush=True)
  print('Keep this window open while playing. Press Ctrl+C to stop.',flush=True)
  # Open only after the HTTP server has successfully bound its port.
  try:
