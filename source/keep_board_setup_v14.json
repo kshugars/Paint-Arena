@@ -143,32 +143,32 @@
       "edges": [
         [
           [
-            1,
-            -3
+            3,
+            -2
           ],
           [
-            2,
-            -4
+            4,
+            -2
           ]
         ],
         [
           [
-            2,
-            -4
-          ],
-          [
-            2,
-            -3
-          ]
-        ],
-        [
-          [
-            2,
-            -3
+            4,
+            -2
           ],
           [
             3,
-            -4
+            -1
+          ]
+        ],
+        [
+          [
+            3,
+            -1
+          ],
+          [
+            4,
+            -1
           ]
         ]
       ],
@@ -200,32 +200,32 @@
       "edges": [
         [
           [
-            -4,
-            2
+            -2,
+            -2
+          ],
+          [
+            -2,
+            -1
+          ]
+        ],
+        [
+          [
+            -2,
+            -1
           ],
           [
             -3,
-            2
+            -1
           ]
         ],
         [
           [
             -3,
-            2
-          ],
-          [
-            -4,
-            3
-          ]
-        ],
-        [
-          [
-            -4,
-            3
+            -1
           ],
           [
             -3,
-            3
+            0
           ]
         ]
       ],
@@ -257,32 +257,32 @@
       "edges": [
         [
           [
-            0,
+            -4,
             4
           ],
           [
-            -1,
+            -4,
+            3
+          ]
+        ],
+        [
+          [
+            -4,
+            3
+          ],
+          [
+            -5,
             4
           ]
         ],
         [
           [
-            -1,
+            -5,
             4
           ],
           [
-            -1,
-            5
-          ]
-        ],
-        [
-          [
-            -1,
-            5
-          ],
-          [
-            -2,
-            5
+            -5,
+            3
           ]
         ]
       ],
@@ -314,31 +314,31 @@
       "edges": [
         [
           [
-            -2,
-            -2
+            2,
+            -4
           ],
           [
-            -1,
-            -2
-          ]
-        ],
-        [
-          [
-            -1,
-            -2
-          ],
-          [
-            -1,
+            2,
             -3
           ]
         ],
         [
           [
-            -1,
+            2,
             -3
           ],
           [
-            0,
+            3,
+            -4
+          ]
+        ],
+        [
+          [
+            3,
+            -4
+          ],
+          [
+            3,
             -3
           ]
         ]
@@ -371,32 +371,32 @@
       "edges": [
         [
           [
-            4,
-            -2
+            2,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            2,
+            1
           ],
           [
             3,
-            -2
+            1
           ]
         ],
         [
           [
             3,
-            -2
-          ],
-          [
-            4,
-            -3
-          ]
-        ],
-        [
-          [
-            4,
-            -3
+            1
           ],
           [
             3,
-            -3
+            0
           ]
         ]
       ],
@@ -428,31 +428,31 @@
       "edges": [
         [
           [
-            2,
-            2
+            -2,
+            4
           ],
           [
-            1,
-            2
-          ]
-        ],
-        [
-          [
-            1,
-            2
-          ],
-          [
-            1,
+            -2,
             3
           ]
         ],
         [
           [
-            1,
+            -2,
             3
           ],
           [
-            0,
+            -3,
+            4
+          ]
+        ],
+        [
+          [
+            -3,
+            4
+          ],
+          [
+            -3,
             3
           ]
         ]
@@ -485,8 +485,8 @@
       "edges": [
         [
           [
-            1,
-            0
+            0,
+            1
           ],
           [
             0,
@@ -497,20 +497,20 @@
           [
             0,
             0
-          ],
-          [
-            0,
-            1
-          ]
-        ],
-        [
-          [
-            0,
-            1
           ],
           [
             -1,
             1
+          ]
+        ],
+        [
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
           ]
         ]
       ],
@@ -541,32 +541,32 @@
       "edges": [
         [
           [
-            -1,
-            3
+            -3,
+            2
           ],
           [
-            -2,
-            4
+            -4,
+            2
           ]
         ],
         [
-          [
-            -2,
-            3
-          ],
-          [
-            -2,
-            4
-          ]
-        ],
-        [
-          [
-            -2,
-            3
-          ],
           [
             -3,
-            4
+            1
+          ],
+          [
+            -4,
+            2
+          ]
+        ],
+        [
+          [
+            -3,
+            1
+          ],
+          [
+            -4,
+            1
           ]
         ]
       ],
@@ -598,32 +598,32 @@
       "edges": [
         [
           [
-            3,
-            -5
+            5,
+            -2
+          ],
+          [
+            5,
+            -1
+          ]
+        ],
+        [
+          [
+            5,
+            -1
           ],
           [
             4,
-            -5
+            -1
           ]
         ],
         [
           [
             4,
-            -5
-          ],
-          [
-            3,
-            -4
-          ]
-        ],
-        [
-          [
-            3,
-            -4
+            -1
           ],
           [
             4,
-            -4
+            0
           ]
         ]
       ],
@@ -655,31 +655,31 @@
       "edges": [
         [
           [
-            2,
-            -5
+            5,
+            -3
           ],
           [
-            1,
-            -5
-          ]
-        ],
-        [
-          [
-            1,
-            -5
-          ],
-          [
-            1,
+            5,
             -4
           ]
         ],
         [
           [
-            1,
+            5,
             -4
           ],
           [
-            0,
+            4,
+            -3
+          ]
+        ],
+        [
+          [
+            4,
+            -3
+          ],
+          [
+            4,
             -4
           ]
         ]
@@ -712,32 +712,32 @@
       "edges": [
         [
           [
-            -3,
-            5
+            -5,
+            2
+          ],
+          [
+            -5,
+            1
+          ]
+        ],
+        [
+          [
+            -5,
+            1
           ],
           [
             -4,
-            5
+            1
           ]
         ],
         [
           [
             -4,
-            5
-          ],
-          [
-            -3,
-            4
-          ]
-        ],
-        [
-          [
-            -3,
-            4
+            1
           ],
           [
             -4,
-            4
+            0
           ]
         ]
       ],
@@ -770,16 +770,16 @@
         [
           [
             1,
-            -1
+            0
           ],
           [
-            0,
+            1,
             -1
           ]
         ],
         [
           [
-            0,
+            1,
             -1
           ],
           [
@@ -793,8 +793,8 @@
             0
           ],
           [
-            -1,
-            0
+            0,
+            -1
           ]
         ]
       ],
@@ -805,7 +805,7 @@
   "cells": [
     {
       "id": "H001",
-      "q": 0,
+      "q": 4,
       "r": -4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
@@ -819,8 +819,8 @@
     },
     {
       "id": "H002",
-      "q": 1,
-      "r": -4,
+      "q": 4,
+      "r": -3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -833,8 +833,8 @@
     },
     {
       "id": "H003",
-      "q": 2,
-      "r": -4,
+      "q": 4,
+      "r": -2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -847,8 +847,8 @@
     },
     {
       "id": "H004",
-      "q": 3,
-      "r": -4,
+      "q": 4,
+      "r": -1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -862,7 +862,7 @@
     {
       "id": "H005",
       "q": 4,
-      "r": -4,
+      "r": 0,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -875,8 +875,8 @@
     },
     {
       "id": "H006",
-      "q": -1,
-      "r": -3,
+      "q": 3,
+      "r": -4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -889,7 +889,7 @@
     },
     {
       "id": "H007",
-      "q": 0,
+      "q": 3,
       "r": -3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
@@ -903,8 +903,8 @@
     },
     {
       "id": "H008",
-      "q": 1,
-      "r": -3,
+      "q": 3,
+      "r": -2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -917,8 +917,8 @@
     },
     {
       "id": "H009",
-      "q": 2,
-      "r": -3,
+      "q": 3,
+      "r": -1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -932,7 +932,7 @@
     {
       "id": "H010",
       "q": 3,
-      "r": -3,
+      "r": 0,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -945,8 +945,8 @@
     },
     {
       "id": "H011",
-      "q": 4,
-      "r": -3,
+      "q": 3,
+      "r": 1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -959,8 +959,8 @@
     },
     {
       "id": "H012",
-      "q": -2,
-      "r": -2,
+      "q": 2,
+      "r": -4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -973,8 +973,8 @@
     },
     {
       "id": "H013",
-      "q": -1,
-      "r": -2,
+      "q": 2,
+      "r": -3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -987,7 +987,7 @@
     },
     {
       "id": "H014",
-      "q": 0,
+      "q": 2,
       "r": -2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
@@ -1001,8 +1001,8 @@
     },
     {
       "id": "H015",
-      "q": 1,
-      "r": -2,
+      "q": 2,
+      "r": -1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1016,7 +1016,7 @@
     {
       "id": "H016",
       "q": 2,
-      "r": -2,
+      "r": 0,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1029,8 +1029,8 @@
     },
     {
       "id": "H017",
-      "q": 3,
-      "r": -2,
+      "q": 2,
+      "r": 1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1043,8 +1043,8 @@
     },
     {
       "id": "H018",
-      "q": 4,
-      "r": -2,
+      "q": 2,
+      "r": 2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1057,8 +1057,8 @@
     },
     {
       "id": "H019",
-      "q": -3,
-      "r": -1,
+      "q": 1,
+      "r": -4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1071,8 +1071,8 @@
     },
     {
       "id": "H020",
-      "q": -2,
-      "r": -1,
+      "q": 1,
+      "r": -3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1085,8 +1085,8 @@
     },
     {
       "id": "H021",
-      "q": -1,
-      "r": -1,
+      "q": 1,
+      "r": -2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1099,7 +1099,7 @@
     },
     {
       "id": "H022",
-      "q": 0,
+      "q": 1,
       "r": -1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
@@ -1114,7 +1114,7 @@
     {
       "id": "H023",
       "q": 1,
-      "r": -1,
+      "r": 0,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1127,8 +1127,8 @@
     },
     {
       "id": "H024",
-      "q": 2,
-      "r": -1,
+      "q": 1,
+      "r": 1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1141,8 +1141,8 @@
     },
     {
       "id": "H025",
-      "q": 3,
-      "r": -1,
+      "q": 1,
+      "r": 2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1155,8 +1155,8 @@
     },
     {
       "id": "H026",
-      "q": 4,
-      "r": -1,
+      "q": 1,
+      "r": 3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1169,8 +1169,8 @@
     },
     {
       "id": "H027",
-      "q": -4,
-      "r": 0,
+      "q": 0,
+      "r": -4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1183,8 +1183,8 @@
     },
     {
       "id": "H028",
-      "q": -3,
-      "r": 0,
+      "q": 0,
+      "r": -3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1197,8 +1197,8 @@
     },
     {
       "id": "H029",
-      "q": -2,
-      "r": 0,
+      "q": 0,
+      "r": -2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1211,8 +1211,8 @@
     },
     {
       "id": "H030",
-      "q": -1,
-      "r": 0,
+      "q": 0,
+      "r": -1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1239,8 +1239,8 @@
     },
     {
       "id": "H032",
-      "q": 1,
-      "r": 0,
+      "q": 0,
+      "r": 1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1253,8 +1253,8 @@
     },
     {
       "id": "H033",
-      "q": 2,
-      "r": 0,
+      "q": 0,
+      "r": 2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1267,8 +1267,8 @@
     },
     {
       "id": "H034",
-      "q": 3,
-      "r": 0,
+      "q": 0,
+      "r": 3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1281,8 +1281,8 @@
     },
     {
       "id": "H035",
-      "q": 4,
-      "r": 0,
+      "q": 0,
+      "r": 4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1295,8 +1295,8 @@
     },
     {
       "id": "H036",
-      "q": -4,
-      "r": 1,
+      "q": -1,
+      "r": -3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1309,8 +1309,8 @@
     },
     {
       "id": "H037",
-      "q": -3,
-      "r": 1,
+      "q": -1,
+      "r": -2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1323,8 +1323,8 @@
     },
     {
       "id": "H038",
-      "q": -2,
-      "r": 1,
+      "q": -1,
+      "r": -1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1338,7 +1338,7 @@
     {
       "id": "H039",
       "q": -1,
-      "r": 1,
+      "r": 0,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1351,7 +1351,7 @@
     },
     {
       "id": "H040",
-      "q": 0,
+      "q": -1,
       "r": 1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
@@ -1365,8 +1365,8 @@
     },
     {
       "id": "H041",
-      "q": 1,
-      "r": 1,
+      "q": -1,
+      "r": 2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1379,8 +1379,8 @@
     },
     {
       "id": "H042",
-      "q": 2,
-      "r": 1,
+      "q": -1,
+      "r": 3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1393,8 +1393,8 @@
     },
     {
       "id": "H043",
-      "q": 3,
-      "r": 1,
+      "q": -1,
+      "r": 4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1407,8 +1407,8 @@
     },
     {
       "id": "H044",
-      "q": -4,
-      "r": 2,
+      "q": -2,
+      "r": -2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1421,8 +1421,8 @@
     },
     {
       "id": "H045",
-      "q": -3,
-      "r": 2,
+      "q": -2,
+      "r": -1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1436,7 +1436,7 @@
     {
       "id": "H046",
       "q": -2,
-      "r": 2,
+      "r": 0,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1449,8 +1449,8 @@
     },
     {
       "id": "H047",
-      "q": -1,
-      "r": 2,
+      "q": -2,
+      "r": 1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1463,7 +1463,7 @@
     },
     {
       "id": "H048",
-      "q": 0,
+      "q": -2,
       "r": 2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
@@ -1477,8 +1477,8 @@
     },
     {
       "id": "H049",
-      "q": 1,
-      "r": 2,
+      "q": -2,
+      "r": 3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1491,8 +1491,8 @@
     },
     {
       "id": "H050",
-      "q": 2,
-      "r": 2,
+      "q": -2,
+      "r": 4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1505,8 +1505,8 @@
     },
     {
       "id": "H051",
-      "q": -4,
-      "r": 3,
+      "q": -3,
+      "r": -1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1520,7 +1520,7 @@
     {
       "id": "H052",
       "q": -3,
-      "r": 3,
+      "r": 0,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1533,8 +1533,8 @@
     },
     {
       "id": "H053",
-      "q": -2,
-      "r": 3,
+      "q": -3,
+      "r": 1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1547,8 +1547,8 @@
     },
     {
       "id": "H054",
-      "q": -1,
-      "r": 3,
+      "q": -3,
+      "r": 2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1561,7 +1561,7 @@
     },
     {
       "id": "H055",
-      "q": 0,
+      "q": -3,
       "r": 3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
@@ -1575,8 +1575,8 @@
     },
     {
       "id": "H056",
-      "q": 1,
-      "r": 3,
+      "q": -3,
+      "r": 4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1590,7 +1590,7 @@
     {
       "id": "H057",
       "q": -4,
-      "r": 4,
+      "r": 0,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1603,8 +1603,8 @@
     },
     {
       "id": "H058",
-      "q": -3,
-      "r": 4,
+      "q": -4,
+      "r": 1,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1617,8 +1617,8 @@
     },
     {
       "id": "H059",
-      "q": -2,
-      "r": 4,
+      "q": -4,
+      "r": 2,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1631,8 +1631,8 @@
     },
     {
       "id": "H060",
-      "q": -1,
-      "r": 4,
+      "q": -4,
+      "r": 3,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1645,7 +1645,7 @@
     },
     {
       "id": "H061",
-      "q": 0,
+      "q": -4,
       "r": 4,
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
@@ -1659,8 +1659,8 @@
     },
     {
       "id": "H062",
-      "q": 1,
-      "r": -5,
+      "q": 5,
+      "r": -4,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1673,8 +1673,8 @@
     },
     {
       "id": "H063",
-      "q": 2,
-      "r": -5,
+      "q": 5,
+      "r": -3,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1687,8 +1687,8 @@
     },
     {
       "id": "H064",
-      "q": 3,
-      "r": -5,
+      "q": 5,
+      "r": -2,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1701,8 +1701,8 @@
     },
     {
       "id": "H065",
-      "q": 4,
-      "r": -5,
+      "q": 5,
+      "r": -1,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1715,8 +1715,8 @@
     },
     {
       "id": "H066",
-      "q": 1,
-      "r": -6,
+      "q": 6,
+      "r": -5,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": "white",
@@ -1729,8 +1729,8 @@
     },
     {
       "id": "H067",
-      "q": 2,
-      "r": -6,
+      "q": 6,
+      "r": -4,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": "white",
@@ -1743,8 +1743,8 @@
     },
     {
       "id": "H068",
-      "q": 3,
-      "r": -6,
+      "q": 6,
+      "r": -3,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": "white",
@@ -1757,8 +1757,8 @@
     },
     {
       "id": "H069",
-      "q": 4,
-      "r": -6,
+      "q": 6,
+      "r": -2,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": "white",
@@ -1771,8 +1771,8 @@
     },
     {
       "id": "H070",
-      "q": 5,
-      "r": -6,
+      "q": 6,
+      "r": -1,
       "region": "extension_side_2",
       "gameplay_space_type": "ordinary",
       "starting_zone": "white",
@@ -1785,8 +1785,8 @@
     },
     {
       "id": "H071",
-      "q": 5,
-      "r": -4,
+      "q": 4,
+      "r": 1,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1799,8 +1799,8 @@
     },
     {
       "id": "H072",
-      "q": 5,
-      "r": -3,
+      "q": 3,
+      "r": 2,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1813,8 +1813,8 @@
     },
     {
       "id": "H073",
-      "q": 5,
-      "r": -2,
+      "q": 2,
+      "r": 3,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1827,8 +1827,8 @@
     },
     {
       "id": "H074",
-      "q": 5,
-      "r": -1,
+      "q": 1,
+      "r": 4,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1841,8 +1841,8 @@
     },
     {
       "id": "H075",
-      "q": 6,
-      "r": -5,
+      "q": 5,
+      "r": 1,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": "red",
@@ -1855,8 +1855,8 @@
     },
     {
       "id": "H076",
-      "q": 6,
-      "r": -4,
+      "q": 4,
+      "r": 2,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": "red",
@@ -1869,8 +1869,8 @@
     },
     {
       "id": "H077",
-      "q": 6,
-      "r": -3,
+      "q": 3,
+      "r": 3,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": "red",
@@ -1883,8 +1883,8 @@
     },
     {
       "id": "H078",
-      "q": 6,
-      "r": -2,
+      "q": 2,
+      "r": 4,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": "red",
@@ -1897,8 +1897,8 @@
     },
     {
       "id": "H079",
-      "q": 6,
-      "r": -1,
+      "q": 1,
+      "r": 5,
       "region": "extension_side_3",
       "gameplay_space_type": "ordinary",
       "starting_zone": "red",
@@ -1911,8 +1911,8 @@
     },
     {
       "id": "H080",
-      "q": 4,
-      "r": 1,
+      "q": -1,
+      "r": 5,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1925,8 +1925,8 @@
     },
     {
       "id": "H081",
-      "q": 3,
-      "r": 2,
+      "q": -2,
+      "r": 5,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1939,8 +1939,8 @@
     },
     {
       "id": "H082",
-      "q": 2,
-      "r": 3,
+      "q": -3,
+      "r": 5,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1953,8 +1953,8 @@
     },
     {
       "id": "H083",
-      "q": 1,
-      "r": 4,
+      "q": -4,
+      "r": 5,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -1967,8 +1967,8 @@
     },
     {
       "id": "H084",
-      "q": 5,
-      "r": 1,
+      "q": -1,
+      "r": 6,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": "blue",
@@ -1981,8 +1981,8 @@
     },
     {
       "id": "H085",
-      "q": 4,
-      "r": 2,
+      "q": -2,
+      "r": 6,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": "blue",
@@ -1995,8 +1995,8 @@
     },
     {
       "id": "H086",
-      "q": 3,
-      "r": 3,
+      "q": -3,
+      "r": 6,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": "blue",
@@ -2009,8 +2009,8 @@
     },
     {
       "id": "H087",
-      "q": 2,
-      "r": 4,
+      "q": -4,
+      "r": 6,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": "blue",
@@ -2023,8 +2023,8 @@
     },
     {
       "id": "H088",
-      "q": 1,
-      "r": 5,
+      "q": -5,
+      "r": 6,
       "region": "extension_side_4",
       "gameplay_space_type": "ordinary",
       "starting_zone": "blue",
@@ -2037,8 +2037,8 @@
     },
     {
       "id": "H089",
-      "q": -1,
-      "r": 5,
+      "q": -5,
+      "r": 4,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2051,8 +2051,8 @@
     },
     {
       "id": "H090",
-      "q": -2,
-      "r": 5,
+      "q": -5,
+      "r": 3,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2065,8 +2065,8 @@
     },
     {
       "id": "H091",
-      "q": -3,
-      "r": 5,
+      "q": -5,
+      "r": 2,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2079,8 +2079,8 @@
     },
     {
       "id": "H092",
-      "q": -4,
-      "r": 5,
+      "q": -5,
+      "r": 1,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2093,8 +2093,8 @@
     },
     {
       "id": "H093",
-      "q": -1,
-      "r": 6,
+      "q": -6,
+      "r": 5,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": "orange",
@@ -2107,8 +2107,8 @@
     },
     {
       "id": "H094",
-      "q": -2,
-      "r": 6,
+      "q": -6,
+      "r": 4,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": "orange",
@@ -2121,8 +2121,8 @@
     },
     {
       "id": "H095",
-      "q": -3,
-      "r": 6,
+      "q": -6,
+      "r": 3,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": "orange",
@@ -2135,8 +2135,8 @@
     },
     {
       "id": "H096",
-      "q": -4,
-      "r": 6,
+      "q": -6,
+      "r": 2,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": "orange",
@@ -2149,8 +2149,8 @@
     },
     {
       "id": "H097",
-      "q": -5,
-      "r": 6,
+      "q": -6,
+      "r": 1,
       "region": "extension_side_5",
       "gameplay_space_type": "ordinary",
       "starting_zone": "orange",
@@ -2163,8 +2163,8 @@
     },
     {
       "id": "H098",
-      "q": -1,
-      "r": -5,
+      "q": 5,
+      "r": -6,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": "green",
@@ -2177,8 +2177,8 @@
     },
     {
       "id": "H099",
-      "q": -2,
-      "r": -4,
+      "q": 4,
+      "r": -6,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": "green",
@@ -2191,8 +2191,8 @@
     },
     {
       "id": "H100",
-      "q": -4,
-      "r": -2,
+      "q": 2,
+      "r": -6,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": "green",
@@ -2205,8 +2205,8 @@
     },
     {
       "id": "H101",
-      "q": -3,
-      "r": -3,
+      "q": 3,
+      "r": -6,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": "green",
@@ -2219,8 +2219,8 @@
     },
     {
       "id": "H102",
-      "q": -5,
-      "r": -1,
+      "q": 1,
+      "r": -6,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": "green",
@@ -2233,8 +2233,8 @@
     },
     {
       "id": "H103",
-      "q": -2,
-      "r": -3,
+      "q": 3,
+      "r": -5,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2247,8 +2247,8 @@
     },
     {
       "id": "H104",
-      "q": -1,
-      "r": -4,
+      "q": 4,
+      "r": -5,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2261,8 +2261,8 @@
     },
     {
       "id": "H105",
-      "q": -3,
-      "r": -2,
+      "q": 2,
+      "r": -5,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2275,8 +2275,8 @@
     },
     {
       "id": "H106",
-      "q": -4,
-      "r": -1,
+      "q": 1,
+      "r": -5,
       "region": "extension_side_1",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2289,8 +2289,8 @@
     },
     {
       "id": "H107",
-      "q": -5,
-      "r": 4,
+      "q": -4,
+      "r": -1,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2303,8 +2303,8 @@
     },
     {
       "id": "H108",
-      "q": -5,
-      "r": 3,
+      "q": -3,
+      "r": -2,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2317,8 +2317,8 @@
     },
     {
       "id": "H109",
-      "q": -5,
-      "r": 2,
+      "q": -2,
+      "r": -3,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2331,8 +2331,8 @@
     },
     {
       "id": "H110",
-      "q": -5,
-      "r": 1,
+      "q": -1,
+      "r": -4,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
@@ -2345,8 +2345,8 @@
     },
     {
       "id": "H111",
-      "q": -6,
-      "r": 5,
+      "q": -5,
+      "r": -1,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": "yellow",
@@ -2359,8 +2359,8 @@
     },
     {
       "id": "H112",
-      "q": -6,
-      "r": 4,
+      "q": -4,
+      "r": -2,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": "yellow",
@@ -2373,8 +2373,8 @@
     },
     {
       "id": "H113",
-      "q": -6,
-      "r": 3,
+      "q": -3,
+      "r": -3,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": "yellow",
@@ -2387,8 +2387,8 @@
     },
     {
       "id": "H114",
-      "q": -6,
-      "r": 2,
+      "q": -2,
+      "r": -4,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": "yellow",
@@ -2401,8 +2401,8 @@
     },
     {
       "id": "H115",
-      "q": -6,
-      "r": 1,
+      "q": -1,
+      "r": -5,
       "region": "extension_side_6",
       "gameplay_space_type": "ordinary",
       "starting_zone": "yellow",
@@ -2429,5 +2429,6 @@
     ],
     "note": "Affine fit to the source image's hex-edge lattice; use for source-image overlays only."
   },
-  "status": "Walls 4, 8 and 12 updated to exact user-specified edge pairs. Wall 8 uses corrected spaces 054-059, 053-059, 053-058. Other nine walls retained from v1.3."
+  "status": "Walls 4, 8 and 12 updated to exact user-specified edge pairs. Wall 8 uses corrected spaces 054-059, 053-059, 053-058. Other nine walls retained from v1.3.",
+  "orientation_correction_v2216": "Entire board rotated 60 degrees clockwise in axial coordinates; all ID-linked scoring, obstacle and starting layers preserved."
 }
