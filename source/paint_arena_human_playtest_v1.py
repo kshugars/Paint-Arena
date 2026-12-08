@@ -177,6 +177,7 @@ def _all_movement_paths(game, unit, card):
     steps = {"WALK": 2 if unit.ability == "FAST" else 1,
              "RUN": 2, "DIVE": 3, "STEP": 1,
              "MOVE_AND_SHOOT": 1, "SHOOT_AND_MOVE": 1}.get(card, 0)
+    if getattr(game,"faster_movement",False) and card!="STEP": steps+=1
     if not steps:
         return []
     occupied = game.occupied() - {unit.position}
