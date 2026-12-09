@@ -21,13 +21,18 @@ class BoardOrientationRenderTests(unittest.TestCase):
         self.assertEqual(len(mapping), 115)
         self.assertEqual(len(set(map(tuple, mapping.values()))), 115)
 
-    def test_whirl_obstacles_rotate_60_degrees_clockwise(self):
+    def test_whirl_obstacles_use_horizontal_mirror(self):
         mapping = build_obstacle_coordinate_map("whirl", self.whirl["cells"])
         self.assertEqual(len(mapping), 115)
         self.assertEqual(len(set(map(tuple, mapping.values()))), 115)
-        for cell in self.whirl["cells"]:
-            q, r = int(cell["q"]), int(cell["r"])
-            self.assertEqual(mapping[f"{q},{r}"], [-r, q + r])
+        from paint_arena_horizontal_mirror import load_horizontal_mirror_mapping
+        expected = build_obstacle_coordinate_map("whirl", self.whirl["cells"])
+        self.assertEqual(mapping, expected)
+        mirror = load_horizontal_mirror_mapping("whirl")["cell_id_mirror_map"]
+        id_to_pos = {c["id"]: [int(c["q"]), int(c["r"])] for c in self.whirl["cells"]}
+        for cell_id, pos in id_to_pos.items():
+            target = id_to_pos[mirror[cell_id]]
+            self.assertEqual(mapping[f"{pos[0]},{pos[1]}"], target)
 
 if __name__ == "__main__":
     unittest.main()

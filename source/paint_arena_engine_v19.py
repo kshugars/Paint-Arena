@@ -23,10 +23,13 @@ BID_VALUES=[0,1,2,3,5,7,9,12,15,19,23,27,32]
 def slot_capacities(player_count:int):
  return [1]+[2]*max(0,player_count-2)+[3]
 ACTION_COUNTS={2:8,3:8,4:7,5:6,6:5}
+# Keep-family round 7 scoring: Blue is 5 VP and Green is 4 VP.
+# Board 1 layouts (Tree/Funnel/Spark) carry their own scoring schedule in JSON.
+KEEP_FAMILY_ROUND_SEVEN={"blue":5,"green":4}
 ROUND_SCORING={
  1:{}, 2:{"green":2,"blue":2,"red":3}, 3:{"blue":3},
  4:{"green":3}, 5:{"red":3}, 6:{"blue":4,"red":5},
- 7:{"green":4,"blue":5}, 8:{"green":4,"red":5}
+ 7:KEEP_FAMILY_ROUND_SEVEN, 8:{"green":4,"red":5}
 }
 SPECIAL_AWARDS={4:[3],6:[4,1],8:[5,2,1]}
 

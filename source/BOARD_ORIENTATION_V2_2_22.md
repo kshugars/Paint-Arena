@@ -3,7 +3,7 @@
 ## Changes
 - Bloom obstacle artwork keeps the currently approved horizontal left/right correction.
 - Bloom starting spaces now remain in the common Keep positions; starts and units are no longer mirrored with obstacles.
-- Whirl obstacle artwork is transformed 60 degrees clockwise.
+- Whirl obstacle artwork is horizontally mirrored left-to-right. This supersedes the previous 60-degree clockwise obstacle rotation.
 - Whirl starting spaces remain identical to Keep.
 - The transforms are presentation-only: gameplay board setup coordinates and movement rules are unchanged.
 - The setup preview and live renderer now use obstacle-only transforms; cell/start/unit/action coordinates remain in the common gameplay orientation.

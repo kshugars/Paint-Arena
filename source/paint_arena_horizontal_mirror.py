@@ -33,20 +33,18 @@ def build_horizontal_mirror_coordinate_map(board_cells: list[dict], mapping: dic
 
 
 def build_obstacle_coordinate_map(board: str, board_cells: list[dict]) -> dict[str, list[int]]:
-    """Return presentation-only obstacle transform; never transform starts or unit positions."""
+    """Return presentation-only obstacle transform; never transform starts or unit positions.
+
+    Bloom retains its approved horizontal reflection. Whirl now uses the same
+    left/right reflection (replacing the previous 60-degree rotation).
+    """
     key = str(board).strip().lower()
-    id_to_pos = {c["id"]: [int(c["q"]), int(c["r"])] for c in board_cells}
-    if key == "bloom":
-        mapping = load_horizontal_mirror_mapping("bloom")
-        return build_horizontal_mirror_coordinate_map(board_cells, mapping)
-    if key == "whirl":
-        # Axial-coordinate transform for a 60-degree clockwise rotation.
-        out = {}
-        pos_to_id = {tuple(pos): cid for cid, pos in id_to_pos.items()}
-        for cid, (q, r) in id_to_pos.items():
-            rotated = (-r, q + r)
-            if rotated not in pos_to_id:
-                raise ValueError(f"Whirl 60-degree rotation leaves board at {cid}: {rotated}")
-            out[f"{q},{r}"] = list(rotated)
-        return out
-    return {}
+    if key not in {"bloom", "whirl"}:
+        return {}
+    mapping = load_horizontal_mirror_mapping(key)
+    return build_horizontal_mirror_coordinate_map(board_cells, mapping)
+
+
+def mirror_perimeter_edge_index(edge_index: int) -> int:
+    """Reflect a perimeter edge across the vertical artwork axis."""
+    return (3 - int(edge_index)) % 6
