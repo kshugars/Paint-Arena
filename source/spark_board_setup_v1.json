@@ -26,110 +26,110 @@
   },
   "starting_spaces": {
     "green": [
-      "H070",
-      "H069",
-      "H067",
-      "H068",
-      "H066"
+      "H098",
+      "H099",
+      "H100",
+      "H101",
+      "H102"
     ],
     "white": [
+      "H066",
+      "H067",
+      "H068",
+      "H069",
+      "H070"
+    ],
+    "red": [
       "H075",
       "H076",
       "H077",
       "H078",
       "H079"
     ],
-    "red": [
+    "blue": [
       "H084",
       "H085",
       "H086",
       "H087",
       "H088"
     ],
-    "blue": [
+    "orange": [
       "H093",
       "H094",
       "H095",
       "H096",
       "H097"
     ],
-    "orange": [
+    "yellow": [
       "H111",
       "H112",
       "H113",
       "H114",
       "H115"
-    ],
-    "yellow": [
-      "H102",
-      "H100",
-      "H101",
-      "H099",
-      "H098"
     ]
   },
   "starting_zone_color_note": "The lower-left outer border is uncolored in the reference; it is provisionally labeled white.",
   "scoring_spaces": {
     "red": [
-      "H016",
-      "H010",
-      "H017",
-      "H024",
-      "H023",
+      "H014",
+      "H007",
+      "H008",
       "H015",
-      "H009"
+      "H022",
+      "H021",
+      "H013"
     ],
     "green": [
-      "H048",
+      "H033",
+      "H024",
+      "H025",
+      "H034",
+      "H042",
       "H041",
-      "H049",
-      "H055",
-      "H054",
-      "H047",
-      "H040"
+      "H032"
     ],
     "blue": [
-      "H029",
-      "H021",
-      "H030",
+      "H046",
       "H038",
-      "H037",
-      "H028",
-      "H020"
+      "H039",
+      "H047",
+      "H053",
+      "H052",
+      "H045"
     ]
   },
   "barrels": [
-    "H026",
-    "H050",
-    "H032",
-    "H003",
-    "H022",
-    "H039",
-    "H058",
-    "H006",
-    "H044"
+    "H004",
+    "H018",
+    "H023",
+    "H012",
+    "H030",
+    "H040",
+    "H056",
+    "H036",
+    "H059"
   ],
   "walls": [
     {
       "wall_number": 1,
       "spaces": [
-        "H025",
-        "H026",
-        "H034",
-        "H035"
+        "H009",
+        "H004",
+        "H010",
+        "H005"
       ],
       "edge_ids": [
         [
-          "H026",
-          "H035"
+          "H004",
+          "H005"
         ],
         [
-          "H026",
-          "H034"
+          "H004",
+          "H010"
         ],
         [
-          "H025",
-          "H034"
+          "H009",
+          "H010"
         ]
       ],
       "pattern": "3-edge Z-shaped wall",
@@ -139,23 +139,23 @@
     {
       "wall_number": 2,
       "spaces": [
-        "H025",
-        "H033",
-        "H034",
-        "H042"
+        "H009",
+        "H016",
+        "H010",
+        "H017"
       ],
       "edge_ids": [
         [
-          "H025",
-          "H033"
+          "H009",
+          "H016"
         ],
         [
-          "H033",
-          "H034"
+          "H016",
+          "H010"
         ],
         [
-          "H034",
-          "H042"
+          "H010",
+          "H017"
         ]
       ],
       "pattern": "3-edge Z-shaped wall",
@@ -165,23 +165,23 @@
     {
       "wall_number": 3,
       "spaces": [
-        "H045",
-        "H046",
-        "H052",
-        "H053"
+        "H054",
+        "H048",
+        "H055",
+        "H049"
       ],
       "edge_ids": [
         [
-          "H046",
-          "H053"
+          "H048",
+          "H049"
         ],
         [
-          "H046",
-          "H052"
+          "H048",
+          "H055"
         ],
         [
-          "H045",
-          "H052"
+          "H054",
+          "H055"
         ]
       ],
       "pattern": "3-edge Z-shaped wall",
@@ -191,23 +191,23 @@
     {
       "wall_number": 4,
       "spaces": [
-        "H052",
-        "H053",
-        "H057",
-        "H058"
+        "H055",
+        "H049",
+        "H061",
+        "H056"
       ],
       "edge_ids": [
         [
-          "H052",
-          "H053"
+          "H055",
+          "H049"
         ],
         [
-          "H052",
-          "H058"
+          "H055",
+          "H056"
         ],
         [
-          "H057",
-          "H058"
+          "H061",
+          "H056"
         ]
       ],
       "pattern": "3-edge Z-shaped wall",
@@ -217,23 +217,23 @@
     {
       "wall_number": 5,
       "spaces": [
-        "H007",
-        "H008",
-        "H013",
-        "H014"
+        "H028",
+        "H020",
+        "H037",
+        "H029"
       ],
       "edge_ids": [
         [
-          "H013",
-          "H014"
+          "H037",
+          "H029"
         ],
         [
-          "H007",
-          "H014"
+          "H028",
+          "H029"
         ],
         [
-          "H007",
-          "H008"
+          "H028",
+          "H020"
         ]
       ],
       "pattern": "3-edge Z-shaped wall",
@@ -243,23 +243,23 @@
     {
       "wall_number": 6,
       "spaces": [
-        "H001",
-        "H006",
-        "H007",
-        "H013"
+        "H027",
+        "H036",
+        "H028",
+        "H037"
       ],
       "edge_ids": [
         [
-          "H007",
-          "H013"
+          "H028",
+          "H037"
         ],
         [
-          "H006",
-          "H007"
+          "H036",
+          "H028"
         ],
         [
-          "H001",
-          "H006"
+          "H027",
+          "H036"
         ]
       ],
       "pattern": "3-edge Z-shaped wall",
@@ -269,23 +269,23 @@
     {
       "wall_number": 7,
       "spaces": [
-        "H005",
-        "H011",
-        "H071"
+        "H001",
+        "H002",
+        "H062"
       ],
       "edge_ids": [
         [
-          "H005",
-          "H071"
+          "H001",
+          "H062"
         ],
         [
-          "H005",
-          "H011"
+          "H001",
+          "H002"
         ]
       ],
       "perimeter_segments": [
         {
-          "cell": "H071",
+          "cell": "H062",
           "connects_to": "board_edge"
         }
       ],
@@ -296,23 +296,23 @@
     {
       "wall_number": 8,
       "spaces": [
-        "H009",
-        "H010",
-        "H015",
-        "H016"
+        "H013",
+        "H007",
+        "H021",
+        "H014"
       ],
       "edge_ids": [
         [
-          "H010",
-          "H016"
+          "H007",
+          "H014"
         ],
         [
-          "H009",
-          "H016"
+          "H013",
+          "H014"
         ],
         [
-          "H009",
-          "H015"
+          "H013",
+          "H021"
         ]
       ],
       "perimeter_segments": [],
@@ -323,23 +323,23 @@
     {
       "wall_number": 9,
       "spaces": [
-        "H041",
-        "H048",
-        "H049",
-        "H055"
+        "H024",
+        "H033",
+        "H025",
+        "H034"
       ],
       "edge_ids": [
         [
-          "H041",
-          "H049"
+          "H024",
+          "H025"
         ],
         [
-          "H048",
-          "H049"
+          "H033",
+          "H025"
         ],
         [
-          "H048",
-          "H055"
+          "H033",
+          "H034"
         ]
       ],
       "perimeter_segments": [],
@@ -350,23 +350,23 @@
     {
       "wall_number": 10,
       "spaces": [
-        "H060",
-        "H061",
-        "H089"
+        "H043",
+        "H035",
+        "H080"
       ],
       "edge_ids": [
         [
-          "H060",
-          "H061"
+          "H043",
+          "H035"
         ],
         [
-          "H061",
-          "H089"
+          "H035",
+          "H080"
         ]
       ],
       "perimeter_segments": [
         {
-          "cell": "H089",
+          "cell": "H080",
           "connects_to": "board_edge"
         }
       ],
@@ -377,23 +377,23 @@
     {
       "wall_number": 11,
       "spaces": [
-        "H028",
-        "H029",
-        "H037",
-        "H038"
+        "H052",
+        "H046",
+        "H053",
+        "H047"
       ],
       "edge_ids": [
         [
-          "H037",
-          "H038"
+          "H053",
+          "H047"
         ],
         [
-          "H029",
-          "H037"
+          "H046",
+          "H053"
         ],
         [
-          "H028",
-          "H029"
+          "H052",
+          "H046"
         ]
       ],
       "perimeter_segments": [],
@@ -404,23 +404,23 @@
     {
       "wall_number": 12,
       "spaces": [
-        "H019",
-        "H027",
-        "H106"
+        "H051",
+        "H057",
+        "H107"
       ],
       "edge_ids": [
         [
-          "H019",
-          "H027"
+          "H051",
+          "H057"
         ],
         [
-          "H027",
-          "H106"
+          "H057",
+          "H107"
         ]
       ],
       "perimeter_segments": [
         {
-          "cell": "H106",
+          "cell": "H107",
           "connects_to": "board_edge"
         }
       ],
@@ -521,7 +521,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "red",
       "barrel": false,
       "source_image_center_px": [
         882,
@@ -535,7 +535,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "red",
       "barrel": false,
       "source_image_center_px": [
         756,
@@ -549,7 +549,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "red",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         630,
@@ -563,7 +563,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "red",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         505,
@@ -605,7 +605,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "red",
       "barrel": false,
       "source_image_center_px": [
         1007,
@@ -619,7 +619,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "red",
       "barrel": false,
       "source_image_center_px": [
         882,
@@ -647,7 +647,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "red",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         630,
@@ -661,7 +661,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "red",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         505,
@@ -703,7 +703,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         1133,
@@ -717,7 +717,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": "red",
       "barrel": false,
       "source_image_center_px": [
         1007,
@@ -731,7 +731,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "red",
       "barrel": true,
       "source_image_center_px": [
         882,
@@ -745,7 +745,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "red",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         756,
@@ -759,7 +759,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "red",
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         630,
@@ -773,7 +773,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         505,
@@ -815,7 +815,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         1258,
@@ -829,7 +829,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         1133,
@@ -843,7 +843,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         1007,
@@ -871,7 +871,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "green",
       "barrel": true,
       "source_image_center_px": [
         756,
@@ -885,7 +885,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         630,
@@ -899,7 +899,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         505,
@@ -941,7 +941,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         1258,
@@ -969,7 +969,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "blue",
       "barrel": true,
       "source_image_center_px": [
         1007,
@@ -983,7 +983,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         882,
@@ -1011,7 +1011,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         630,
@@ -1053,7 +1053,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         1258,
@@ -1067,7 +1067,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         1133,
@@ -1081,7 +1081,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         1007,
@@ -1095,7 +1095,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         882,
@@ -1109,7 +1109,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         756,
@@ -1151,7 +1151,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         1258,
@@ -1165,7 +1165,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": null,
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         1133,
@@ -1179,7 +1179,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         1007,
@@ -1193,7 +1193,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": null,
       "barrel": false,
       "source_image_center_px": [
         881,
@@ -2048,18 +2048,18 @@
   "status": "Walls 4, 8 and 12 updated to exact user-specified edge pairs. Wall 8 uses corrected spaces 054-059, 053-059, 053-058. Other nine walls retained from v1.3.",
   "perimeter_walls": [
     {
-      "cell": "H071",
-      "edge_index": 4,
+      "cell": "H062",
+      "edge_index": 3,
       "wall_number": 1
     },
     {
-      "cell": "H089",
-      "edge_index": 0,
+      "cell": "H080",
+      "edge_index": 5,
       "wall_number": 4
     },
     {
-      "cell": "H106",
-      "edge_index": 2,
+      "cell": "H107",
+      "edge_index": 1,
       "wall_number": 6
     }
   ],
@@ -2114,5 +2114,128 @@
   "symmetry": "three_way_rotational",
   "notes": "Three backwards-Z walls include physical segments along the board perimeter.",
   "recommended_player_groups_as_supplied": "red,orange,green/blue,yellow,white",
-  "orientation_correction_v2216": "Starting-space layer rotated 60 degrees clockwise; scoring, walls, barrels and cell geometry unchanged."
+  "orientation_correction_v2216": "Starting-space layer rotated 60 degrees clockwise; scoring, walls, barrels and cell geometry unchanged.",
+  "geometry_integration": {
+    "status": "canonical_gameplay_coordinates",
+    "transform": "ccw",
+    "description": "Feature coordinates are stored in the same board-artwork coordinate system used by rendering. No runtime display-only transform is applied.",
+    "source": "Approved board orientation mapping from v2.2.25 artwork verification; Board 1 scoring includes the approved 60-degree counterclockwise placement.",
+    "source_to_canonical_cell_id_map": {
+      "H001": "H027",
+      "H002": "H019",
+      "H003": "H012",
+      "H004": "H006",
+      "H005": "H001",
+      "H006": "H036",
+      "H007": "H028",
+      "H008": "H020",
+      "H009": "H013",
+      "H010": "H007",
+      "H011": "H002",
+      "H012": "H044",
+      "H013": "H037",
+      "H014": "H029",
+      "H015": "H021",
+      "H016": "H014",
+      "H017": "H008",
+      "H018": "H003",
+      "H019": "H051",
+      "H020": "H045",
+      "H021": "H038",
+      "H022": "H030",
+      "H023": "H022",
+      "H024": "H015",
+      "H025": "H009",
+      "H026": "H004",
+      "H027": "H057",
+      "H028": "H052",
+      "H029": "H046",
+      "H030": "H039",
+      "H031": "H031",
+      "H032": "H023",
+      "H033": "H016",
+      "H034": "H010",
+      "H035": "H005",
+      "H036": "H058",
+      "H037": "H053",
+      "H038": "H047",
+      "H039": "H040",
+      "H040": "H032",
+      "H041": "H024",
+      "H042": "H017",
+      "H043": "H011",
+      "H044": "H059",
+      "H045": "H054",
+      "H046": "H048",
+      "H047": "H041",
+      "H048": "H033",
+      "H049": "H025",
+      "H050": "H018",
+      "H051": "H060",
+      "H052": "H055",
+      "H053": "H049",
+      "H054": "H042",
+      "H055": "H034",
+      "H056": "H026",
+      "H057": "H061",
+      "H058": "H056",
+      "H059": "H050",
+      "H060": "H043",
+      "H061": "H035",
+      "H062": "H106",
+      "H063": "H105",
+      "H064": "H103",
+      "H065": "H104",
+      "H066": "H102",
+      "H067": "H100",
+      "H068": "H101",
+      "H069": "H099",
+      "H070": "H098",
+      "H071": "H062",
+      "H072": "H063",
+      "H073": "H064",
+      "H074": "H065",
+      "H075": "H066",
+      "H076": "H067",
+      "H077": "H068",
+      "H078": "H069",
+      "H079": "H070",
+      "H080": "H071",
+      "H081": "H072",
+      "H082": "H073",
+      "H083": "H074",
+      "H084": "H075",
+      "H085": "H076",
+      "H086": "H077",
+      "H087": "H078",
+      "H088": "H079",
+      "H089": "H080",
+      "H090": "H081",
+      "H091": "H082",
+      "H092": "H083",
+      "H093": "H084",
+      "H094": "H085",
+      "H095": "H086",
+      "H096": "H087",
+      "H097": "H088",
+      "H098": "H115",
+      "H099": "H114",
+      "H100": "H112",
+      "H101": "H113",
+      "H102": "H111",
+      "H103": "H109",
+      "H104": "H110",
+      "H105": "H108",
+      "H106": "H107",
+      "H107": "H089",
+      "H108": "H090",
+      "H109": "H091",
+      "H110": "H092",
+      "H111": "H093",
+      "H112": "H094",
+      "H113": "H095",
+      "H114": "H096",
+      "H115": "H097"
+    }
+  }
 }

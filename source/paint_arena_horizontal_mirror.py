@@ -1,4 +1,8 @@
-"""Presentation-only coordinate transforms for board artwork overlays."""
+"""Legacy axial transform helpers for geometry migration and regression tests.
+
+Runtime rendering and gameplay must consume canonical feature coordinates directly
+from the board setup JSON; do not apply these maps as display-only transforms.
+"""
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -50,7 +54,7 @@ def _compose(first: dict[str, list[int]], second: dict[str, list[int]]) -> dict[
 
 
 def build_obstacle_coordinate_map(board: str, board_cells: list[dict]) -> dict[str, list[int]]:
-    """Return the requested artwork transform without mutating gameplay data.
+    """Return the historical board transform for migration/audit use only.
 
     Bloom: approved horizontal reflection.
     Whirl: current approved horizontal reflection, then 60 degrees clockwise.
@@ -70,7 +74,7 @@ def build_obstacle_coordinate_map(board: str, board_cells: list[dict]) -> dict[s
 
 
 def build_starting_coordinate_map(board: str, board_cells: list[dict]) -> dict[str, list[int]]:
-    """Only Tree/Funnel/Spark rotate their start-space display, not game state."""
+    """Historical Tree/Funnel/Spark start transform; do not use at runtime."""
     if str(board).strip().lower() in {"tree", "funnel", "spark"}:
         return _rotation_map(board_cells, "ccw")
     return {}

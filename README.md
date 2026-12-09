@@ -1,4 +1,4 @@
-# Paint Arena — clean Render deployment package (v2.2.25)
+# Paint Arena — clean Render deployment package (v2.2.26)
 
 ## What to upload
 
@@ -14,19 +14,21 @@ Upload the **contents** of `01_GITHUB_UPLOAD` to the root of the GitHub reposito
 
 Render supplies `PORT`; the app reads it automatically.
 
-## Board orientation and inspection (v2.2.25)
-- Whirl obstacles: 60° clockwise from its current mirrored position.
-- Tree, Funnel, and Spark obstacles and starting-space overlays: 60° counterclockwise.
-- Keep and Bloom retain their approved orientations.
-- All six boards show numbered barrel markers and colored scoring-space badges labeled with cell IDs.
-- These are display-only transforms; gameplay setup coordinates and rules are unchanged.
+## Board geometry (v2.2.26)
+
+The six board setup JSON files are now the single source of truth for both artwork and gameplay. Board-specific transforms are applied once to feature cell IDs in setup data, not at render time. The engine and UI therefore use identical coordinates for units, starting spaces, scoring, walls, barrels, movement, collision, line of sight, and shooting.
+
+See `source/CANONICAL_GEOMETRY_V2_2_26.md` and `source/BOARD_ORIENTATION_V2_2_26.md`.
 
 ## Validation
+
 Run from `source/`:
 
 ```bash
 python -m compileall -q .
-python -m unittest discover -v
+python -m pytest -q
 ```
+
+The package also includes six visual verification overlays under `verification_previews/`.
 
 For a future release, upload the new `source/` folder to the same repository location, replacing files with matching names. Commit the upload; Render should redeploy automatically if auto-deploy is enabled.
