@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import paint_arena_engine_v19 as engine
-from paint_arena_horizontal_mirror import build_obstacle_coordinate_map
+from paint_arena_horizontal_mirror import (build_obstacle_coordinate_map, build_starting_coordinate_map, rotate_axial)
 
 HERE = Path(__file__).resolve().parent
 BOARD_FILES = {
@@ -26,19 +26,38 @@ def test_all_six_setups_load_and_artwork_exists():
         assert data.get("board", "").lower() == board, board
 
 
-def test_bloom_and_whirl_obstacle_mirrors_are_bijective():
-    for board in ("bloom", "whirl"):
+def test_all_board_obstacle_transforms_are_bijective():
+    for board in BOARD_FILES:
         data = json.loads((HERE / BOARD_FILES[board]).read_text(encoding="utf-8"))
         mapping = build_obstacle_coordinate_map(board, data["cells"])
-        assert len(mapping) == 115
-        assert len({tuple(v) for v in mapping.values()}) == 115
+        if board == "keep":
+            assert mapping == {}
+        else:
+            assert len(mapping) == 115
+            assert len({tuple(v) for v in mapping.values()}) == 115
 
 
-def test_bloom_and_whirl_starting_spaces_match_keep():
+def test_all_six_starting_spaces_match_keep_in_gameplay_coordinates():
+    def by_coordinate(data):
+        by_id = {c["id"]: (int(c["q"]), int(c["r"])) for c in data["cells"]}
+        return {team: {by_id[cell_id] for cell_id in ids}
+                for team, ids in data["starting_spaces"].items()}
     keep = json.loads((HERE / BOARD_FILES["keep"]).read_text(encoding="utf-8"))
-    for board in ("bloom", "whirl"):
+    expected = by_coordinate(keep)
+    for board in BOARD_FILES:
         data = json.loads((HERE / BOARD_FILES[board]).read_text(encoding="utf-8"))
-        assert data["starting_spaces"] == keep["starting_spaces"], board
+        assert by_coordinate(data) == expected, board
+
+
+def test_board_specific_display_rotations():
+    for board in ("tree", "funnel", "spark"):
+        data = json.loads((HERE / BOARD_FILES[board]).read_text(encoding="utf-8"))
+        expected = {f"{c['q']},{c['r']}": list(rotate_axial(int(c['q']), int(c['r']), "ccw"))
+                    for c in data["cells"]}
+        assert build_obstacle_coordinate_map(board, data["cells"]) == expected
+        assert build_starting_coordinate_map(board, data["cells"]) == expected
+    data = json.loads((HERE / BOARD_FILES["whirl"]).read_text(encoding="utf-8"))
+    assert len(build_obstacle_coordinate_map("whirl", data["cells"])) == 115
 
 
 def test_round_seven_scoring_for_keep_bloom_whirl_is_blue_five_green_four():
