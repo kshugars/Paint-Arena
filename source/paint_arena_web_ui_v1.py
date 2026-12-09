@@ -4,7 +4,7 @@ import argparse, json, random, sys, threading, time, contextlib, io, webbrowser,
 from collections import Counter
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
@@ -686,6 +686,15 @@ class Handler(BaseHTTPRequestHandler):
   if path=='/':
    data=HTML.encode();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
   elif path=='/api/state':self._json(B.snapshot())
+  elif path=='/api/artwork-geometry':
+   query=parse_qs(urlparse(self.path).query)
+   board=(query.get('board',[''])[0] or '').lower()
+   try:
+    from paint_arena_artwork_geometry import load_artwork_wall_geometry
+    width=int(query.get('width',['5400'])[0]);height=int(query.get('height',['5400'])[0])
+    self._json(load_artwork_wall_geometry(board,width,height))
+   except KeyError as exc:self._json({'error':str(exc)},404)
+   except (TypeError,ValueError) as exc:self._json({'error':str(exc)},400)
   elif path=='/api/board-preview':
    board=urlparse(self.path).query.split('board=',1)[-1].split('&',1)[0].lower(); files={'keep':'keep_board_setup_v14.json','bloom':'bloom_board_setup_v1.json','whirl':'whirl_board_setup_v1.json','tree':'tree_board_setup_v1.json','funnel':'funnel_board_setup_v1.json','spark':'spark_board_setup_v1.json'}; fn=files.get(board)
    if not fn:self._json({'error':'Unknown board'},400)
