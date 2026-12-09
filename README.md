@@ -1,4 +1,4 @@
-# Paint Arena — clean Render deployment package (v2.2.18)
+# Paint Arena — clean Render deployment package (v2.2.21)
 
 ## What to upload
 
@@ -37,3 +37,17 @@ The dimensions are the displayed trimmed-artwork dimensions (exclude bleed). The
 Run the artwork-layer checks with:
 
 `python -m unittest discover -s source -p "test_artwork_geometry.py"`
+
+
+## Printed board artwork integration (v2.2.20)
+
+The game board now uses the supplied 2048x2048 WebP artwork as its SVG background. Board 1 is used for Spark, Funnel, and Tree; Board 2 is used for Keep, Bloom, and Whirl. Live game overlays are positioned using the 115-space artwork-center affine calibration. The artwork files are served from `/artwork/board1.webp` and `/artwork/board2.webp`.
+
+
+## Horizontal artwork correction (v2.2.21)
+
+Bloom and Whirl now apply their verified left/right mirror maps in both the setup preview and live board renderer. The transform is presentation-only: gameplay setup JSON, unit positions, legal-move coordinates, walls, and collision rules remain unchanged. Clicks and submitted moves continue to use the original gameplay coordinates. Keep, Spark, Funnel, and Tree are not mirrored.
+
+Run the mirror checks with:
+
+`python -m unittest discover -s source -p "test_horizontal_mirror.py"`
