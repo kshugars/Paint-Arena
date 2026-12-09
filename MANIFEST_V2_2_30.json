@@ -1,0 +1,421 @@
+{
+  "version": "2.2.30",
+  "description": "Live hex overlay orientation fix",
+  "files": [
+    {
+      "path": "ALL_SIX_BOARD_VERIFICATION_V2_2_24.md",
+      "size_bytes": 1980,
+      "sha256": "c56ad60c21262ddbd0b14a2a730c29e6168fc8c959b860f37a8193d5ac262e7c"
+    },
+    {
+      "path": "ALL_SIX_BOARD_VERIFICATION_V2_2_25.md",
+      "size_bytes": 1788,
+      "sha256": "1f3a3b62bc4f7c855cad8ee4c28e89362cf6951244e5f8b08f0e915b4a92e0f6"
+    },
+    {
+      "path": "ALL_SIX_BOARD_VERIFICATION_V2_2_26.md",
+      "size_bytes": 1993,
+      "sha256": "01c2d1bdb8b04d0472cdd58d09bfedfab9315efcca1805d343e14351faedab23"
+    },
+    {
+      "path": "BOARD_OBSTACLE_VISUAL_SCALE_V2_2_28.md",
+      "size_bytes": 643,
+      "sha256": "5ba4d83b2e8a4befed773505ba52e097104a161f6bd293471f62721b76dd2579"
+    },
+    {
+      "path": "BOARD_ONE_SCORING_CORRECTION_V2_2_27.md",
+      "size_bytes": 407,
+      "sha256": "34d700dca1695b20710c869bf9766bbc42dac5ac53ab3679cea9a236b3c16506"
+    },
+    {
+      "path": "BOARD_ORIENTATION_V2_2_26.md",
+      "size_bytes": 648,
+      "sha256": "d9bb87f65c9c2ffb85c644fcc7dc593f597d75408c8941076ae8c85154b11048"
+    },
+    {
+      "path": "CANONICAL_GEOMETRY_V2_2_26.md",
+      "size_bytes": 2103,
+      "sha256": "e0e685c9abcf9300c7e1fc32fbde7fbb4f740160207666eed1d1296aa966b0e7"
+    },
+    {
+      "path": "MANIFEST_V2_2_25.json",
+      "size_bytes": 8371,
+      "sha256": "d6cbd2882a618073a9ca61ac63f3438a90a57b447467bd912cc716e4139dff08"
+    },
+    {
+      "path": "MANIFEST_V2_2_29.json",
+      "size_bytes": 11680,
+      "sha256": "43672d34c339ccf96d8c2660b847b7c8244dbcba6a2257074fdf82191c24893d"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 1996,
+      "sha256": "a413c2c4c13194489146c06f2f10dc7bdec9379f01d88eb6502f662ef80e9ec2"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_22.md",
+      "size_bytes": 1314,
+      "sha256": "7785c29eeae21ecf28dd4fd40eb19c1a496b8710dd293d93bd62b8c67cf1fbcd"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_23.md",
+      "size_bytes": 531,
+      "sha256": "9d16146c6f05a915984369c46e871dbd08b9dc274e2133091acbbfb81417dc38"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_24.md",
+      "size_bytes": 1250,
+      "sha256": "d3b13be83740447aff36ac46bb80812622597154dee9f7ff7e9eb35ce3e47333"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_25.md",
+      "size_bytes": 1252,
+      "sha256": "0c10c7c466ba68bffb1d867966f855e97b9b2aa0aba2533cd5aba2e9eb9296d5"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_26.md",
+      "size_bytes": 1834,
+      "sha256": "715caff560b6157f92ce8faf30c88eca674fe5ebc6dc4bf10e4b21afd0af094d"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_28.md",
+      "size_bytes": 335,
+      "sha256": "325491ce49102296ef8ca9e24511ef8f8664b266af63c8a7cf43031ccc5d6129"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_29.md",
+      "size_bytes": 461,
+      "sha256": "93e3f8cee487a58e45dd03c1a663a478f61d82fc6ef944598f4657c68f9431c1"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_30.md",
+      "size_bytes": 519,
+      "sha256": "858ee49cfec0a903794aeeef578eb0a70f05c89b3b8bc0f1ac5dc9d2c96532bb"
+    },
+    {
+      "path": "SHA256SUMS_V2_2_20.txt",
+      "size_bytes": 5030,
+      "sha256": "39b3275a6758c908564e657ba8846b7854bf776407aff22df951d77e8ee4fc01"
+    },
+    {
+      "path": "SHA256SUMS_V2_2_21.txt",
+      "size_bytes": 3208,
+      "sha256": "2278e9e3b0ebb14027bed430ca99b78c35e711169ecdbc6d5c79072eb84dab99"
+    },
+    {
+      "path": "SHA256SUMS_V2_2_23.txt",
+      "size_bytes": 3353,
+      "sha256": "b3be99c0bf82ce41f5a4f5b5cafcc3183266d81c1ed0e59bc8d3effa8dfac9be"
+    },
+    {
+      "path": "source/.pytest_cache/.gitignore",
+      "size_bytes": 37,
+      "sha256": "3ed731b65d06150c138e2dadb0be0697550888a6b47eb8c45ecc9adba8b8e9bd"
+    },
+    {
+      "path": "source/.pytest_cache/CACHEDIR.TAG",
+      "size_bytes": 191,
+      "sha256": "37dc88ef9a0abeddbe81053a6dd8fdfb13afb613045ea1eb4a5c815a74a3bde4"
+    },
+    {
+      "path": "source/.pytest_cache/README.md",
+      "size_bytes": 302,
+      "sha256": "73fd6fccdd802c419a6b2d983d6c3173b7da97558ac4b589edec2dfe443db9ad"
+    },
+    {
+      "path": "source/.pytest_cache/v/cache/nodeids",
+      "size_bytes": 2200,
+      "sha256": "719414426cbc89381911ad79f3e58efd2caf089650628dced5764f0215640e27"
+    },
+    {
+      "path": "source/ARTWORK_GEOMETRY_V2_2_18_CHANGELOG.md",
+      "size_bytes": 560,
+      "sha256": "f993eac7266c40701dfe01b5ee790ba262f4407b1423a6d5540ac163600e2d86"
+    },
+    {
+      "path": "source/BOARD_OBSTACLE_VISUAL_SCALE_V2_2_28.md",
+      "size_bytes": 643,
+      "sha256": "5ba4d83b2e8a4befed773505ba52e097104a161f6bd293471f62721b76dd2579"
+    },
+    {
+      "path": "source/BOARD_ORIENTATION_V2_2_22.md",
+      "size_bytes": 1385,
+      "sha256": "56520b48d09344243a415b9e45ae25b0ee7322cc74388b806d0dbd71b1b79cd7"
+    },
+    {
+      "path": "source/BOARD_ORIENTATION_V2_2_23.md",
+      "size_bytes": 599,
+      "sha256": "eb69be4aaafde2297ebb47ca4e350adaa78c1ca1105e49453677af857f52efb6"
+    },
+    {
+      "path": "source/BOARD_ORIENTATION_V2_2_26.md",
+      "size_bytes": 648,
+      "sha256": "d9bb87f65c9c2ffb85c644fcc7dc593f597d75408c8941076ae8c85154b11048"
+    },
+    {
+      "path": "source/CANONICAL_GEOMETRY_V2_2_26.md",
+      "size_bytes": 2103,
+      "sha256": "e0e685c9abcf9300c7e1fc32fbde7fbb4f740160207666eed1d1296aa966b0e7"
+    },
+    {
+      "path": "source/RELEASE_NOTES_V2_2_24.md",
+      "size_bytes": 1250,
+      "sha256": "d3b13be83740447aff36ac46bb80812622597154dee9f7ff7e9eb35ce3e47333"
+    },
+    {
+      "path": "source/RELEASE_NOTES_V2_2_26.md",
+      "size_bytes": 1834,
+      "sha256": "715caff560b6157f92ce8faf30c88eca674fe5ebc6dc4bf10e4b21afd0af094d"
+    },
+    {
+      "path": "source/RELEASE_NOTES_V2_2_28.md",
+      "size_bytes": 335,
+      "sha256": "325491ce49102296ef8ca9e24511ef8f8664b266af63c8a7cf43031ccc5d6129"
+    },
+    {
+      "path": "source/RELEASE_NOTES_V2_2_30.md",
+      "size_bytes": 519,
+      "sha256": "858ee49cfec0a903794aeeef578eb0a70f05c89b3b8bc0f1ac5dc9d2c96532bb"
+    },
+    {
+      "path": "source/__pycache__/paint_arena_artwork_geometry.cpython-313.pyc",
+      "size_bytes": 3171,
+      "sha256": "2a5850b1556a9459f09b5afe8745e56ca3cefe601d857df9a906b0b79f27cea0"
+    },
+    {
+      "path": "source/__pycache__/paint_arena_engine_v19.cpython-313.pyc",
+      "size_bytes": 61673,
+      "sha256": "df36104a88b6f38de44a902bf7c8075a7a5a75946b2c4313d7113fe472f6c36b"
+    },
+    {
+      "path": "source/__pycache__/paint_arena_horizontal_mirror.cpython-313.pyc",
+      "size_bytes": 6126,
+      "sha256": "285bd9ceff9ae98878f6359b43d237f9fc114abfe03f0378682b1b0a6ff51734"
+    },
+    {
+      "path": "source/__pycache__/paint_arena_sim_v16.cpython-313.pyc",
+      "size_bytes": 82260,
+      "sha256": "20b14b17f4a48459531e75ec257aaa5c3268f56a84fd379307e34ec6d2f535fc"
+    },
+    {
+      "path": "source/__pycache__/test_all_six_board_release.cpython-313-pytest-9.0.2.pyc",
+      "size_bytes": 17110,
+      "sha256": "9a99618332c3e2f017d9dd5db73747b621e0b1a41dd6eb1a19260bd3169443eb"
+    },
+    {
+      "path": "source/__pycache__/test_artwork_geometry.cpython-313-pytest-9.0.2.pyc",
+      "size_bytes": 2758,
+      "sha256": "48403b741862604de713f830d103d5c8d81fbbdd889572f31d3b0660b1b2996f"
+    },
+    {
+      "path": "source/__pycache__/test_board_artwork_registration.cpython-313-pytest-9.0.2.pyc",
+      "size_bytes": 2493,
+      "sha256": "06cbe6c59a2d906aca1e33eff169109e05e9ae27ee2de8603cb40a56776a6b76"
+    },
+    {
+      "path": "source/__pycache__/test_board_orientation_render.cpython-313-pytest-9.0.2.pyc",
+      "size_bytes": 11403,
+      "sha256": "ec665e7ed8fbd2d07e21644fd5a96cda0271a98f379167840243b9b176eac749"
+    },
+    {
+      "path": "source/__pycache__/test_horizontal_mirror.cpython-313-pytest-9.0.2.pyc",
+      "size_bytes": 4091,
+      "sha256": "7bda521a9e8b44cdcfecd9ce366990cbea0a720b90f03120a104b72e6006071d"
+    },
+    {
+      "path": "source/__pycache__/test_spark_perimeter_render.cpython-313-pytest-9.0.2.pyc",
+      "size_bytes": 5516,
+      "sha256": "56672e3eaf2f19d96371042448cfdd3d9bbba242df1a331e5bc046aa552e3960"
+    },
+    {
+      "path": "source/artwork_geometry/README.md",
+      "size_bytes": 1260,
+      "sha256": "1aec19d3ff7d1545f4afa902a4e03c37133ab2422b6528e122b777422e2f6ac4"
+    },
+    {
+      "path": "source/artwork_geometry/bloom_board2_horizontal_mirror_v1.json",
+      "size_bytes": 6368,
+      "sha256": "ec569ce77d474afcdcb1e5ed46a08db2ebcc1a492073261320360548df34be14"
+    },
+    {
+      "path": "source/artwork_geometry/keep_board2_wall_geometry_v4.json",
+      "size_bytes": 20009,
+      "sha256": "6b2afd0a8109c9c4b27693b68aab3f5fabf15858750d706ca2c7f4d889b0947c"
+    },
+    {
+      "path": "source/artwork_geometry/keep_board2_wall_overlay_v4.png",
+      "size_bytes": 15214,
+      "sha256": "3cced2d2ca70ba93840da18f29b0d1bd1502b8dab1e686482c7c678d5fdee7bc"
+    },
+    {
+      "path": "source/artwork_geometry/whirl_board2_horizontal_mirror_v1.json",
+      "size_bytes": 5843,
+      "sha256": "67c683b970271c2edee89ad57b3688f6f442a0f1557a15e93f995f97937fbf78"
+    },
+    {
+      "path": "source/bloom_board_setup_v1.json",
+      "size_bytes": 43703,
+      "sha256": "129ae1eddf5f602a0100df11f9eaa0de1cca94c4852f43dd2ba80708d19e8b66"
+    },
+    {
+      "path": "source/board_artwork/board1.webp",
+      "size_bytes": 450108,
+      "sha256": "2492191535d452d7ddeaf90347043858c48fc67cc50bb2d3e3f496003ab1997d"
+    },
+    {
+      "path": "source/board_artwork/board2.webp",
+      "size_bytes": 457024,
+      "sha256": "034a8a1acbbe3eedacf5b9d0ac53efe679366ff8aac451a2b6952b5d9197daf7"
+    },
+    {
+      "path": "source/funnel_board_setup_v1.json",
+      "size_bytes": 43437,
+      "sha256": "e6072778ef69eafac12af3db0aa2c3c73f8343f2af636112890ea585cd8e4578"
+    },
+    {
+      "path": "source/keep_board_setup_v14.json",
+      "size_bytes": 45522,
+      "sha256": "5734b37121969d18451b4d74a7a92cb4d4918915a6179a1f3b1a666b1ef380dd"
+    },
+    {
+      "path": "source/paint_arena_ai_v16.py",
+      "size_bytes": 20367,
+      "sha256": "40b3c5a389ef92bcf7021c680d9d96ebf3f5287212fc35d0eeaf89bead8717b5"
+    },
+    {
+      "path": "source/paint_arena_artwork_geometry.py",
+      "size_bytes": 2255,
+      "sha256": "3911c460c14c4721740d6cf42b36ea3613ea6a57cd3fcb6ab2f1b33d77bea91e"
+    },
+    {
+      "path": "source/paint_arena_competitive_v25.py",
+      "size_bytes": 54855,
+      "sha256": "bd43c4e2cfa22f727d1bdaee511231b5b7e1c4c395716efa6c9b7f88e59f3747"
+    },
+    {
+      "path": "source/paint_arena_competitive_v26.py",
+      "size_bytes": 10187,
+      "sha256": "5460296e96f107eaa54e7893d9770dd74a297b21decc256611b502b35050411d"
+    },
+    {
+      "path": "source/paint_arena_competitive_v27.py",
+      "size_bytes": 2359,
+      "sha256": "8a2a2d5abd3173aecc4ed77d3e38daf021be69d836a61e05a7da17fd0bd5ac69"
+    },
+    {
+      "path": "source/paint_arena_competitive_v28.py",
+      "size_bytes": 1261,
+      "sha256": "f345fc435e70b92ae4b5396867fc1daffd2d19aa7166c6c2a66b1df5082eb45c"
+    },
+    {
+      "path": "source/paint_arena_engine_v19.py",
+      "size_bytes": 30338,
+      "sha256": "a35da782a833d7a297f4c002bbaf454d3ef927ec5c0bb68d937b0b07074ed612"
+    },
+    {
+      "path": "source/paint_arena_external_agent_ledger.py",
+      "size_bytes": 36782,
+      "sha256": "e8f352f3ce16ec81fa35de7bb8283e623b499e43ef80e663faf271a6e8aca9ee"
+    },
+    {
+      "path": "source/paint_arena_horizontal_mirror.py",
+      "size_bytes": 4113,
+      "sha256": "7313e936f30fe6f6cee25e69f763892d228247b714fe826c1116e1cf88371420"
+    },
+    {
+      "path": "source/paint_arena_human_playtest_v1.py",
+      "size_bytes": 21818,
+      "sha256": "1cd9a6ed312e8bcab23c6869916113cab7ff64d14d0bfd6c60cf388c8c1283eb"
+    },
+    {
+      "path": "source/paint_arena_sim_v16.py",
+      "size_bytes": 51862,
+      "sha256": "80eec0d88e55fd40e79037ebb5e1f9d5319a79e4f02d9104b59450eca841fe28"
+    },
+    {
+      "path": "source/paint_arena_web_ui_v1.py",
+      "size_bytes": 90792,
+      "sha256": "b0cb2bdb2bddce67898e2ed7c6486f0410911e5f29c75efdb27d05c555900475"
+    },
+    {
+      "path": "source/spark_board_setup_v1.json",
+      "size_bytes": 44975,
+      "sha256": "e9ed8372198441844acbbf664c2f1e5443e630827487f18298866c5dac2f1564"
+    },
+    {
+      "path": "source/test_all_six_board_release.py",
+      "size_bytes": 3064,
+      "sha256": "c586bf5e52534fc7bcdfdf80a5a43c9e193a0cf726dda17b2afd57c197b22402"
+    },
+    {
+      "path": "source/test_artwork_geometry.py",
+      "size_bytes": 1077,
+      "sha256": "e5206bc905f68181f5919be6683716c4a8b00efa543ab5e9b7934cc03e4a21c4"
+    },
+    {
+      "path": "source/test_board_artwork_registration.py",
+      "size_bytes": 1381,
+      "sha256": "88f0de7c068e4572ae8d477e59f0c041e60f8d83ecbebed8895339a5c67a6cc6"
+    },
+    {
+      "path": "source/test_board_orientation_render.py",
+      "size_bytes": 6149,
+      "sha256": "f239c85f4e32c51b1e708b6d36d559ce79e6f3ad01aa762b472e94e53599c75e"
+    },
+    {
+      "path": "source/test_horizontal_mirror.py",
+      "size_bytes": 2173,
+      "sha256": "cf4c27266e2cbc422b1aab5e272b8a8cf71d209981bb88724dd09091e24bb7cd"
+    },
+    {
+      "path": "source/test_spark_perimeter_render.py",
+      "size_bytes": 1516,
+      "sha256": "f49e73e6c8300d9578ecf66676b27b5ea5b6350452dc69a77b3fd61fa049c502"
+    },
+    {
+      "path": "source/tree_board_setup_v1.json",
+      "size_bytes": 42285,
+      "sha256": "4ef3ca985182ae909de0c5e7a5c2925a50209fec670a784f205f28edf12ca9e8"
+    },
+    {
+      "path": "source/whirl_board_setup_v1.json",
+      "size_bytes": 45507,
+      "sha256": "3c270879c7c2d1650d29b729d5c286c5095fe794715418692a6b290f96052d4d"
+    },
+    {
+      "path": "verification_previews/BLOOM_CANONICAL_GEOMETRY.jpg",
+      "size_bytes": 1149792,
+      "sha256": "4e276b2f8f896d051ad1b94d5bf5d9a08dfd5394c5b09bc83bb05fe44cbfae31"
+    },
+    {
+      "path": "verification_previews/FUNNEL_CANONICAL_GEOMETRY.jpg",
+      "size_bytes": 1267098,
+      "sha256": "20512269adbc76a77c117ea505d1fb2656360805eb024032257c1e942809fee8"
+    },
+    {
+      "path": "verification_previews/KEEP_CANONICAL_GEOMETRY.jpg",
+      "size_bytes": 1151884,
+      "sha256": "9da237c668122e1ffd0d9e62f1486ef1e354ddc77b16242e0f84d0c47dfaa045"
+    },
+    {
+      "path": "verification_previews/SIX_BOARD_CANONICAL_GEOMETRY_CONTACT_SHEET.jpg",
+      "size_bytes": 1181494,
+      "sha256": "37f5917de47194d91f5313e2bd47c25fae61f232eaa5c5d0d46a43288fefa889"
+    },
+    {
+      "path": "verification_previews/SPARK_CANONICAL_GEOMETRY.jpg",
+      "size_bytes": 1272349,
+      "sha256": "c00c5604930b94344968d9baeb0b14c45bae45076c9c10975dd6124657c560d7"
+    },
+    {
+      "path": "verification_previews/TREE_CANONICAL_GEOMETRY.jpg",
+      "size_bytes": 1262762,
+      "sha256": "115b39b93cd3606c70b578b3b2a88b4fc61b42ddbaf1d0997817c9e842ff7212"
+    },
+    {
+      "path": "verification_previews/WHIRL_CANONICAL_GEOMETRY.jpg",
+      "size_bytes": 1150724,
+      "sha256": "c766f9cf4bbd6a09a1f0baf57860176195fd2d5da3f5f9e1098a6d02f8f7c5b4"
+    }
+  ]
+}

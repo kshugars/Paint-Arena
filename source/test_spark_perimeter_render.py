@@ -19,5 +19,10 @@ def test_spark_has_three_perimeter_segments_and_live_renderer_offsets_only_spark
     # The setup/selection preview renderer intentionally keeps the stored edge index.
     preview = source[source.index("function renderSetupPreview"):source.index("function ", source.index("function renderSetupPreview") + 10)] if "function renderSetupPreview" in source else source[:source.index("function renderBoard")]
     assert "edge=(edge+3)%6" not in preview
+    # Live overlays use flat-top (artwork-aligned) vertices; setup preview stays unchanged.
+    live = source[source.index("function renderBoard"): ]
+    assert "Math.cos(Math.PI/3*i-Math.PI/6)" not in live
+    assert "Math.sin(Math.PI/3*i-Math.PI/6)" not in live
+    assert "ang=i=>Math.PI/3*i;" in live
     # Engine setup remains sourced from the unchanged canonical JSON.
     assert "perimeter_walls=layout.perimeter_walls" in source
