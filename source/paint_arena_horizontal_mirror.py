@@ -30,3 +30,23 @@ def build_horizontal_mirror_coordinate_map(board_cells: list[dict], mapping: dic
         f"{q},{r}": id_to_pos[cell_map[cell_id]]
         for cell_id, (q, r) in id_to_pos.items()
     }
+
+
+def build_obstacle_coordinate_map(board: str, board_cells: list[dict]) -> dict[str, list[int]]:
+    """Return presentation-only obstacle transform; never transform starts or unit positions."""
+    key = str(board).strip().lower()
+    id_to_pos = {c["id"]: [int(c["q"]), int(c["r"])] for c in board_cells}
+    if key == "bloom":
+        mapping = load_horizontal_mirror_mapping("bloom")
+        return build_horizontal_mirror_coordinate_map(board_cells, mapping)
+    if key == "whirl":
+        # Axial-coordinate transform for a 60-degree clockwise rotation.
+        out = {}
+        pos_to_id = {tuple(pos): cid for cid, pos in id_to_pos.items()}
+        for cid, (q, r) in id_to_pos.items():
+            rotated = (-r, q + r)
+            if rotated not in pos_to_id:
+                raise ValueError(f"Whirl 60-degree rotation leaves board at {cid}: {rotated}")
+            out[f"{q},{r}"] = list(rotated)
+        return out
+    return {}

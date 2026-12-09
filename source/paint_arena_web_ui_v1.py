@@ -117,10 +117,13 @@ async function loadSetupPreview(){
 }
 function drawSetupPreview(d){
  const svg=$('setuppreview');if(!svg||!d)return;
- const cells=d.cells||[],mirrorMap=d.mirror_coordinate_map||{};
- const displayCell=c=>mirrorMap[`${c.q},${c.r}`]||[c.q,c.r];
- const cellX=c=>{const p=displayCell(c);return Math.sqrt(3)*(p[0]+p[1]/2);};
- const cellY=c=>{const p=displayCell(c);return 1.5*p[1];};
+ const cells=d.cells||[],obstacleMap=d.obstacle_coordinate_map||{};
+ const displayCell=c=>[c.q,c.r];
+ const obstacleCell=c=>obstacleMap[`${c.q},${c.r}`]||[c.q,c.r];
+ const cellX=c=>Math.sqrt(3)*(c.q+c.r/2);
+ const cellY=c=>1.5*c.r;
+ const obstacleX=c=>{const p=obstacleCell(c);return Math.sqrt(3)*(p[0]+p[1]/2);};
+ const obstacleY=c=>{const p=obstacleCell(c);return 1.5*p[1];};
  const xs=cells.map(cellX),ys=cells.map(cellY);
  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),scale=Math.min(500/(xmax-xmin+2),400/(ymax-ymin+2));
  const X=x=>300+(x-(xmin+xmax)/2)*scale,Y=y=>250+(y-(ymin+ymax)/2)*scale;
@@ -129,8 +132,8 @@ function drawSetupPreview(d){
  const colorMap={blue:'#397ec2',red:'#d4514c',yellow:'#d8b64e',green:'#48a66b',orange:'#d9823b',white:'#d7dde4'};
  let out='<rect width="600" height="500" fill="#141d27"/>'; 
  for(const c of cells){let x=X(cellX(c)),y=Y(cellY(c)),fill=colorMap[startAt[c.id]]||({red:'#74413f',blue:'#365b83',green:'#426c53'}[scoreAt[c.id]]||'#253341');out+=`<polygon points="${Array.from({length:6},(_,i)=>`${x+scale*.92*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.92*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}" fill="${fill}" fill-opacity="${startAt[c.id]?'0.92':scoreAt[c.id]?'0.95':'0.7'}" stroke="#657589" stroke-width="1"/>`;}
- for(const e of d.walls||[]){for(const pair of (e.edge_ids||[])){let a=d.cells.find(c=>c.id===pair[0]),b=d.cells.find(c=>c.id===pair[1]);if(!a||!b)continue;let ax=X(cellX(a)),ay=Y(cellY(a)),bx=X(cellX(b)),by=Y(cellY(b)),mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50}" stroke="#e6eaf0" stroke-width="3"/>`;}}
- for(const id of d.barrels||[]){let c=d.cells.find(x=>x.id===id);if(!c)continue;let x=X(cellX(c)),y=Y(cellY(c));out+=`<circle cx="${x}" cy="${y}" r="${scale*.22}" fill="#b77a3c" stroke="#f0c27a" stroke-width="1.5"/>`;}
+ for(const e of d.walls||[]){for(const pair of (e.edge_ids||[])){let a=d.cells.find(c=>c.id===pair[0]),b=d.cells.find(c=>c.id===pair[1]);if(!a||!b)continue;let ax=X(obstacleX(a)),ay=Y(obstacleY(a)),bx=X(obstacleX(b)),by=Y(obstacleY(b)),mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50}" stroke="#e6eaf0" stroke-width="3"/>`;}}
+ for(const id of d.barrels||[]){let c=d.cells.find(x=>x.id===id);if(!c)continue;let x=X(obstacleX(c)),y=Y(obstacleY(c));out+=`<circle cx="${x}" cy="${y}" r="${scale*.22}" fill="#b77a3c" stroke="#f0c27a" stroke-width="1.5"/>`;}
  for(const item of d.perimeter_walls||[]){let c=d.cells.find(x=>x.id===(item.cell||item[0]));if(!c)continue;let cx=X(cellX(c)),cy=Y(cellY(c)),edge=Number(item.edge_index??item[1]),ang=i=>Math.PI/3*i-Math.PI/6;let x1=cx+scale*.92*Math.cos(ang(edge)),y1=cy+scale*.92*Math.sin(ang(edge)),x2=cx+scale*.92*Math.cos(ang((edge+1)%6)),y2=cy+scale*.92*Math.sin(ang((edge+1)%6));out+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e6eaf0" stroke-width="3"/>`;}
  svg.innerHTML=out;
  // Position each compact seat card around the board using the centroid of its actual starting spaces.
@@ -191,13 +194,14 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  const scale=83.7;
  const rawXq=(q,r)=>board1?(881.547-125.576*q-0.0204*r):(881.547-125.556*q-125.576*r);
  const rawYr=(q,r)=>board1?(1146.887-72.448*q-144.95*r):(1146.887+72.502*q-72.448*r);
- // Bloom and Whirl use a left/right mirrored artwork-coordinate mapping.
- // Game state and submitted moves remain in their original gameplay coordinates.
- const mirrorMap=(setupLayoutCache[boardKey]||{}).mirror_coordinate_map||{};
- const displayCoord=(q,r)=>{const mapped=mirrorMap[`${q},${r}`];return mapped||[q,r];};
- const Xq=(q,r)=>{const p=displayCoord(q,r);return rawXq(p[0],p[1]);};
- const Yr=(q,r)=>{const p=displayCoord(q,r);return rawYr(p[0],p[1]);};
- const X=x=>x,Y=y=>y;let out=`<image href="${artworkUrl}" x="0" y="0" width="2048" height="2048" preserveAspectRatio="none"/>`+'<defs><marker id="shotArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L7,3 z" fill="#ffffff"/></marker></defs>';const movePrompt=s.prompt&&s.prompt.kind==='move'?s.prompt.data:null;const movePaths=movePrompt?movePrompt.paths:[];const destinations=new Set(movePaths.filter(p=>p.length).map(p=>p[p.length-1].join(',')));const grenadePrompt=s.prompt&&s.prompt.kind==='grenade'?s.prompt.data:null;const grenadeCells=new Set((grenadePrompt?.positions||[]).map(p=>p.join(',')));const grenadeChoice=grenadePrompt&&window.grenadePreview?window.grenadePreview:null;for(const [q,r] of cells){let x=X(Xq(q,r)),y=Y(Yr(q,r)),sc=s.board.scoring[`${q},${r}`],bar=s.board.barrels.includes(`${q},${r}`),key=`${q},${r}`,valid=destinations.has(key),grenadeValid=grenadeCells.has(key);let cl='hex'+(sc?' scoring-'+sc.toLowerCase():'')+(bar?' barrel':'')+(selected&&selected.pos&&selected.pos[0]===q&&selected.pos[1]===r?' selected':'')+((valid||grenadeValid)?' valid':'');let click=valid?` onclick="chooseMoveAt(${q},${r})"`:grenadeValid?` onclick="chooseGrenadeAt(${q},${r})"`:'';out+=`<polygon class="${cl}" data-pos="${key}"${click} points="${Array.from({length:6},(_,i)=>`${x+scale*.99*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.99*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}"><title>${key}${valid?' · legal destination':''}</title></polygon>`;}
+ // Starts, scoring, units and actions stay in the common Keep gameplay coordinates.
+ // Only obstacle artwork (walls/barrels) receives each board's independent transform.
+ const obstacleMap=(setupLayoutCache[boardKey]||{}).obstacle_coordinate_map||{};
+ const obstacleCoord=(q,r)=>obstacleMap[`${q},${r}`]||[q,r];
+ const Xq=(q,r)=>rawXq(q,r), Yr=(q,r)=>rawYr(q,r);
+ const OXq=(q,r)=>{const p=obstacleCoord(q,r);return rawXq(p[0],p[1]);};
+ const OYr=(q,r)=>{const p=obstacleCoord(q,r);return rawYr(p[0],p[1]);};
+ const X=x=>x,Y=y=>y;let out=`<image href="${artworkUrl}" x="0" y="0" width="2048" height="2048" preserveAspectRatio="none"/>`+'<defs><marker id="shotArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L7,3 z" fill="#ffffff"/></marker></defs>';const movePrompt=s.prompt&&s.prompt.kind==='move'?s.prompt.data:null;const movePaths=movePrompt?movePrompt.paths:[];const destinations=new Set(movePaths.filter(p=>p.length).map(p=>p[p.length-1].join(',')));const grenadePrompt=s.prompt&&s.prompt.kind==='grenade'?s.prompt.data:null;const grenadeCells=new Set((grenadePrompt?.positions||[]).map(p=>p.join(',')));const grenadeChoice=grenadePrompt&&window.grenadePreview?window.grenadePreview:null;for(const [q,r] of cells){let x=X(Xq(q,r)),y=Y(Yr(q,r)),sc=s.board.scoring[`${q},${r}`],bar=s.board.barrels.some(v=>{const [bq,br]=v.split(',').map(Number),p=obstacleCoord(bq,br);return p[0]===q&&p[1]===r;}),key=`${q},${r}`,valid=destinations.has(key),grenadeValid=grenadeCells.has(key);let cl='hex'+(sc?' scoring-'+sc.toLowerCase():'')+(bar?' barrel':'')+(selected&&selected.pos&&selected.pos[0]===q&&selected.pos[1]===r?' selected':'')+((valid||grenadeValid)?' valid':'');let click=valid?` onclick="chooseMoveAt(${q},${r})"`:grenadeValid?` onclick="chooseGrenadeAt(${q},${r})"`:'';out+=`<polygon class="${cl}" data-pos="${key}"${click} points="${Array.from({length:6},(_,i)=>`${x+scale*.99*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.99*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}"><title>${key}${valid?' · legal destination':''}</title></polygon>`;}
  // Starting-space overlay: subtle translucent inset and team-colored dashed border.
  // It is drawn before units so unit discs and labels remain fully visible.
  if(!$('showstarts') || $('showstarts').checked){
@@ -215,8 +219,8 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
   }
  }
  // Draw fixed wall edges between neighboring hexes.
- for(const edge of (s.board.walls||[])){let a=edge[0],b=edge[1],ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));let mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line class="wallline" x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50}"/>`;}
-  for(const item of (s.board.perimeter_walls||[])){const [q,r]=item[0],edge=Number(item[1]),cx=X(Xq(q,r)),cy=Y(Yr(q,r)),ang=i=>Math.PI/3*i-Math.PI/6;const x1=cx+scale*.99*Math.cos(ang(edge)),y1=cy+scale*.99*Math.sin(ang(edge)),x2=cx+scale*.99*Math.cos(ang((edge+1)%6)),y2=cy+scale*.99*Math.sin(ang((edge+1)%6));out+=`<line class="wallline" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+ for(const edge of (s.board.walls||[])){let a=edge[0],b=edge[1],ax=X(OXq(a[0],a[1])),ay=Y(OYr(a[0],a[1])),bx=X(OXq(b[0],b[1])),by=Y(OYr(b[0],b[1]));let mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line class="wallline" x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50}"/>`;}
+  for(const item of (s.board.perimeter_walls||[])){const [q,r]=item[0],edge=(Number(item[1])+(boardKey==='whirl'?1:0))%6,[oq,or_]=obstacleCoord(q,r),cx=X(rawXq(oq,or_)),cy=Y(rawYr(oq,or_)),ang=i=>Math.PI/3*i-Math.PI/6;const x1=cx+scale*.99*Math.cos(ang(edge)),y1=cy+scale*.99*Math.sin(ang(edge)),x2=cx+scale*.99*Math.cos(ang((edge+1)%6)),y2=cy+scale*.99*Math.sin(ang((edge+1)%6));out+=`<line class="wallline" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
  // Unit markers, offset slightly if multiple share a cell
  for(const p of s.players)for(const u of p.units){if(!u.position)continue;let [q,r]=u.position,x=X(Xq(q,r)),y=Y(Yr(q,r));let same=s.players.flatMap(pp=>pp.units.map(uu=>({...uu,color:pp.color,owner:pp.name}))).filter(uu=>uu.position&&uu.position[0]===q&&uu.position[1]===r);let idx=same.findIndex(uu=>uu.owner===p.name&&uu.number===u.number);let ang=2*Math.PI*idx/Math.max(1,same.length),ox=same.length>1?Math.cos(ang)*scale*.18:0,oy=same.length>1?Math.sin(ang)*scale*.18:0;let rad=scale*.50;let shotPrompt=s.prompt&&s.prompt.kind==='shot'?s.prompt.data:null;let shotIndex=shotPrompt?shotPrompt.targets.findIndex(t=>t.player===p.name&&t.unit===u.number):-1;let isPlanUnit=s.prompt&&s.prompt.kind==='plan'&&s.prompt.data.player===p.name;let unitClick=shotIndex>=0?`chooseShotAt('${esc(p.name)}',${u.number})`:isPlanUnit?`assignPlanUnit(${u.number})`:`selectUnit('${esc(p.name)}',${u.number})`;let shotStyle=shotIndex>=0?'stroke:#ffe08a;stroke-width:5;filter:drop-shadow(0 0 5px #ffd76b);':'';out+=`<circle class="unit" cx="${x+ox}" cy="${y+oy}" r="${rad}" fill="${colors[p.color]}" onclick="${unitClick}" style="cursor:pointer;${shotStyle}"/>`;let ability=String(u.ability||'').toUpperCase(),ring=abilityColors[ability];if(ring)out+=`<circle class="abilityring" cx="${x+ox}" cy="${y+oy}" r="${rad+5}" stroke="${ring}"/>`;out+=`<text class="unitlabel" x="${x+ox}" y="${y+oy}">${u.number}</text>`;}
  // Planning preview: show each assigned card beside its unit on the board.
@@ -262,7 +266,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
   dice.forEach((face,i)=>{let col=i%cols,row=Math.floor(i/cols),x=startX+col*(dieSize+gap),y=startY+row*(dieSize+gap);out+=`<rect x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" rx="5" fill="#f1f4f7" stroke="#9eacba" stroke-width="2"/>`;if(face==='NO')out+=`<path d="M${x+dieSize*.22},${y+dieSize*.22} L${x+dieSize*.78},${y+dieSize*.78} M${x+dieSize*.78},${y+dieSize*.22} L${x+dieSize*.22},${y+dieSize*.78}" stroke="#d62828" stroke-width="${Math.max(4,dieSize*.12)}" stroke-linecap="round"/>`;else if(face==='BLOCKED')out+=`<text x="${x+dieSize/2}" y="${y+dieSize*.69}" text-anchor="middle" font-size="${dieSize*.62}" font-weight="1000" fill="#2463b5">B</text>`;out+=`<text x="${x+dieSize/2}" y="${y+dieSize+13}" text-anchor="middle" font-size="10" fill="#d5dee8">${i+1}</text>`;});
  }
  if(vis && vis.kind==='grenade' && vis.stage==='result' && vis.to){let [q,r]=vis.to,x=X(Xq(q,r)),y=Y(Yr(q,r)),label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="grenadeoutcome ${cls}" x="${x}" y="${y-scale*.34}">${label}</text>`;}
- if(vis && vis.kind==='grenade' && ['throw','target','die','result'].includes(vis.stage) && vis.from && vis.to){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#32d46b" marker-end="url(#shotArrow)"/>`;}
+ if(vis && vis.kind==='grenade' && ['throw','target','die','result'].includes(vis.stage) && vis.from && vis.to){let a=vis.from,b=vis.to,ax=X(OXq(a[0],a[1])),ay=Y(OYr(a[0],a[1])),bx=X(OXq(b[0],b[1])),by=Y(OYr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#32d46b" marker-end="url(#shotArrow)"/>`;}
  // Pending grenade target preview: green circle marks the chosen landing hex before throw.
  if(s.prompt && s.prompt.kind==='grenade' && window.grenadePreview){
   const [gq,gr]=window.grenadePreview,gx=X(Xq(gq,gr)),gy=Y(Yr(gq,gr));
@@ -270,7 +274,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  }
  // Temporary action graphics.
  if(vis && vis.kind==='move' && vis.path && vis.path.length){let pts=vis.path.map(pos=>{let [q,r]=pos;return [X(Xq(q,r)),Y(Yr(q,r))];});out+=`<polyline class="actionline" points="${pts.map(p=>p.join(',')).join(' ')}" stroke="#f3d36b" fill="none"/>`;let b=pts[pts.length-1];out+=`<text class="actionlabel" x="${b[0]}" y="${b[1]-scale*.60}">MOVE</text>`;}
- else if(vis && vis.kind==='shot' && ['aim','die','result'].includes(vis.stage) && vis.from && vis.to && vis.from.length===2 && vis.to.length===2){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${vis.stage==='result'?(vis.hit?'#65e39a':'#f07878'):'#ffffff'}" marker-end="url(#shotArrow)"/>`;if(vis.stage==='result'){let label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="actionlabel ${cls}" x="${ax}" y="${ay-scale*.60}">${label}</text>`;}}
+ else if(vis && vis.kind==='shot' && ['aim','die','result'].includes(vis.stage) && vis.from && vis.to && vis.from.length===2 && vis.to.length===2){let a=vis.from,b=vis.to,ax=X(OXq(a[0],a[1])),ay=Y(OYr(a[0],a[1])),bx=X(OXq(b[0],b[1])),by=Y(OYr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${vis.stage==='result'?(vis.hit?'#65e39a':'#f07878'):'#ffffff'}" marker-end="url(#shotArrow)"/>`;if(vis.stage==='result'){let label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="actionlabel ${cls}" x="${ax}" y="${ay-scale*.60}">${label}</text>`;}}
  else if(vis && vis.kind==='grenade' && vis.at){let [q,r]=vis.at,x=X(Xq(q,r)),y=Y(Yr(q,r));out+=`<circle class="grenade-target" cx="${x}" cy="${y}" r="${scale*.48}"/>`;if(vis.actor_at){let [aq,ar]=vis.actor_at,ax=X(Xq(aq,ar)),ay=Y(Yr(aq,ar));out+=`<text class="actionlabel" x="${ax}" y="${ay-scale*.60}">GRENADE</text>`;}}
  if(vis && vis.kind==='action' && vis.actor_at){let [aq,ar]=vis.actor_at,ax=X(Xq(aq,ar)),ay=Y(Yr(aq,ar));out+=`<text class="actionlabel" x="${ax}" y="${ay-scale*.60}">${esc(vis.card)} · ${esc(vis.detail)}</text>`;}
  if(vis && vis.kind==='grenade' && vis.results){for(const [key,hit] of Object.entries(vis.results)){let split=key.lastIndexOf(':'),ownerName=key.slice(0,split),num=Number(key.slice(split+1)),owner=s.players.find(pp=>pp.name===ownerName),unit=owner&&owner.units.find(uu=>uu.number===num);if(split<0||!unit||!unit.position)continue;let [uq,ur]=unit.position,ux=X(Xq(uq,ur)),uy=Y(Yr(uq,ur));out+=`<text class="grenadeoutcome ${hit?'hittext':'misstext'}" x="${ux}" y="${uy-scale*.34}">${hit?'HIT':'MISS'}</text>`;}}
@@ -726,12 +730,11 @@ class Handler(BaseHTTPRequestHandler):
    if not fn:self._json({'error':'Unknown board'},400)
    else:
     d=json.loads((HERE/fn).read_text(encoding='utf-8'))
-    mirror_coordinate_map={}
+    obstacle_coordinate_map={}
     if board in {'bloom','whirl'}:
-     from paint_arena_horizontal_mirror import load_horizontal_mirror_mapping, build_horizontal_mirror_coordinate_map
-     mirror=load_horizontal_mirror_mapping(board)
-     mirror_coordinate_map=build_horizontal_mirror_coordinate_map(d.get('cells',[]),mirror)
-    self._json({'cells':d.get('cells',[]),'starting_spaces':d.get('starting_spaces',{}),'scoring_spaces':d.get('scoring_spaces',{}),'barrels':d.get('barrels',[]),'walls':d.get('walls',[]),'perimeter_walls':d.get('perimeter_walls',[]),'symmetry':d.get('symmetry'),'mirror_coordinate_map':mirror_coordinate_map})
+     from paint_arena_horizontal_mirror import build_obstacle_coordinate_map
+     obstacle_coordinate_map=build_obstacle_coordinate_map(board,d.get('cells',[]))
+    self._json({'cells':d.get('cells',[]),'starting_spaces':d.get('starting_spaces',{}),'scoring_spaces':d.get('scoring_spaces',{}),'barrels':d.get('barrels',[]),'walls':d.get('walls',[]),'perimeter_walls':d.get('perimeter_walls',[]),'symmetry':d.get('symmetry'),'obstacle_coordinate_map':obstacle_coordinate_map})
   else:self._json({'error':'Not found'},404)
  def do_POST(self):
   try:
