@@ -49,3 +49,20 @@ def test_board_one_round_seven_schedule_is_not_changed():
         data = json.loads((HERE / BOARD_FILES[board]).read_text(encoding="utf-8"))
         assert data["round_scoring"]["7"]["blue"] == 4, board
         assert data["round_scoring"]["7"]["green"] == 4, board
+
+
+def test_board1_blue_green_scoring_assignments_are_swapped():
+    for board in ("tree", "funnel", "spark"):
+        data = json.loads((HERE / BOARD_FILES[board]).read_text(encoding="utf-8"))
+        assert set(data["scoring_spaces"]["blue"]) == {"H033", "H024", "H025", "H034", "H042", "H041", "H032"}, board
+        assert set(data["scoring_spaces"]["green"]) == {"H046", "H038", "H039", "H047", "H053", "H052", "H045"}, board
+
+
+def test_obstacle_visual_adjustments_are_applied_to_setup_and_live_renderers():
+    ui = (HERE / "paint_arena_web_ui_v1.py").read_text(encoding="utf-8")
+    assert ".wallline{stroke:#e5e9ef;stroke-width:20;" in ui
+    assert 'stroke="#e6eaf0" stroke-width="12"' in ui
+    assert 'rad=2*Math.max(6,scale*.27)' in ui
+    assert 'r="${scale*.50}"' in ui
+    assert 'y1="${my+ny*scale*.50-2}"' in ui
+    assert 'cy="${y-2}"' in ui

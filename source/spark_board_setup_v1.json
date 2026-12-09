@@ -1,6 +1,6 @@
 {
   "board": "Spark",
-  "version": "user-confirmed-board-setup-v1",
+  "version": "2.2.27",
   "source_reference": "User-provided numbered board diagram and obstacle coordinate list; existing Keep/Bloom/Whirl geometry and starting-space assignments",
   "geometry": {
     "central_hexagon_spaces": 61,
@@ -80,15 +80,6 @@
       "H013"
     ],
     "green": [
-      "H033",
-      "H024",
-      "H025",
-      "H034",
-      "H042",
-      "H041",
-      "H032"
-    ],
-    "blue": [
       "H046",
       "H038",
       "H039",
@@ -96,6 +87,15 @@
       "H053",
       "H052",
       "H045"
+    ],
+    "blue": [
+      "H033",
+      "H024",
+      "H025",
+      "H034",
+      "H042",
+      "H041",
+      "H032"
     ]
   },
   "barrels": [
@@ -759,7 +759,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         630,
@@ -773,7 +773,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         505,
@@ -871,7 +871,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": "blue",
       "barrel": true,
       "source_image_center_px": [
         756,
@@ -885,7 +885,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         630,
@@ -899,7 +899,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         505,
@@ -955,7 +955,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         1133,
@@ -969,7 +969,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": "green",
       "barrel": true,
       "source_image_center_px": [
         1007,
@@ -997,7 +997,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         756,
@@ -1011,7 +1011,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "green",
+      "scoring_color": "blue",
       "barrel": false,
       "source_image_center_px": [
         630,
@@ -1053,7 +1053,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         1258,
@@ -1067,7 +1067,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         1133,
@@ -1081,7 +1081,7 @@
       "region": "central_hex",
       "gameplay_space_type": "scoring",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         1007,
@@ -1151,7 +1151,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         1258,
@@ -1165,7 +1165,7 @@
       "region": "central_hex",
       "gameplay_space_type": "ordinary",
       "starting_zone": null,
-      "scoring_color": "blue",
+      "scoring_color": "green",
       "barrel": false,
       "source_image_center_px": [
         1133,
@@ -2236,6 +2236,7 @@
       "H113": "H095",
       "H114": "H096",
       "H115": "H097"
-    }
+    },
+    "scoring_color_correction": "Board 1 blue and green scoring assignments swapped; positions retained."
   }
 }

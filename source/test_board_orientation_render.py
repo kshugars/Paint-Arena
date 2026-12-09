@@ -59,7 +59,7 @@ class CanonicalBoardGeometryTests(unittest.TestCase):
         for board in ("bloom", "whirl"):
             self.assertEqual(coord_sets(read_layout(board))["starts"], expected, board)
 
-    def test_board1_approved_scoring_positions_are_rotated_in_gameplay_data(self):
+    def test_board1_approved_scoring_positions_are_rotated_and_blue_green_swapped(self):
         original = {
             "red": {"H016", "H010", "H017", "H024", "H023", "H015", "H009"},
             "green": {"H048", "H041", "H049", "H055", "H054", "H047", "H040"},
@@ -69,10 +69,10 @@ class CanonicalBoardGeometryTests(unittest.TestCase):
             data = read_layout(board)
             by_id = {c["id"]: (int(c["q"]), int(c["r"])) for c in data["cells"]}
             by_pos = {pos: cid for cid, pos in by_id.items()}
-            for color, source_ids in original.items():
-                expected = {by_pos[(by_id[cid][0] + by_id[cid][1], -by_id[cid][0])]
-                            for cid in source_ids}
-                self.assertEqual(set(data["scoring_spaces"][color]), expected, board + "/" + color)
+            rotated = {color: {by_pos[(by_id[cid][0] + by_id[cid][1], -by_id[cid][0])] for cid in ids} for color, ids in original.items()}
+            self.assertEqual(set(data["scoring_spaces"]["red"]), rotated["red"], board + "/red")
+            self.assertEqual(set(data["scoring_spaces"]["blue"]), rotated["green"], board + "/blue")
+            self.assertEqual(set(data["scoring_spaces"]["green"]), rotated["blue"], board + "/green")
             self.assertEqual(set(data["scoring_spaces"]["red"]),
                              {"H022", "H015", "H021", "H014", "H008", "H013", "H007"}, board)
 

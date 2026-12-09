@@ -32,3 +32,11 @@ python -m pytest -q
 The package also includes six visual verification overlays under `verification_previews/`.
 
 For a future release, upload the new `source/` folder to the same repository location, replacing files with matching names. Commit the upload; Render should redeploy automatically if auto-deploy is enabled.
+
+## v2.2.28 obstacle appearance adjustment
+
+See `BOARD_OBSTACLE_VISUAL_SCALE_V2_2_28.md`. This changes display only; gameplay geometry is unchanged.
+
+## v2.2.28 obstacle appearance adjustment
+
+See `BOARD_OBSTACLE_VISUAL_SCALE_V2_2_28.md`. This changes display only; gameplay geometry is unchanged.
