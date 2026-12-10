@@ -494,28 +494,42 @@ def return_from_respawn(player: Player, board: HexBoard, occupied: Set[Hex]):
         player.respawn_zone.remove(unit)
     return returned
 
-def place_respawned_unit(player: Player, unit: Unit, board: HexBoard, occupied: Set[Hex]):
-    """Place a ready unit on any currently vacant starting space, if possible."""
+def place_respawned_unit(
+    player: Player, unit: Unit, board: HexBoard, occupied: Set[Hex],
+    chosen_position: Optional[Hex] = None,
+):
+    """Place a ready unit on a vacant starting space chosen by its owner.
+
+    If no explicit choice is supplied (for autonomous agents/legacy callers),
+    use the first available home space in the established deterministic order.
+    """
     if unit not in player.respawn_ready:
         return False
     starts = board.starting_spaces.get(player.color, set())
     if not starts:
         return False
-    hq = sum(x for x, _ in starts) / len(starts)
-    hr = sum(y for _, y in starts) / len(starts)
-    fq, fr = -hq, -hr
-    norm = (fq * fq + fr * fr) ** 0.5
-    if norm < 1e-9:
-        fq, fr, norm = 1.0, 0.0, 1.0
-    fq, fr = fq / norm, fr / norm
-    lq, lr = -fr, fq
-    def home_key(pos):
-        q, r = pos
-        return ((q-hq)*fq + (r-hr)*fr, (q-hq)*lq + (r-hr)*lr)
-    available = sorted(starts - occupied, key=home_key)
+    available = starts - occupied
     if not available:
         return False
-    unit.position = available[0]
+    if chosen_position is not None:
+        chosen_position = tuple(chosen_position)
+        if chosen_position not in starts or chosen_position not in available:
+            return False
+        destination = chosen_position
+    else:
+        hq = sum(x for x, _ in starts) / len(starts)
+        hr = sum(y for _, y in starts) / len(starts)
+        fq, fr = -hq, -hr
+        norm = (fq * fq + fr * fr) ** 0.5
+        if norm < 1e-9:
+            fq, fr, norm = 1.0, 0.0, 1.0
+        fq, fr = fq / norm, fr / norm
+        lq, lr = -fr, fq
+        def home_key(pos):
+            q, r = pos
+            return ((q-hq)*fq + (r-hr)*fr, (q-hq)*lq + (r-hr)*lr)
+        destination = sorted(available, key=home_key)[0]
+    unit.position = destination
     unit.alive = True
     player.respawn_ready.remove(unit)
     occupied.add(unit.position)

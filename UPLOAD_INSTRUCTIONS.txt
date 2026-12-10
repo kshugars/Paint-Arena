@@ -1,10 +1,10 @@
-PAINT ARENA v2.2.35 — GITHUB UPLOAD
+PAINT ARENA v2.2.37 — GITHUB UPLOAD
 
 Upload the CONTENTS of this folder directly to the GitHub repository root.
-Do not create an UPLOAD_TO_GITHUB folder inside the repository.
-Do NOT upload the sibling REFERENCE_ONLY_DO_NOT_UPLOAD folder.
+Do not upload this folder as a nested folder.
 
-Render Start Command (repository root):
+Keep Render Start Command:
 python paint_arena_web_ui_v1.py
 
-This package includes the runtime Python modules, six board setup files, board artwork, team logos, cropped unit chits, cropped grenade token, cropped target marker, and required artwork geometry.
+This is the lean runtime package. Do not upload the sibling
+REFERENCE_ONLY_DO_NOT_UPLOAD archive.
