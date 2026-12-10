@@ -1,7 +1,0 @@
-PAINT ARENA v2.2.34 — GITHUB UPLOAD
-
-Upload the CONTENTS of this folder to the repository root (not this folder as a nested directory).
-
-This is the lean runtime package. It contains the Python modules, all six board setup files, the two board images, the team logos, unit chits, grenade token, and the one artwork-geometry JSON file used by the app.
-
-Do NOT upload the sibling REFERENCE_ONLY_DO_NOT_UPLOAD folder.
