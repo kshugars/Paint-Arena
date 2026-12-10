@@ -1,10 +1,16 @@
-PAINT ARENA v2.2.43 — GITHUB / RENDER UPLOAD
+PAINT ARENA v2.2.44 — GITHUB / RENDER UPLOAD
 
-Upload the CONTENTS of this folder directly to the GitHub repository root.
-Do not upload this folder as a nested folder.
+1. Upload the CONTENTS of this UPLOAD_TO_GITHUB folder directly to the GitHub repository root.
+2. Do not upload this folder as a nested directory.
+3. Do not upload the sibling REFERENCE_ONLY_DO_NOT_UPLOAD folder.
 
 Render Start Command:
 python paint_arena_web_ui_v1.py
 
-Keep the app, engine modules, six board setup JSON files, board artwork,
-artwork geometry, and game_assets folder together at the repository root.
+Keep these together at repository root:
+- paint_arena_web_ui_v1.py
+- all paint_arena_*.py application modules
+- the six *_board_setup_*.json files
+- board_artwork/
+- artwork_geometry/
+- game_assets/ (including bidboards/, team_logos/, cards/, tiles/, dice/)

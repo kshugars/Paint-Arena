@@ -68,7 +68,7 @@ HTML=r'''<!doctype html>
 .bid-hint{font-size:12px;color:#d6c18b;margin:4px 0 10px}
 @media(max-width:650px){.bid-slots{grid-template-columns:1fr}.bid-cell{min-height:42px}}
 
-</style></head><body>
+.boardstage{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:start;overflow:visible}.boardstage.bidding{grid-template-columns:minmax(0,1fr)}.execution-card-panel{min-width:0;text-align:center;padding:6px 0;background:transparent;border:0}.execution-card-panel h2{font-size:13px}.execution-card-stack{display:flex;flex-direction:column;align-items:center;gap:7px}.execution-card-stack img:first-child{width:100px;height:100px;object-fit:contain}.execution-card-stack img:last-child{width:100%;height:auto;object-fit:contain;border-radius:5px}.boardwrap.bidding{display:block;min-height:0;overflow:visible;background:transparent}.bidboardview{width:100%;overflow:visible}.bidboards-row{display:flex;align-items:flex-start;width:100%;gap:0;overflow:visible}.bid-board{position:relative;width:50%;flex:1 1 50%;aspect-ratio:2999/1199;overflow:visible}.bid-board.single{width:100%;flex-basis:100%}.bid-board>img.board-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}.bid-cell-hit{position:absolute;z-index:3;transform:translate(-50%,-50%);width:4.7%;height:11.8%;border:1px solid #1118;border-radius:3px;background:#ffffff08;padding:0;display:flex;align-items:center;justify-content:center;color:transparent;overflow:visible}.bid-cell-hit:disabled{cursor:default;opacity:1}.bid-cell-hit:not(:disabled):hover{outline:3px solid #fff;filter:brightness(1.2)}.bid-cell-hit img{width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 1px 2px #111)}.bid-card-stack{position:absolute;z-index:4;top:78%;transform:translateX(-50%);width:22%;height:auto;display:flex;flex-direction:column;align-items:center;overflow:visible;pointer-events:none}.bid-card-stack img{width:100%;height:auto;max-height:none;object-fit:contain;border-radius:3px;box-shadow:0 2px 6px #0009;margin-top:-55%;}.bid-card-stack img:first-child{margin-top:0}.bid-card-stack .empty-slot{font-size:10px;color:#333;background:#ffffffbb;padding:3px 6px;border-radius:4px}.bid-board-label{position:absolute;top:2%;left:2%;z-index:5;background:#111c;color:white;padding:3px 6px;border-radius:4px;font-size:10px}.bid-hint-board{font-size:12px;color:#d6c18b;margin:6px 0}.bidboardview .bid-cell-hit.selected{background:#ffffff28;outline:2px solid #fff}.bidboardview .bid-cell-hit.selected img{width:90%;height:90%}@media(max-width:950px){.boardstage{grid-template-columns:1fr}.execution-card-panel{display:flex;align-items:center;justify-content:center;gap:10px}.execution-card-stack{flex-direction:row}.execution-card-stack img:first-child{width:70px;height:70px}.execution-card-stack img:last-child{width:110px}}</style></head><body>
 <header><div><h1>PAINT ARENA <span class="pill">HUMAN PLAYTEST</span></h1><small id="gamesubtitle">Configure players and start a game · Per-team AI difficulty · Keep / Bloom / Whirl / Tree / Funnel / Spark</small></div><div id="phase" class="statusline">Connecting…</div></header>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
 <h2>New game setup</h2><p class="muted">Choose a board, optional movement variant, and which of the six team seats are active. Set each AI team’s difficulty and personality independently. Each active seat can be human- or AI-controlled. An all-AI game runs in spectator mode.</p>
@@ -82,8 +82,8 @@ HTML=r'''<!doctype html>
 <div id="setuparena" class="setup-arena"><svg id="setuppreview" viewBox="0 0 600 500" role="img" aria-label="Selected board setup preview"></svg><div id="setuprows" class="setup-seats"></div></div>
 <div class="row" style="margin-top:16px"><button class="primary" onclick="startGame()">Start game</button><span id="setupmsg" class="muted"></span></div>
 </section>
-<main id="gameui" class="hidden"><section class="panel boardpanel"><div class="boardhead"><h2 id="boardtitle">Keep board</h2><div class="row"><button id="newgame" onclick="newGame()">New game / Setup</button><span id="round" class="pill">Round — / 8</span></div></div><div id="actionnotice" class="pill" style="display:block;margin:0 0 8px">Waiting for action…</div><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><div class="instructions">During movement, highlighted hexes are legal destinations—click one to move there. During execution, the game pauses before every action; use “Resolve next action” to advance one action at a time. Board scoring spaces and starting spaces are shown directly in the board artwork.</div></section>
-<aside class="side"><section class="panel execution-card-panel" id="executioncardpanel" style="display:none"><h2 id="executioncardtitle">Action in progress</h2><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div></section><section class="panel wide"><h2>Standings & resources</h2><div id="players" class="players"></div></section>
+<main id="gameui" class="hidden"><section class="panel boardpanel"><div class="boardhead"><h2 id="boardtitle">Keep board</h2><div class="row"><button id="newgame" onclick="newGame()">New game / Setup</button><span id="round" class="pill">Round — / 8</span></div></div><div id="actionnotice" class="pill" style="display:block;margin:0 0 8px">Waiting for action…</div><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg><div id="bidboardview" class="bidboardview hidden"></div></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><h2 id="executioncardtitle">Action in progress</h2><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div></section></div><div class="instructions">During movement, highlighted hexes are legal destinations—click one to move there. During bidding, click a printed bid value directly on the bidding boards. During execution, use “Resolve next action” when the game pauses.</div></section>
+<aside class="side"><section class="panel wide"><h2>Standings & resources</h2><div id="players" class="players"></div></section>
 <section class="panel prompt wide" id="promptpanel"><h2 id="prompttitle">Waiting for game</h2><div id="promptbody" class="promptbody"><span class="muted">The game is starting…</span></div></section>
 <section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section></aside></main>
 <script>
@@ -220,7 +220,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
   let clickAttr=unitClick?` onclick="${unitClick}" style="cursor:pointer"`:' pointer-events="none"';
   let moveDx=0,moveDy=0,animateUnit=vis&&vis.kind==='move'&&vis.player===p.name&&Number(vis.unit)===Number(u.number)&&Array.isArray(vis.path)&&vis.path.length>1;
   if(animateUnit){const first=vis.path[0],fx=X(Xq(first[0],first[1])),fy=Y(Yr(first[0],first[1]));moveDx=fx-x;moveDy=fy-y;}
-  out+=`<g class="unit-motion">${animateUnit?`<animateTransform attributeName="transform" type="translate" from="${moveDx} ${moveDy}" to="0 0" dur="0.72s" fill="freeze"/>`:''}<image class="unit-chit" href="${unitUrl}" x="${x+ox-unitSize/2}" y="${y+oy-unitSize/2}" width="${unitSize}" height="${unitSize}" preserveAspectRatio="xMidYMid meet"${clickAttr}/>`;
+  out+=`<g class="unit-motion">${animateUnit?`<animateTransform attributeName="transform" type="translate" from="${moveDx} ${moveDy}" to="0 0" dur="1.35s" fill="freeze"/>`:''}<image class="unit-chit" href="${unitUrl}" x="${x+ox-unitSize/2}" y="${y+oy-unitSize/2}" width="${unitSize}" height="${unitSize}" preserveAspectRatio="xMidYMid meet"${clickAttr}/>`;
   let ability=String(u.ability||'').toUpperCase(),ring=abilityColors[ability];
   if(ring)out+=`<circle class="abilityring" cx="${x+ox}" cy="${y+oy}" r="${unitSize*.53}" stroke="${ring}" pointer-events="none"/>`;
   if(targetKeys.has(`${p.name}:${u.number}`)){
@@ -248,13 +248,6 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
    out+=`<image class="respawn-unit-chit" href="${url}" x="${cx-respawnSize/2}" y="${cy-respawnSize/2}" width="${respawnSize}" height="${respawnSize}" preserveAspectRatio="xMidYMid meet" pointer-events="none"><title>${esc(p.name)} · Unit ${num} · Respawn zone</title></image>`;
   }
  }
- // One-second action card + acting unit preview over the board; side panel remains visible too.
- if(vis && vis.kind==='action_card_preview' && vis.card_image && vis.unit_tile_image){
-  out+=`<g class="action-card-board-preview" pointer-events="none"><rect x="890" y="90" width="300" height="470" rx="22" fill="#111923" fill-opacity=".88" stroke="#f0d48b" stroke-width="5"/>`;
-  out+=`<image href="${vis.unit_tile_image}" x="995" y="112" width="90" height="90" preserveAspectRatio="xMidYMid meet"/>`;
-  out+=`<image href="${vis.card_image}" x="950" y="215" width="180" height="282" preserveAspectRatio="xMidYMid meet"/>`;
-  out+=`<text x="1040" y="535" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">${esc(vis.card_label||'ACTION')}</text></g>`;
- }
  // Shot dice remain visible together in the reserved right-hand board area until the result stage.
  if(vis && ['shot','grenade'].includes(vis.kind) && ['die','result'].includes(vis.stage) && Array.isArray(vis.dice_results)){
   const dice=vis.dice_results,dieSize=Math.max(30,scale*1.85),gap=8,cols=3,startX=790,startY=155;
@@ -271,7 +264,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  }
  // Temporary action graphics.
  if(vis && vis.kind==='move' && vis.path && vis.path.length){let pts=vis.path.map(pos=>{let [q,r]=pos;return [X(Xq(q,r)),Y(Yr(q,r))];});out+=`<polyline class="actionline" points="${pts.map(p=>p.join(',')).join(' ')}" stroke="#f3d36b" fill="none"/>`;let b=pts[pts.length-1];out+=`<text class="actionlabel" x="${b[0]}" y="${b[1]-scale*.60}">MOVE</text>`;}
- else if(vis && vis.kind==='shot' && ['aim','die','result'].includes(vis.stage) && vis.from && vis.to && vis.from.length===2 && vis.to.length===2){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${vis.stage==='result'?(vis.hit?'#65e39a':'#f07878'):'#ffffff'}" marker-end="url(#shotArrow)"/>`;if(vis.stage==='die'){const particleColors=['#22d3c5','#ff8a35','#e34ccf'];const delays=[`${-Math.random()*0.22}s`,`${-(0.22+Math.random()*0.28)}s`,`${-(0.52+Math.random()*0.38)}s`];particleColors.forEach((color,i)=>{out+=`<circle class="shot-particle" cx="${ax}" cy="${ay}" r="${Math.max(7,scale*.075)}" fill="${color}"><animateMotion path="M ${ax} ${ay} L ${bx} ${by}" dur="0.95s" begin="${delays[i]}" repeatCount="indefinite"/></circle>`;});}if(vis.stage==='result'){let label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="actionlabel ${cls}" x="${ax}" y="${ay-scale*.60}">${label}</text>`;}}
+ else if(vis && vis.kind==='shot' && ['aim','die','result'].includes(vis.stage) && vis.from && vis.to && vis.from.length===2 && vis.to.length===2){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${vis.stage==='result'?(vis.hit?'#65e39a':'#f07878'):'#ffffff'}" marker-end="url(#shotArrow)"/>`;if(vis.stage==='die'){const particleColors=['#22d3c5','#ff8a35','#e34ccf'];const delays=[`${-Math.random()*0.22}s`,`${-(0.22+Math.random()*0.28)}s`,`${-(0.52+Math.random()*0.38)}s`];particleColors.forEach((color,i)=>{out+=`<circle class="shot-particle" cx="${ax}" cy="${ay}" r="${Math.max(7,scale*.075)}" fill="${color}"><animate attributeName="cx" from="${ax}" to="${bx}" dur="0.95s" begin="${delays[i]}" repeatCount="indefinite"/><animate attributeName="cy" from="${ay}" to="${by}" dur="0.95s" begin="${delays[i]}" repeatCount="indefinite"/></circle>`;});}if(vis.stage==='result'){let label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="actionlabel ${cls}" x="${ax}" y="${ay-scale*.60}">${label}</text>`;}}
  else if(vis && vis.kind==='grenade' && vis.actor_at){let [aq,ar]=vis.actor_at,ax=X(Xq(aq,ar)),ay=Y(Yr(aq,ar));out+=`<text class="actionlabel" x="${ax}" y="${ay-scale*.60}">GRENADE</text>`;}
  if(vis && vis.kind==='action' && vis.actor_at){let [aq,ar]=vis.actor_at,ax=X(Xq(aq,ar)),ay=Y(Yr(aq,ar));out+=`<text class="actionlabel" x="${ax}" y="${ay-scale*.60}">${esc(vis.card)} · ${esc(vis.detail)}</text>`;}
  if(vis && vis.kind==='grenade' && vis.results){for(const [key,hit] of Object.entries(vis.results)){let split=key.lastIndexOf(':'),ownerName=key.slice(0,split),num=Number(key.slice(split+1)),owner=s.players.find(pp=>pp.name===ownerName),unit=owner&&owner.units.find(uu=>uu.number===num);if(split<0||!unit||!unit.position)continue;let [uq,ur]=unit.position,ux=X(Xq(uq,ur)),uy=Y(Yr(uq,ur));out+=`<text class="grenadeoutcome ${hit?'hittext':'misstext'}" x="${ux}" y="${uy-scale*.34}">${hit?'HIT':'MISS'}</text>`;}}
@@ -321,8 +314,7 @@ function renderPlayers(s){$('players').innerHTML=s.players.map(p=>`<div class="p
 async function answer(data){let r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)alert(j.error||'Could not submit choice');poll();}
 function field(label,html){return `<div class="field"><label>${label}</label>${html}</div>`}
 function renderPrompt(p){let signature=p?JSON.stringify(p):'__no_prompt__';if(signature===renderedPromptSignature)return;renderedPromptSignature=signature;let box=$('promptbody');$('prompttitle').textContent=p?p.title:'Waiting for game';if(!p){box.innerHTML='<span class="muted">Game is processing…</span>';return;}let d=p.data||{};let html='';
- if(p.kind==='bid'){html=`<div class="bid-hint">Choose a printed number in the slot you want. Your team token will appear on that number. Cards shown below each slot are the cards you would win.</div><div class="muted" style="margin-bottom:8px">Energy available: ${d.energy} · A higher bid is required to take an occupied slot.</div><div class="bid-slots">${d.slots.map(slot=>`<section class="bid-slot"><div class="bid-slot-head"><span class="bid-slot-title">Slot ${slot.number}</span><span class="bid-capacity">${slot.cards} card${slot.cards===1?'':'s'}</span></div><div class="bid-grid">${[0,1,2,3,5,7,9,12,15,19,23,27,32].map((v,i)=>{let owner=slot.owner!=='Open',selected=owner&&v===slot.bid;let token=selected?`<span class="bid-token">${esc(slot.owner)} · token</span>`:'';let tone=[5,9,23,32].includes(v)?'bid-pink':([2,15].includes(v)?'bid-yellow':'');let position=v===0?'grid-row:1;grid-column:2;':`grid-row:${Math.floor((i-1)/3)+2};grid-column:${((i-1)%3)+1};`;return `<button class="bid-cell ${v===0?'zero':''} ${tone} ${selected?'occupied':''}" style="${position}" ${slot.legal_bids.includes(v)?`onclick="placeGraphicalBid(${slot.number},${v})"`:'disabled'} title="${slot.legal_bids.includes(v)?`Bid ${v} in slot ${slot.number}`:owner?`Must bid above ${slot.bid??0} and afford it`:'Not affordable'}">${v}${token}</button>`;}).join('')}</div><div class="bid-cards"><div class="bid-cards-label">Cards in this slot</div><div class="bid-card-list">${slot.card_names.map(c=>`<div class="bid-card">${esc(c.replaceAll('_',' '))}</div>`).join('')}</div></div><div class="muted" style="font-size:11px;margin-top:6px">${slot.owner==='Open'?'Unclaimed':`Current token: ${esc(slot.owner)} · bid ${slot.bid}`}</div></section>`).join('')}</div>`;}
- else if(p.kind==='plan'){let cards=d.cards;html=`<div class="plan-intro"><b>Build your action plan</b><span>Choose ${d.action_count} cards and assign each to a unit. Your original hand cards and cards acquired from bidding are listed separately. A unit can receive at most two actions.</span></div><div class="plan-hand"><div class="plan-section-title">Available cards · ${Object.values(cards).reduce((a,b)=>a+b,0)} total</div><div id="planhand" class="plan-card-hand"></div></div><div class="plan-section-title">Your units</div><div id="planunits" class="plan-unit-strip"></div><div class="plan-section-title">Action slots</div><div id="planrows" class="plan-action-slots"></div><div id="planstatus" class="muted"></div><button class="primary" onclick="submitPlan()">Lock in plan</button>`;setTimeout(()=>buildPlanRows(cards,d.card_options||[],d.units,d.action_count),0);}
+ if(p.kind==='bid'){html=`<div class="bid-hint">Click a numbered space on the bidding boards to place your bid. Your team logo marks the selected value. Cards available in each slot are displayed beneath it.</div><div class="muted">Energy available: ${d.energy} · Higher bids are required to take occupied slots.</div>`;}else if(p.kind==='plan'){let cards=d.cards;html=`<div class="plan-intro"><b>Build your action plan</b><span>Choose ${d.action_count} cards and assign each to a unit. Your original hand cards and cards acquired from bidding are listed separately. A unit can receive at most two actions.</span></div><div class="plan-hand"><div class="plan-section-title">Available cards · ${Object.values(cards).reduce((a,b)=>a+b,0)} total</div><div id="planhand" class="plan-card-hand"></div></div><div class="plan-section-title">Your units</div><div id="planunits" class="plan-unit-strip"></div><div class="plan-section-title">Action slots</div><div id="planrows" class="plan-action-slots"></div><div id="planstatus" class="muted"></div><button class="primary" onclick="submitPlan()">Lock in plan</button>`;setTimeout(()=>buildPlanRows(cards,d.card_options||[],d.units,d.action_count),0);}
  else if(p.kind==='respawn'){html=`<div class="muted">Choose one of your own five starting spaces for Unit ${d.unit}. Occupied spaces are unavailable.</div><div class="unitlist">${d.spaces.map((pos,i)=>`<div class="choice"><span>Starting space ${i+1} · (${pos[0]}, ${pos[1]})</span><button class="primary" onclick="answer({position:[${pos[0]},${pos[1]}]})">Respawn here</button></div>`).join('')}</div>`;}
  else if(p.kind==='move'){let maxLen=Math.max(0,...d.paths.map(x=>x.length));let legalPaths=d.paths.map((path,index)=>({path,index})).filter(x=>x.path.length===maxLen);let dests=new Map();legalPaths.forEach(({path,index:i})=>{let key=path.length?path[path.length-1].join(','):'stay';if(!dests.has(key))dests.set(key,{path,index:i,count:0});dests.get(key).count++;});html=`<div class="muted">${esc(d.card)} · Unit ${d.unit} · ${legalPaths.length} maximum-distance paths</div><div class="muted">Click a highlighted destination on the board. You can also choose it here.</div><div class="unitlist">${[...dests.entries()].map(([key,v])=>`<div class="choice"><span>${v.path.length?`(${v.path[v.path.length-1].join(', ')}) · ${v.path.length} step${v.path.length===1?'':'s'}`:'Stay in place'}${v.count>1?` · ${v.count} routes`:''}</span><button onclick="answer({choice:${v.index}})">Choose</button></div>`).join('')}</div>`;}
  else if(p.kind==='shot'){html=`<div class="muted">Click a highlighted enemy unit on the board, or use the target list. Estimated hit chance is shown.</div><div class="unitlist">${d.targets.map((t,i)=>`<div class="choice"><span>${esc(t.player)} U${t.unit} (${t.pos.join(',')}) · ${Math.round(t.chance*100)}%${t.cover?' · cover':''}</span><button onclick="answer({choice:${i}})">Target</button></div>`).join('')}</div>`;}
@@ -337,6 +329,58 @@ function chooseShotAt(owner,num){if(!state||!state.prompt||state.prompt.kind!=='
 function chooseGrenadeAt(q,r){if(!state||!state.prompt||state.prompt.kind!=='grenade')return;let positions=state.prompt.data.positions;let i=positions.findIndex(p=>p[0]===q&&p[1]===r);if(i>=0)answer({position:[q,r]});}
 function placeGraphicalBid(slot,bid){if(!state||!state.prompt||state.prompt.kind!=='bid')return;let s=state.prompt.data.slots.find(x=>x.number===slot);if(!s||!s.legal_bids.includes(bid))return;answer({slot,bid});}
 function submitBid(){answer({slot:Number($('slot').value),bid:Number($('bid').value)});}
+ function bidBoardLayout(key){
+  const layouts={
+   board1_front:[1100,1770,2450],
+   board1_back:[1760,2460],
+   board2_front:[430,1170,1880],
+   board2_back:[520]
+  };
+  return layouts[key]||[];
+ }
+ function teamLogoKey(color){return ({yellow:'tan',orange:'brown'}[String(color||'').toLowerCase()]||String(color||'').toLowerCase());}
+ function renderBidBoard(s){
+  const host=$('bidboardview');if(!host)return;
+  const count=s.players.length;
+  const selection={2:[['board1_back',2]],3:[['board1_back',2],['board2_back',1]],4:[['board1_front',3],['board2_back',1]],5:[['board1_back',2],['board2_front',3]],6:[['board1_front',3],['board2_front',3]]}[count]||[];
+  const slots=(s.bid_slots||[]).slice().sort((a,b)=>a.number-b.number);
+  const prompt=s.prompt&&s.prompt.kind==='bid'?s.prompt.data:null;
+  const promptSlots=new Map((prompt?.slots||[]).map(x=>[Number(x.number),x]));
+  let html='<div class="bid-hint-board">Bidding · click one of the 13 printed values in an open slot or outbid the current team.</div><div class="bidboards-row">';
+  let nextSlot=1;
+  for(const [boardKey,slotCount] of selection){
+   const boardNum=boardKey.startsWith('board1')?1:2;
+   const slotCenters=bidBoardLayout(boardKey);
+   const asset=`/assets/bidboards/${boardKey}.webp`;
+   html+=`<div class="bid-board ${selection.length===1?'single':''}"><img class="board-art" src="${asset}" alt="Bid board ${boardNum} ${boardKey.endsWith('back')?'back':'front'}"><div class="bid-board-label">Bid Board ${boardNum} · ${boardKey.endsWith('back')?'Back':'Front'}</div>`;
+   for(let j=0;j<slotCount;j++){
+    const slotNo=nextSlot++,center=slotCenters[j],slot=slots.find(x=>Number(x.number)===slotNo)||{number:slotNo,owner:'Open',bid:null,card_names:[]};
+    const pslot=promptSlots.get(slotNo),legal=new Set(pslot?.legal_bids||[]);
+    const owner=slot.owner&&slot.owner!=='Open'?slot.owner:null;
+    const ownerPlayer=owner&&s.players.find(p=>p.name===owner);
+    const logo=ownerPlayer?`/assets/team_logos/${teamLogoKey(ownerPlayer.color)}.png`:null;
+    const values=[{v:0,x:center,y:200},...[
+      [1,2,3],[5,7,9],[12,15,19],[23,27,32]
+    ].flatMap((row,ri)=>row.map((v,ci)=>({v,x:center+(ci-1)*140,y:345+ri*145})))];
+    for(const cell of values){
+     const selected=owner&&Number(slot.bid)===cell.v;
+     const clickable=!!pslot&&legal.has(cell.v);
+     const title=clickable?`Bid ${cell.v} on slot ${slotNo}`:owner?`Slot ${slotNo}: ${owner} bid ${slot.bid}`:`Slot ${slotNo} · ${cell.v}`;
+     html+=`<button class="bid-cell-hit ${selected?'selected':''}" style="left:${cell.x/2999*100}%;top:${cell.y/1199*100}%" ${clickable?`onclick="placeGraphicalBid(${slotNo},${cell.v})"`:'disabled'} title="${esc(title)}">${selected&&logo?`<img src="${logo}" alt="${esc(owner)}">`:''}</button>`;
+    }
+    const cards=slot.card_names||slot.cards||[];
+    html+=`<div class="bid-card-stack" style="left:${center/2999*100}%">`;
+    if(cards.length){
+     cards.forEach((c,i)=>{const slug=String(c).toLowerCase().trim().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');html+=`<img src="/assets/cards/bid_${slug}.webp" alt="${esc(String(c))}" style="top:${i*13}px" onerror="this.style.display='none'">`;});
+    }else html+=`<span class="empty-slot">Slot ${slotNo}</span>`;
+    html+='</div>';
+   }
+   html+='</div>';
+  }
+  html+='</div>';
+  host.innerHTML=html;
+ }
+
 let activePlanRow=0;
 function buildPlanRows(cards,cardOptions,units,count){
  let root=$('planrows');if(!root)return;
@@ -369,7 +413,7 @@ function previewGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);wi
 function submitGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);answer({position:[q,r]});}
 let lastRenderedPhase=null;
 function render(s){const previousPhase=lastRenderedPhase;lastRenderedPhase=s.phase;
- const cardPanel=$('executioncardpanel');if(cardPanel){if(s.phase==='EXECUTION'&&s.visual?.card_image&&s.visual?.unit_tile_image){$('executioncardtitle').textContent=s.visual.card_label||`${s.visual.player||''} · Unit ${s.visual.unit||''}`;$('executioncardimage').src=s.visual.card_image;$('executionunittile').src=s.visual.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}if(previousPhase==='BIDDING'&&s.phase!=='BIDDING'&&s.phase!=='COMPLETE'){setTimeout(()=>{const target=$('boardwrap')||$('board');if(target)target.scrollIntoView({behavior:'smooth',block:'center'});},80);}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;$('round').textContent=`Round ${s.round_index+1} / 8`+(s.game_over?' · Complete':'');renderBoard(s);renderPlayers(s);renderPrompt(s.prompt);if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}if(s.visual){let v=s.visual;$('actionnotice').textContent=v.kind==='shot'?(v.stage==='aim'?`${v.player}: lining up shot${v.target?' · '+v.target:''}`:v.stage==='die'?`${v.player}: DIE ${v.die_index}/${v.die_total} · ${v.face==='BLANK'?'🔴 ':''}${v.face}`:`${v.player}: ${v.stage==='result'?(v.hit?'HIT':'MISS'):'Rolling dice'}${v.target?' · '+v.target:''}`):v.kind==='move'?`${v.player}: movement path`:v.kind==='grenade'?(v.stage==='land'?`${v.player}: grenade landed`:v.stage==='target'?`${v.player}: grenade → ${v.target}`:v.stage==='die'?`${v.target}: DIE ${v.die_index}/${v.die_total} · ${v.face==='BLANK'?'🔴 ':''}${v.face}`:`${v.player}: ${v.hit?'HIT':'MISS'} · ${v.target}`):v.kind==='notice'?`${v.player}: ${v.detail}`:`${v.player}: ${v.card} · Unit ${v.unit} · ${v.detail}`;}else if(s.phase==='EXECUTION')$('actionnotice').textContent='Execution in progress';$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');}
+ const cardPanel=$('executioncardpanel');if(cardPanel){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){$('executioncardtitle').textContent=s.execution_card.card_label||`${s.execution_card.player||''} · Unit ${s.execution_card.unit||''}`;$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}if(previousPhase==='BIDDING'&&s.phase!=='BIDDING'&&s.phase!=='COMPLETE'){setTimeout(()=>{const target=$('boardwrap')||$('board');if(target)target.scrollIntoView({behavior:'smooth',block:'center'});},80);}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;$('round').textContent=`Round ${s.round_index+1} / 8`+(s.game_over?' · Complete':'');const bidding=s.phase==='BIDDING';if(bidding){$('boardtitle').textContent='Bidding boards';$('actionnotice').textContent='AI teams are bidding · each bid appears on the board';}$('board').style.display=bidding?'none':'block';$('bidboardview').classList.toggle('hidden',!bidding);$('boardwrap').classList.toggle('bidding',bidding);document.querySelector('.boardstage').classList.toggle('bidding',bidding);if(bidding)renderBidBoard(s);else renderBoard(s);renderPlayers(s);renderPrompt(s.prompt);if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}if(s.visual){let v=s.visual;$('actionnotice').textContent=v.kind==='shot'?(v.stage==='aim'?`${v.player}: lining up shot${v.target?' · '+v.target:''}`:v.stage==='die'?`${v.player}: DIE ${v.die_index}/${v.die_total} · ${v.face==='BLANK'?'🔴 ':''}${v.face}`:`${v.player}: ${v.stage==='result'?(v.hit?'HIT':'MISS'):'Rolling dice'}${v.target?' · '+v.target:''}`):v.kind==='move'?`${v.player}: movement path`:v.kind==='grenade'?(v.stage==='land'?`${v.player}: grenade landed`:v.stage==='target'?`${v.player}: grenade → ${v.target}`:v.stage==='die'?`${v.target}: DIE ${v.die_index}/${v.die_total} · ${v.face==='BLANK'?'🔴 ':''}${v.face}`:`${v.player}: ${v.hit?'HIT':'MISS'} · ${v.target}`):v.kind==='notice'?`${v.player}: ${v.detail}`:`${v.player}: ${v.card} · Unit ${v.unit} · ${v.detail}`;}else if(s.phase==='EXECUTION')$('actionnotice').textContent='Execution in progress';$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');}
 async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('setupmsg').textContent='Ready for a new game.';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
  async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('State request failed: HTTP '+r.status);let data=await r.json();try{render(data);}catch(e){console.error('Paint Arena UI render error:',e);$('phase').textContent='UI render error';$('prompttitle').textContent='Browser display error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(String(e&&e.stack||e))+'</pre>';}}catch(e){console.error('Paint Arena polling error:',e);$('phase').textContent='Server disconnected';$('prompttitle').textContent='Connection error';$('promptbody').textContent=String(e&&e.message||e);}finally{pollInFlight=false;}}
 setInterval(poll,250);poll();
@@ -380,7 +424,7 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None
+  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
@@ -406,7 +450,7 @@ class Bridge:
     pos=list(current_position) if current_position is not None else None
     unit_rows.append({'number':u.number,'position':pos,'ability':u.ability,'alive':u.alive})
    players.append({'name':p.name,'color':p.color,'profile':profile_name,'points':p.points,'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track,'units':unit_rows,'respawn_zone':[u.number for u in p.respawn_zone if u.position is None]})
-  return {'phase':('COMPLETE' if (g.game_over or finished) else g.phase),'round_index':g.round_index,'players':players,'board':{'cells':[list(x) for x in sorted(g.board.cells)],'scoring':{f'{q},{r}':c for (q,r),c in g.board.scoring_colors.items()},'barrels':[f'{q},{r}' for q,r in g.board.barrels],'walls':[[list(a),list(b)] for a,b in sorted(g.board.walls)],'perimeter_walls':[[list(cell),int(edge_index)] for cell,edge_index in getattr(g.board,'perimeter_walls',[])],'starting_spaces':{color:[list(pos) for pos in sorted(positions)] for color,positions in g.board.starting_spaces.items()}},'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in g.events[-40:]],'visual':(visual if visual and time.time()<visual.get('expires',0) else None),'auto_execute':auto_execute,'prompt':prompt,'game_over':g.game_over or finished,'error':err,'seed':self.seed,'log_path':self.log_path,'stage':self.stage,'finished':finished}
+  return {'phase':('COMPLETE' if (g.game_over or finished) else g.phase),'round_index':g.round_index,'players':players,'board':{'cells':[list(x) for x in sorted(g.board.cells)],'scoring':{f'{q},{r}':c for (q,r),c in g.board.scoring_colors.items()},'barrels':[f'{q},{r}' for q,r in g.board.barrels],'walls':[[list(a),list(b)] for a,b in sorted(g.board.walls)],'perimeter_walls':[[list(cell),int(edge_index)] for cell,edge_index in getattr(g.board,'perimeter_walls',[])],'starting_spaces':{color:[list(pos) for pos in sorted(positions)] for color,positions in g.board.starting_spaces.items()}},'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in g.events[-40:]],'visual':(visual if visual and time.time()<visual.get('expires',0) else None),'execution_card':getattr(self,'execution_card',None),'bid_slots':([{'number':s.number,'capacity':s.capacity,'card_names':list(s.cards),'owner':s.bidder or 'Open','bid':s.bid_value} for s in sorted(g.bid_slots.values(),key=lambda x:x.number)] if getattr(g,'bid_slots',None) else []),'auto_execute':auto_execute,'prompt':prompt,'game_over':g.game_over or finished,'error':err,'seed':self.seed,'log_path':self.log_path,'stage':self.stage,'finished':finished}
  def submit(self,answer):
   with self.cv:
    if not self.prompt: return False,'No decision is currently waiting.'
@@ -422,7 +466,7 @@ def human_bid(game,player):
   slots.append({'number':s.number,'cards':s.capacity,'card_names':list(s.cards),'owner':s.bidder or 'Open','bid':s.bid_value,'legal_bids':slot_legal})
  legal=sorted({v for s in game.bid_slots.values() for v in h.ENGINE.BID_VALUES if v>(s.bid_value if s.bidder else -1) and v<=player.energy})
  if not legal: raise RuntimeError('No legal bid available for human player')
- ans=B.ask('bid','Place your bid',{'slots':slots,'legal_bids':legal,'energy':player.energy})
+ ans=B.ask('bid','Place your bid',{'slots':slots,'legal_bids':legal,'energy':player.energy,'player':player.name,'color':player.color})
  slot,bid=int(ans['slot']),int(ans['bid']);s=game.bid_slots[slot];floor=s.bid_value if s.bidder else -1
  if bid not in h.ENGINE.BID_VALUES or bid<=floor or bid>player.energy:raise ValueError('That bid is not legal. Refresh and try again.')
  return slot,bid
@@ -594,6 +638,8 @@ def game_worker(config,seed,generation):
    else: card_asset=f'/assets/cards/hand_{team_key}_{card_name.lower()}.webp'
    active_action_card={'card_image':card_asset,'unit_tile_image':f'/assets/tiles/{team_key}_{unit.number}.webp',
                        'card_label':f'{player.color.title()} · {card_name.replace("_"," ")}' + (' · Bid card' if card_source=='bid' else ' · Hand card')}
+   with B.cv:
+    B.execution_card=dict(active_action_card,player=player.name,unit=unit.number); B.cv.notify_all()
    if not B.auto_execute and player.name in human_names: B.ask('step','Execution paused · review the next action',{'player':player.name,'card':action.card.upper(),'unit':action.unit_number,'action_number':this.action_cursor[player.name]+1,'actions_for_player':len(this.plans[player.name])})
    if player.name in human_names and unit in player.respawn_ready:
     available=sorted(set(this.board.starting_spaces.get(player.color,set()))-this.occupied())
@@ -615,11 +661,6 @@ def game_worker(config,seed,generation):
     B.visual={'kind':'action_card','player':player.name,'unit':unit.number,**active_action_card,'expires':time.time()+3.0}
     B.cv.notify_all()
    if ability_note: publish_visual({'kind':'notice','player':player.name,'detail':ability_note},1.5)
-   preview={'kind':'action_card_preview','player':player.name,'unit':unit.number,**active_action_card,'expires':time.time()+1.0}
-   with B.cv:
-    if generation!=B.generation: raise GameCancelled('Game cancelled: a new game was started.')
-    B.visual=preview; B.cv.notify_all()
-   time.sleep(1.0)
    ensure_current()
    before=list(unit.position) if unit.position is not None else None; positions_before={f'{pp.name}:{uu.number}':list(uu.position) for pp in this.players for uu in pp.units if uu.position is not None}; event_start=len(this.events); token=list(action.grenade_token) if action.grenade_token is not None else None
    result=original_execute(player,action); vis=None
@@ -726,6 +767,7 @@ def game_worker(config,seed,generation):
      if choice is None:raise RuntimeError(f'{player.name} cannot afford any available slot.')
      slot_no,bid=choice
     displaced=game.bid_slots[slot_no].bidder;game.place_bid(player.name,slot_no,bid)
+    if player.name not in human_names: time.sleep(1.0)
     if displaced:queue.append(game.by_name[displaced])
    game.finalize_bidding()
    # Planning is advisory only: preserve the live board positions while each AI
@@ -796,7 +838,7 @@ class Handler(BaseHTTPRequestHandler):
     data=(HERE/'board_artwork'/name).read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=3600');self.end_headers();self.wfile.write(data)
   elif path.startswith('/assets/'):
    rel=path[len('/assets/'):]
-   if '..' in rel or not rel.startswith(('team_logos/','unit_chits/','dice/','cards/','tiles/')) and rel not in ('grenade_token.png','target_marker.png','Barrel.png','startplayer.png'):
+   if '..' in rel or not rel.startswith(('team_logos/','unit_chits/','dice/','cards/','tiles/','bidboards/')) and rel not in ('grenade_token.png','target_marker.png','Barrel.png','startplayer.png'):
     self._json({'error':'Not found'},404)
    else:
     asset=HERE/'game_assets'/rel
@@ -851,6 +893,7 @@ class Handler(BaseHTTPRequestHandler):
      B.prompt=None
      B.answer=None
      B.visual=None
+     B.execution_card=None
      B.stage='STARTING_WORKER'
      B.seed=int(payload.get('seed',20261204))
      B.auto_execute=bool(payload.get('auto_execute',True))
@@ -888,6 +931,7 @@ class Handler(BaseHTTPRequestHandler):
      B.started=False
      B.auto_execute=True
      B.visual=None
+     B.execution_card=None
      B.stage='IDLE'
      B.worker_active=False
      B.cv.notify_all()
