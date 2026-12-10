@@ -50,6 +50,7 @@ class PlannedAction:
  path:List[sim.Hex]=field(default_factory=list)
  grenade_token:Optional[sim.Hex]=None
  targets:List[Tuple[str,int]]=field(default_factory=list)
+ card_source:Optional[str]=None
 
 @dataclass
 class RoundEvent:
@@ -143,8 +144,18 @@ class PaintArenaGame:
   if any(n>2 for n in counts.values()): raise ValueError("A unit may receive at most two actions")
   valid={u.number for u in p.units}
   if any(a.unit_number not in valid for a in actions): raise ValueError("Unknown unit number")
-  available=Counter(sim.PLAYER_ACTION_DECK); available.update(self.bid_cards[player_name]); used=Counter(a.card.upper() for a in actions)
-  if used-available: raise ValueError(f"Plan uses unavailable cards: {dict(used-available)}")
+  hand_remaining=Counter(sim.PLAYER_ACTION_DECK); bid_remaining=Counter(c.upper() for c in self.bid_cards[player_name])
+  for action in actions:
+   card=action.card.upper(); source=getattr(action,'card_source',None)
+   if source is None: source='hand' if hand_remaining[card]>0 else 'bid'
+   if source=='hand':
+    if hand_remaining[card]<=0: raise ValueError(f"Plan uses unavailable hand card: {card}")
+    hand_remaining[card]-=1
+   elif source=='bid':
+    if bid_remaining[card]<=0: raise ValueError(f"Plan uses unavailable bid card: {card}")
+    bid_remaining[card]-=1
+   else: raise ValueError(f"Unknown card source: {source}")
+   action.card_source=source
   self.plans[player_name]=list(actions); self.submitted_plans.add(player_name)
   self.log("PLANNING",player_name,"Plan submitted",actions=len(actions))
 
