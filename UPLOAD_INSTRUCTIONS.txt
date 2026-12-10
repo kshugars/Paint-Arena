@@ -1,6 +1,6 @@
-PAINT ARENA v2.2.42 — GITHUB / RENDER UPLOAD
+PAINT ARENA v2.2.43 — GITHUB / RENDER UPLOAD
 
-Upload the CONTENTS of this folder directly to your GitHub repository root.
+Upload the CONTENTS of this folder directly to the GitHub repository root.
 Do not upload this folder as a nested folder.
 
 Render Start Command:
