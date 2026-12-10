@@ -1,0 +1,1051 @@
+{
+  "board": "Keep",
+  "artwork": "Board2",
+  "wall_count": 12,
+  "edges_per_wall": 3,
+  "barrels_preserved": [
+    "H054",
+    "H041",
+    "H031",
+    "H009",
+    "H024",
+    "H038",
+    "H008",
+    "H053",
+    "H021"
+  ],
+  "calibration": {
+    "basis": "keep_board_setup_v14.json source_image_registration",
+    "preview_canvas_px": [
+      1200,
+      1200
+    ],
+    "trimmed_artwork_px": [
+      5400,
+      5400
+    ],
+    "source_to_preview_scale": 0.5859375,
+    "preview_offset_px": [
+      6.0,
+      -4.5
+    ],
+    "note": "User-approved Revision 4: every wall segment is shifted 10 px left and 2 px up from Revision 3 on the 1200px preview (45 px left and 9 px up on the 5400px trimmed artwork).",
+    "vertical_correction_preview_px": -44.5,
+    "vertical_correction_trimmed_px": -200.25,
+    "horizontal_correction_preview_px": -22.0,
+    "horizontal_correction_trimmed_px": -99.0
+  },
+  "walls": [
+    {
+      "wall_number": 1,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H008",
+            "H003"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              414.48,
+              920.39
+            ],
+            [
+              389.95,
+              877.92
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1865.15,
+              4141.74
+            ],
+            [
+              1754.78,
+              3950.62
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H003",
+            "H009"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              340.91,
+              877.92
+            ],
+            [
+              389.95,
+              877.92
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1534.08,
+              3950.65
+            ],
+            [
+              1754.78,
+              3950.62
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H009",
+            "H004"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              340.91,
+              877.92
+            ],
+            [
+              316.38,
+              835.45
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1534.08,
+              3950.65
+            ],
+            [
+              1423.7,
+              3759.54
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 2,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H044",
+            "H045"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              757.75,
+              665.5
+            ],
+            [
+              782.27,
+              623.02
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              3409.88,
+              2994.75
+            ],
+            [
+              3520.2,
+              2803.61
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H045",
+            "H051"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              757.74,
+              580.55
+            ],
+            [
+              782.27,
+              623.02
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              3409.83,
+              2612.49
+            ],
+            [
+              3520.2,
+              2803.61
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H051",
+            "H052"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              757.74,
+              580.55
+            ],
+            [
+              782.26,
+              538.08
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              3409.83,
+              2612.49
+            ],
+            [
+              3520.15,
+              2421.35
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 3,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H061",
+            "H060"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              561.53,
+              325.74
+            ],
+            [
+              537.01,
+              368.22
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2526.88,
+              1465.83
+            ],
+            [
+              2416.56,
+              1656.98
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H060",
+            "H089"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              561.53,
+              325.74
+            ],
+            [
+              610.57,
+              325.73
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2526.88,
+              1465.83
+            ],
+            [
+              2747.58,
+              1465.8
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H089",
+            "H090"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              635.09,
+              283.26
+            ],
+            [
+              610.57,
+              325.73
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2857.9,
+              1274.66
+            ],
+            [
+              2747.58,
+              1465.8
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 4,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H012",
+            "H013"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              610.65,
+              920.36
+            ],
+            [
+              635.17,
+              877.88
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2747.94,
+              4141.62
+            ],
+            [
+              2858.26,
+              3950.47
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H013",
+            "H006"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              610.65,
+              920.36
+            ],
+            [
+              561.61,
+              920.37
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2747.94,
+              4141.62
+            ],
+            [
+              2527.24,
+              4141.65
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H006",
+            "H007"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              537.09,
+              962.84
+            ],
+            [
+              561.61,
+              920.37
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2416.92,
+              4332.79
+            ],
+            [
+              2527.24,
+              4141.65
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 5,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H018",
+            "H017"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              267.31,
+              665.57
+            ],
+            [
+              242.8,
+              708.04
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1202.9,
+              2995.05
+            ],
+            [
+              1092.58,
+              3186.19
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H017",
+            "H011"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              267.32,
+              750.51
+            ],
+            [
+              242.8,
+              708.04
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1202.95,
+              3377.31
+            ],
+            [
+              1092.58,
+              3186.19
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H011",
+            "H010"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              267.32,
+              750.51
+            ],
+            [
+              242.81,
+              792.99
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1202.95,
+              3377.31
+            ],
+            [
+              1092.63,
+              3568.45
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 6,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H050",
+            "H049"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              414.41,
+              410.71
+            ],
+            [
+              389.89,
+              453.18
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1864.84,
+              1848.18
+            ],
+            [
+              1754.52,
+              2039.33
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H049",
+            "H056"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              414.41,
+              410.71
+            ],
+            [
+              463.45,
+              410.7
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1864.84,
+              1848.18
+            ],
+            [
+              2085.54,
+              1848.15
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H056",
+            "H055"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              487.97,
+              368.22
+            ],
+            [
+              463.45,
+              410.7
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2195.86,
+              1657.01
+            ],
+            [
+              2085.54,
+              1848.15
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 7,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H032",
+            "H031"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              488.0,
+              623.06
+            ],
+            [
+              463.49,
+              665.54
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2196.02,
+              2803.78
+            ],
+            [
+              2085.69,
+              2994.93
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H031",
+            "H040"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              488.0,
+              623.06
+            ],
+            [
+              537.05,
+              623.06
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2196.02,
+              2803.78
+            ],
+            [
+              2416.71,
+              2803.75
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H040",
+            "H039"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              561.56,
+              580.58
+            ],
+            [
+              537.05,
+              623.06
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2527.04,
+              2612.61
+            ],
+            [
+              2416.71,
+              2803.75
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 8,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H054",
+            "H059"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              610.58,
+              410.68
+            ],
+            [
+              635.11,
+              453.15
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2747.63,
+              1848.06
+            ],
+            [
+              2858.01,
+              2039.18
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H053",
+            "H059"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              635.11,
+              453.15
+            ],
+            [
+              684.16,
+              453.14
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2858.01,
+              2039.18
+            ],
+            [
+              3078.7,
+              2039.15
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H053",
+            "H058"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              684.16,
+              453.14
+            ],
+            [
+              708.68,
+              495.61
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              3078.7,
+              2039.15
+            ],
+            [
+              3189.08,
+              2230.26
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 9,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H064",
+            "H065"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              242.83,
+              962.88
+            ],
+            [
+              267.35,
+              920.41
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1092.73,
+              4332.97
+            ],
+            [
+              1203.06,
+              4141.82
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H065",
+            "H004"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              242.82,
+              877.94
+            ],
+            [
+              267.35,
+              920.41
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1092.68,
+              3950.71
+            ],
+            [
+              1203.06,
+              4141.82
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H004",
+            "H005"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              242.82,
+              877.94
+            ],
+            [
+              267.33,
+              835.46
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1092.68,
+              3950.71
+            ],
+            [
+              1203.01,
+              3759.57
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 10,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H063",
+            "H062"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              414.49,
+              1005.33
+            ],
+            [
+              389.97,
+              1047.81
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1865.2,
+              4524.0
+            ],
+            [
+              1754.88,
+              4715.14
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H062",
+            "H002"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              414.49,
+              1005.33
+            ],
+            [
+              463.53,
+              1005.33
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              1865.2,
+              4524.0
+            ],
+            [
+              2085.9,
+              4523.97
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H002",
+            "H001"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              488.05,
+              962.85
+            ],
+            [
+              463.53,
+              1005.33
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2196.22,
+              4332.82
+            ],
+            [
+              2085.9,
+              4523.97
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 11,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H091",
+            "H092"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              782.23,
+              368.18
+            ],
+            [
+              757.72,
+              410.66
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              3520.05,
+              1656.83
+            ],
+            [
+              3409.72,
+              1847.97
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H092",
+            "H058"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              782.24,
+              453.13
+            ],
+            [
+              757.72,
+              410.66
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              3520.1,
+              2039.09
+            ],
+            [
+              3409.72,
+              1847.97
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H058",
+            "H057"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              782.24,
+              453.13
+            ],
+            [
+              757.73,
+              495.61
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              3520.1,
+              2039.09
+            ],
+            [
+              3409.78,
+              2230.23
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "wall_number": 12,
+      "user_confirmed": true,
+      "segments": [
+        {
+          "between": [
+            "H023",
+            "H022"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              488.02,
+              708.01
+            ],
+            [
+              463.5,
+              750.49
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2196.07,
+              3186.04
+            ],
+            [
+              2085.74,
+              3377.19
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H022",
+            "H031"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              488.02,
+              708.01
+            ],
+            [
+              537.06,
+              708.0
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2196.07,
+              3186.04
+            ],
+            [
+              2416.77,
+              3186.01
+            ]
+          ]
+        },
+        {
+          "between": [
+            "H031",
+            "H030"
+          ],
+          "endpoints_preview_1200px": [
+            [
+              561.58,
+              665.53
+            ],
+            [
+              537.06,
+              708.0
+            ]
+          ],
+          "endpoints_trimmed_5400px": [
+            [
+              2527.09,
+              2994.87
+            ],
+            [
+              2416.77,
+              3186.01
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "approval_status": "user_approved",
+  "coordinate_layer": "artwork_only_not_gameplay",
+  "usage_note": "Use endpoints_trimmed_5400px for the 5400x5400 trimmed Board2 artwork. Scale x and y independently to the actual displayed artwork dimensions. Do not modify gameplay edge_ids or axial coordinates."
+}
