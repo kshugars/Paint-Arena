@@ -34,10 +34,10 @@ class LedgerPersonalityAgent:
         return self.plan_fn(game, player)
 
 HTML=r'''<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paint Arena Playtest</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paint Arena Playtest</title><link rel="icon" type="image/png" href="/assets/startplayer.png"><link rel="apple-touch-icon" href="/assets/startplayer.png">
 <style>
 :root{--bg:#10151d;--panel:#1b2430;--panel2:#222e3b;--line:#344252;--text:#e8edf3;--muted:#9eacba;--accent:#e4b85c}
-*{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial}header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#151d27;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:14px;max-width:1880px;margin:auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.boardpanel{min-height:680px}.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.boardwrap{overflow-anchor:none;scroll-margin-top:8px;background:#111923;border-radius:9px;overflow:hidden;min-height:620px;display:flex;align-items:center;justify-content:center}svg{width:100%;height:auto;max-height:88vh}.hex{fill:#253341;stroke:#506174;stroke-width:1.1}.artwork-board .hex{fill:transparent;stroke:transparent}.artwork-board .hex.scoring-red,.artwork-board .hex.scoring-blue,.artwork-board .hex.scoring-green,.artwork-board .hex.scoring-yellow,.artwork-board .hex.barrel{fill:transparent;stroke:transparent}.hex.scoring-red{fill:#74413f}.hex.scoring-blue{fill:#365b83}.hex.scoring-green{fill:#426c53}.hex.scoring-yellow{fill:#79683b}.hex.barrel{fill:#9b6935;stroke:#e0b16a;stroke-width:2}.hex.wall{stroke:#e5e9ef;stroke-width:3}.wallline{stroke:#e5e9ef;stroke-width:20;stroke-linecap:round;pointer-events:none}.hex.valid{stroke:#f4d17e;stroke-width:3;cursor:pointer;filter:drop-shadow(0 0 5px #f4d17e)}.hex.valid:hover{fill:#8a7445}.destlabel{font-size:10px;fill:#fff;text-anchor:middle;pointer-events:none;font-weight:700}.unit{stroke:#10151d;stroke-width:2}.unitlabel{font-size:23px;font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.actionline{stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 7;filter:drop-shadow(0 0 5px #111);pointer-events:none}.actionlabel{font-size:18px;font-weight:900;fill:#fff;stroke:#111;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.actionlabel.misstext,.grenadeoutcome.misstext{fill:#ff3434}.actionlabel.blockedtext,.grenadeoutcome.blockedtext{fill:#3b82f6}.actionlabel.hittext,.grenadeoutcome.hittext{fill:#65e39a}.plan-preview-control{display:flex;flex-direction:column;gap:4px;margin-top:7px}.plan-preview-control label{font-size:11px;color:var(--muted)}.plan-intro{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.plan-intro span{font-size:12px;color:var(--muted)}.plan-section-title{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 7px}.plan-card-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.plan-card{border:1px solid var(--line);background:#263445;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:5px;font-size:11px}.plan-card span{color:var(--muted)}.plan-card.depleted{opacity:.35}.plan-unit-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plan-unit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px;background:#1d2b3a;color:var(--text);cursor:pointer}.plan-unit span{font-size:10px;color:var(--muted)}.plan-unit.full{opacity:.5}.plan-action-slots{display:flex;flex-direction:column;gap:7px}.plan-action{border:1px solid var(--line);border-radius:9px;padding:9px;background:#1b2836;cursor:pointer}.plan-action.active{border:2px solid #67d8bb;background:#203b3a}.plan-action-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.plan-action-head span{color:var(--muted)}.plan-action-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.plan-action-controls select{min-width:0;width:100%}@media(max-width:620px){.plan-unit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-action-controls{grid-template-columns:1fr}}.current-turn-highlight{vector-effect:non-scaling-stroke}.abilityring{fill:none;stroke-width:9;pointer-events:none;filter:drop-shadow(0 0 3px #111)}.target-marker{pointer-events:none;filter:drop-shadow(0 0 4px #fff)}.grenadeoutcome{font-size:13px;font-weight:1000;fill:#fff;stroke:#10151d;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.side{display:flex;flex-direction:column;gap:12px}.players{display:grid;grid-template-columns:1fr 1fr;gap:8px}.player{background:var(--panel2);border-radius:8px;padding:9px;border-left:4px solid #888}.player strong{display:block}.player .stats{color:var(--muted);font-size:12px}.player.you{outline:1px solid var(--accent)}h2{font-size:15px;margin:0 0 10px}.prompt{border-color:#a17d36;background:#2a281f}.prompt h2{color:#f1cf7d}.promptbody{display:grid;gap:9px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:4px}label{color:var(--muted);font-size:12px}select,input,button{font:inherit;color:var(--text);background:#111923;border:1px solid #4a5a6d;border-radius:7px;padding:8px}button{cursor:pointer;background:#34485c}button.primary{background:#8b692d;border-color:#c69a48;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.choice{display:flex;justify-content:space-between;align-items:center;background:#253341;padding:8px;border-radius:7px;gap:8px}.choice button{white-space:nowrap}.cardsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actionrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.log{max-height:210px;overflow:auto;font-size:12px;color:var(--muted)}.log div{padding:4px 0;border-bottom:1px solid #2b3744}.statusline{color:var(--muted)}.pill{padding:3px 7px;border-radius:99px;background:#2b3948;font-size:11px}.instructions{color:var(--muted);font-size:12px;margin-top:8px}.hidden{display:none}.unitlist{display:grid;gap:5px}.unititem{display:flex;justify-content:space-between;padding:6px;background:#253341;border-radius:6px;font-size:12px}
+*{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial}header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#151d27;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:14px;max-width:1880px;margin:auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.boardpanel{min-height:680px}.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.boardwrap{overflow-anchor:none;scroll-margin-top:8px;background:#111923;border-radius:9px;overflow:hidden;min-height:620px;display:flex;align-items:center;justify-content:center}svg{width:100%;height:auto;max-height:88vh}.hex{fill:#253341;stroke:#506174;stroke-width:1.1}.artwork-board .hex{fill:transparent;stroke:transparent}.artwork-board .hex.scoring-red,.artwork-board .hex.scoring-blue,.artwork-board .hex.scoring-green,.artwork-board .hex.scoring-yellow,.artwork-board .hex.barrel{fill:transparent;stroke:transparent}.hex.scoring-red{fill:#74413f}.hex.scoring-blue{fill:#365b83}.hex.scoring-green{fill:#426c53}.hex.scoring-yellow{fill:#79683b}.hex.barrel{fill:#9b6935;stroke:#e0b16a;stroke-width:2}.hex.wall{stroke:#e5e9ef;stroke-width:3}.wallline{stroke:#e5e9ef;stroke-width:20;stroke-linecap:round;pointer-events:none}.hex.valid{stroke:#f4d17e;stroke-width:3;cursor:pointer;filter:drop-shadow(0 0 5px #f4d17e)}.hex.valid:hover{fill:#8a7445}.destlabel{font-size:10px;fill:#fff;text-anchor:middle;pointer-events:none;font-weight:700}.unit{stroke:#10151d;stroke-width:2}.unitlabel{font-size:23px;font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.actionline{stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 7;filter:drop-shadow(0 0 5px #111);pointer-events:none}.actionlabel{font-size:18px;font-weight:900;fill:#fff;stroke:#111;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.actionlabel.misstext,.grenadeoutcome.misstext{fill:#ff3434}.actionlabel.blockedtext,.grenadeoutcome.blockedtext{fill:#3b82f6}.actionlabel.hittext,.grenadeoutcome.hittext{fill:#65e39a}.plan-intro{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.plan-intro span{font-size:12px;color:var(--muted)}.plan-section-title{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 7px}.plan-card-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.plan-card{border:1px solid var(--line);background:#263445;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:5px;font-size:11px}.plan-card span{color:var(--muted)}.plan-card.depleted{opacity:.35}.plan-unit-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plan-unit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px;background:#1d2b3a;color:var(--text);cursor:pointer}.plan-unit span{font-size:10px;color:var(--muted)}.plan-unit.full{opacity:.5}.plan-action-slots{display:flex;flex-direction:column;gap:7px}.plan-action{border:1px solid var(--line);border-radius:9px;padding:9px;background:#1b2836;cursor:pointer}.plan-action.active{border:2px solid #67d8bb;background:#203b3a}.plan-action-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.plan-action-head span{color:var(--muted)}.plan-action-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.plan-action-controls select{min-width:0;width:100%}@media(max-width:620px){.plan-unit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-action-controls{grid-template-columns:1fr}}.current-turn-highlight{vector-effect:non-scaling-stroke}.abilityring{fill:none;stroke-width:9;pointer-events:none;filter:drop-shadow(0 0 3px #111)}.target-marker{pointer-events:none;filter:drop-shadow(0 0 4px #fff)}.grenadeoutcome{font-size:13px;font-weight:1000;fill:#fff;stroke:#10151d;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.side{display:flex;flex-direction:column;gap:12px}.players{display:grid;grid-template-columns:1fr 1fr;gap:8px}.player{background:var(--panel2);border-radius:8px;padding:9px;border-left:4px solid #888}.player strong{display:block}.player .stats{color:var(--muted);font-size:12px}.player.you{outline:1px solid var(--accent)}h2{font-size:15px;margin:0 0 10px}.prompt{border-color:#a17d36;background:#2a281f}.prompt h2{color:#f1cf7d}.promptbody{display:grid;gap:9px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:4px}label{color:var(--muted);font-size:12px}select,input,button{font:inherit;color:var(--text);background:#111923;border:1px solid #4a5a6d;border-radius:7px;padding:8px}button{cursor:pointer;background:#34485c}button.primary{background:#8b692d;border-color:#c69a48;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.choice{display:flex;justify-content:space-between;align-items:center;background:#253341;padding:8px;border-radius:7px;gap:8px}.choice button{white-space:nowrap}.cardsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actionrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.log{max-height:210px;overflow:auto;font-size:12px;color:var(--muted)}.log div{padding:4px 0;border-bottom:1px solid #2b3744}.statusline{color:var(--muted)}.pill{padding:3px 7px;border-radius:99px;background:#2b3948;font-size:11px}.instructions{color:var(--muted);font-size:12px;margin-top:8px}.hidden{display:none}.unitlist{display:grid;gap:5px}.unititem{display:flex;justify-content:space-between;padding:6px;background:#253341;border-radius:6px;font-size:12px}
 @media(max-width:950px){main{grid-template-columns:1fr}.boardwrap{min-height:440px}.boardpanel{min-height:400px}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}}@media(max-width:600px){main{padding:8px}.side{display:flex}.boardwrap{min-height:360px}header{padding:10px}}
 .setup-arena{position:relative;min-height:720px;border:1px solid #344252;border-radius:12px;background:#141d27;overflow:hidden;margin-top:10px}
 #setuppreview{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(48%,560px);height:78%;max-height:520px;overflow:visible}
@@ -129,7 +129,7 @@ function drawSetupPreview(d){
  let out='<rect width="600" height="500" fill="#141d27"/>'; 
  for(const c of cells){let x=X(cellX(c)),y=Y(cellY(c)),team=startAt[`${c.q},${c.r}`],score=scoreAt[c.id],fill=colorMap[team]||({red:'#74413f',blue:'#365b83',green:'#426c53'}[score]||'#253341');out+=`<polygon points="${Array.from({length:6},(_,i)=>`${x+scale*.92*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.92*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}" fill="${fill}" fill-opacity="${team?'0.92':score?'0.95':'0.7'}" stroke="#657589" stroke-width="1"><title>${c.id}${team?' · start '+team:score?' · scoring '+score:''}</title></polygon>`;if(score){const sx=x+scale*.34,sy=y-scale*.34,sr=Math.max(5,scale*.24),sc={red:'#d4514c',blue:'#397ec2',green:'#48a66b'}[score]||'#6b7280';out+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${sc}" stroke="#fff" stroke-width="1.5"/><text x="${sx}" y="${sy+sr*.34}" text-anchor="middle" font-size="${Math.max(5,sr*.85)}" font-weight="1000" fill="#fff" stroke="#17212d" stroke-width="1" paint-order="stroke">${c.id.replace('H','')}</text>`;}}
  for(const e of d.walls||[]){for(const pair of (e.edge_ids||[])){let a=d.cells.find(c=>c.id===pair[0]),b=d.cells.find(c=>c.id===pair[1]);if(!a||!b)continue;let ax=X(cellX(a)),ay=Y(cellY(a)),bx=X(cellX(b)),by=Y(cellY(b)),mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50-2}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50-2}" stroke="#e6eaf0" stroke-width="12"/>`;}}
- for(const [bi,id] of (d.barrels||[]).entries()){let c=d.cells.find(x=>x.id===id);if(!c)continue;let x=X(cellX(c)),y=Y(cellY(c))-2,rad=2*Math.max(6,scale*.27);out+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="#8b4d20" stroke="#ffd18a" stroke-width="5"/><text x="${x}" y="${y+rad*.34}" text-anchor="middle" font-size="${Math.max(7,rad*.95)}" font-weight="1000" fill="#fff" stroke="#40210d" stroke-width="1.5" paint-order="stroke">${bi+1}</text><title>Barrel ${bi+1} · ${id}</title>`;}
+ for(const [bi,id] of (d.barrels||[]).entries()){let c=d.cells.find(x=>x.id===id);if(!c)continue;let x=X(cellX(c)),y=Y(cellY(c))-2,sz=scale*1.05;out+=`<image href="/assets/Barrel.png" x="${x-sz/2}" y="${y-sz/2}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet"><title>Barrel ${bi+1} · ${id}</title></image>`;}
  for(const item of d.perimeter_walls||[]){let c=d.cells.find(x=>x.id===(item.cell||item[0]));if(!c)continue;let cx=X(cellX(c)),cy=Y(cellY(c)),edge=Number(item.edge_index??item[1]);let ang=i=>Math.PI/3*i-Math.PI/6;let x1=cx+scale*.92*Math.cos(ang(edge)),y1=cy+scale*.92*Math.sin(ang(edge)),x2=cx+scale*.92*Math.cos(ang((edge+1)%6)),y2=cy+scale*.92*Math.sin(ang((edge+1)%6));out+=`<line x1="${x1}" y1="${y1-2}" x2="${x2}" y2="${y2-2}" stroke="#e6eaf0" stroke-width="12"/>`;}
  svg.innerHTML=out;
  // Position each compact seat card around the board using the centroid of its actual starting spaces.
@@ -250,8 +250,8 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  // Shot dice remain visible together in the reserved right-hand board area until the result stage.
  if(vis && ['shot','grenade'].includes(vis.kind) && ['die','result'].includes(vis.stage) && Array.isArray(vis.dice_results)){
   const dice=vis.dice_results,dieSize=Math.max(30,scale*1.85),gap=8,cols=3,startX=790,startY=155;
-  out+=`<rect x="770" y="105" width="330" height="${Math.max(150,Math.ceil(dice.length/cols)*(dieSize+gap)+65)}" rx="12" fill="#1b2633" stroke="#526477" stroke-width="2"/><text x="935" y="135" text-anchor="middle" font-size="19" font-weight="900" fill="#e8edf3">${vis.kind==='shot'?'SHOT':'GRENADE'} DICE${vis.kind==='grenade'&&vis.target?' · '+vis.target+' · '+(vis.die_total||vis.dice_total||dice.length)+' dice':''}</text>`;
-  dice.forEach((face,i)=>{let col=i%cols,row=Math.floor(i/cols),x=startX+col*(dieSize+gap),y=startY+row*(dieSize+gap);out+=`<rect x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" rx="5" fill="#f1f4f7" stroke="#9eacba" stroke-width="2"/>`;if(face==='NO')out+=`<path d="M${x+dieSize*.22},${y+dieSize*.22} L${x+dieSize*.78},${y+dieSize*.78} M${x+dieSize*.78},${y+dieSize*.22} L${x+dieSize*.22},${y+dieSize*.78}" stroke="#d62828" stroke-width="${Math.max(4,dieSize*.12)}" stroke-linecap="round"/>`;else if(face==='BLOCKED')out+=`<text x="${x+dieSize/2}" y="${y+dieSize*.69}" text-anchor="middle" font-size="${dieSize*.62}" font-weight="1000" fill="#2463b5">B</text>`;out+=`<text x="${x+dieSize/2}" y="${y+dieSize+13}" text-anchor="middle" font-size="10" fill="#d5dee8">${i+1}</text>`;});
+  out+=`<text x="935" y="135" text-anchor="middle" font-size="19" font-weight="900" fill="#e8edf3">${vis.kind==='shot'?'SHOT':'GRENADE'} DICE${vis.kind==='grenade'&&vis.target?' · '+vis.target+' · '+(vis.die_total||vis.dice_total||dice.length)+' dice':''}</text>`;
+  dice.forEach((face,i)=>{let col=i%cols,row=Math.floor(i/cols),x=startX+col*(dieSize+gap),y=startY+row*(dieSize+gap),src=face==='NO'?'/assets/dice/miss.png':face==='BLOCKED'?'/assets/dice/barrel2.png':'/assets/dice/blank.png';out+=`<image href="${src}" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" preserveAspectRatio="xMidYMid meet"/>`;out+=`<text x="${x+dieSize/2}" y="${y+dieSize+13}" text-anchor="middle" font-size="10" fill="#d5dee8">${i+1}</text>`;});
  }
  if(vis && vis.kind==='grenade' && vis.stage==='result' && vis.to){let [q,r]=vis.to,x=X(Xq(q,r)),y=Y(Yr(q,r)),label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="grenadeoutcome ${cls}" x="${x}" y="${y-scale*.34}">${label}</text>`;}
  if(vis && vis.kind==='grenade' && ['throw','target','die','result'].includes(vis.stage) && vis.from && vis.to){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#32d46b" marker-end="url(#shotArrow)"/>`;}
@@ -305,7 +305,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  const turnNodes=[[1381,352],[1623,352],[1861,352],[1861,603],[1861,787],[1861,987],[1861,1199],[1861,1399]];
  const turnIndex=Math.max(0,Math.min(7,Number(s.round_index)||0));
  const [turnX,turnY]=turnNodes[turnIndex];
- out+=`<circle class="current-turn-highlight" cx="${turnX}" cy="${turnY}" r="57" fill="none" stroke="#ffffff" stroke-width="11" pointer-events="none" style="filter:drop-shadow(0 0 7px #fff)"/>`;
+ out+=`<rect class="current-turn-highlight" x="${turnX-54}" y="${turnY-54}" width="108" height="108" rx="8" fill="none" stroke="#ffffff" stroke-width="6" pointer-events="none" style="filter:drop-shadow(0 0 5px #fff)"/>`;
  svg.innerHTML=out;}
 function renderScoringSchedule(s){
  const root=$('scoringschedule');if(!root)return;
@@ -335,9 +335,9 @@ function submitBid(){answer({slot:Number($('slot').value),bid:Number($('bid').va
 let activePlanRow=0;
 function buildPlanRows(cards,units,count){
  let root=$('planrows');if(!root)return;
- window.planCards=cards;window.planUnits=units;window.planCount=count;window.planMovementPreviews=state?.prompt?.data?.movement_previews||{};window.planAssignments=Array.from({length:count},(_,i)=>({card:'',unit:units[0]?.number??1}));
+ window.planCards=cards;window.planUnits=units;window.planCount=count;window.planAssignments=Array.from({length:count},(_,i)=>({card:'',unit:units[0]?.number??1}));
  activePlanRow=0;
- root.innerHTML=window.planAssignments.map((a,i)=>`<div class="plan-action ${i===0?'active':''}" id="planrow${i}" onclick="setActivePlanRow(${i})"><div class="plan-action-head"><b>Action ${i+1}</b><span id="planrowstatus${i}">Select a card</span></div><div class="plan-action-controls"><select id="pc${i}" onchange="updatePlanOptions()"><option value="">Choose card…</option></select><select id="pu${i}" onchange="updatePlanOptions()">${units.map(u=>`<option value="${u.number}">Unit ${u.number}${u.position?'':' (off board)'}${u.ability?' · '+u.ability:''}</option>`).join('')}</select></div><div class="plan-preview-control" id="planpreviewwrap${i}" style="display:none"><label>Movement preview (does not lock in movement)</label><select id="pp${i}" onchange="updatePlanOptions()"></select></div></div>`).join('');
+ root.innerHTML=window.planAssignments.map((a,i)=>`<div class="plan-action ${i===0?'active':''}" id="planrow${i}" onclick="setActivePlanRow(${i})"><div class="plan-action-head"><b>Action ${i+1}</b><span id="planrowstatus${i}">Select a card</span></div><div class="plan-action-controls"><select id="pc${i}" onchange="updatePlanOptions()"><option value="">Choose card…</option></select><select id="pu${i}" onchange="updatePlanOptions()">${units.map(u=>`<option value="${u.number}">Unit ${u.number}${u.position?'':' (off board)'}${u.ability?' · '+u.ability:''}</option>`).join('')}</select></div></div>`).join('');
  $('planhand').innerHTML=Object.entries(cards).sort((a,b)=>a[0].localeCompare(b[0])).map(([card,n])=>`<div class="plan-card" id="hand-${card}"><b>${esc(card.replaceAll('_',' '))}</b><span id="remaining-${card}">${n} available</span></div>`).join('');
  $('planunits').innerHTML=units.map(u=>`<button class="plan-unit" id="planunit${u.number}" onclick="assignPlanUnit(${u.number})"><b>U${u.number}</b><span>${u.position?'On board':'Off board'}${u.ability?' · '+u.ability:''}</span></button>`).join('');
  updatePlanOptions();
@@ -352,14 +352,6 @@ function updatePlanOptions(){
   el.innerHTML='<option value="">Choose card…</option>'+Object.keys(window.planCards).sort().filter(c=>(used[c]||0)-(c===current?1:0)<window.planCards[c]).map(c=>`<option value="${c}">${c.replaceAll('_',' ')} (${window.planCards[c]})</option>`).join('');
   if(current&&[...el.options].some(o=>o.value===current))el.value=current;
   window.planAssignments[i].card=el.value;
-  let unitNumber=Number($('pu'+i).value),previewKey=`${unitNumber}:${el.value}`,paths=window.planMovementPreviews[previewKey]||[],wrap=$('planpreviewwrap'+i),pathSelect=$('pp'+i);
-  if(wrap&&pathSelect){
-   wrap.style.display=paths.length?'block':'none';
-   let prior=pathSelect.value;
-   pathSelect.innerHTML=paths.map((path,idx)=>{let end=path.length?path[path.length-1]:null;return `<option value="${idx}">${path.length?`To ${end[0]}, ${end[1]} (${path.length} step${path.length===1?'':'s'})`:'Stay in place'}</option>`;}).join('');
-   if(prior&&Number(prior)<paths.length)pathSelect.value=prior;
-   window.planAssignments[i].previewPath=paths[Number(pathSelect.value||0)]||null;
-  }else window.planAssignments[i].previewPath=null;
   let status=$('planrowstatus'+i);if(status)status.textContent=el.value?`Card selected · Unit ${$('pu'+i).value}`:'Select a card';
  }
  for(let [card,n] of Object.entries(window.planCards)){let remaining=n-(used[card]||0),label=$('remaining-'+card);if(label)label.textContent=`${remaining} remaining`;let tile=$('hand-'+card);if(tile)tile.classList.toggle('depleted',remaining===0);}
@@ -404,7 +396,7 @@ class Bridge:
    for u in p.units:
     pos=list(u.position) if u.position is not None else None
     unit_rows.append({'number':u.number,'position':pos,'ability':u.ability,'alive':u.alive})
-   players.append({'name':p.name,'color':p.color,'profile':profile_name,'points':p.points,'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track,'units':unit_rows,'respawn_zone':[u.number for u in p.respawn_zone if u.position is None]+[u.number for u in p.respawn_ready if u.position is None]})
+   players.append({'name':p.name,'color':p.color,'profile':profile_name,'points':p.points,'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track,'units':unit_rows,'respawn_zone':[u.number for u in p.respawn_zone if u.position is None]})
   schedule=[]
   scoring_by_round=getattr(g.board,'round_scoring_display',None) or getattr(g,'round_scoring',h.ENGINE.ROUND_SCORING)
   special_by_round=getattr(g,'special_awards',h.ENGINE.SPECIAL_AWARDS)
@@ -436,14 +428,7 @@ def human_bid(game,player):
 def human_plan(game,player):
  cards=Counter(h.SIM.PLAYER_ACTION_DECK);cards.update(game.bid_cards[player.name])
  units=[{'number':u.number,'position':list(u.position) if u.position else None,'ability':u.ability} for u in player.units]
- movement_previews={}
- for u in player.units:
-  for card in cards:
-   paths=h._all_movement_paths(game,u,card)
-   if paths:
-    max_len=max((len(x) for x in paths),default=0);paths=[x for x in paths if len(x)==max_len]
-    movement_previews[f'{u.number}:{card}']=[[list(pos) for pos in path] for path in paths]
- ans=B.ask('plan','Plan your actions',{'player':player.name,'cards':dict(cards),'units':units,'action_count':game.action_count,'movement_previews':movement_previews})
+ ans=B.ask('plan','Plan your actions',{'player':player.name,'cards':dict(cards),'units':units,'action_count':game.action_count})
  actions=[];used=Counter();counts=Counter()
  for x in ans.get('actions',[]):
   card=str(x['card']).upper();num=int(x['unit']);used[card]+=1;counts[num]+=1
@@ -556,6 +541,7 @@ def game_worker(config,seed,generation):
    if path and unit.position is not None and player.name in human_names:
     publish_visual({'kind':'move','player':player.name,'unit':unit.number,'path':[list(unit.position)]+[list(x) for x in path]})
    return path
+  deferred_eliminated_units=[]
   def shoot(this,player,unit,target_name=None,target_no=None,dice_rate=1,excluded=None):
    if player.name in human_names:
     selected=human_shot(this,player,unit,dice_rate,excluded)
@@ -571,9 +557,13 @@ def game_worker(config,seed,generation):
     target_obj=next((uu for uu in target_owner.units if uu.number==target_no),None) if target_owner else None
    if target_obj is not None and unit.position is not None and target_obj.position is not None:
     publish_visual({'kind':'shot','player':player.name,'unit':unit.number,'from':list(unit.position),'to':list(target_obj.position),'stage':'aim','target':f'{target_name}:{target_no}'},1.5)
+   target_position_before=tuple(target_obj.position) if target_obj is not None and target_obj.position is not None else None
    event_start=len(this.events)
    result=original_shoot(player,unit,target_name,target_no,dice_rate,excluded)
    shot=next((ev for ev in reversed(this.events[event_start:]) if ev.detail=='Shot resolved'),None)
+   if shot and bool((shot.data or {}).get('killed')) and target_obj is not None and target_obj.position is None and target_position_before is not None:
+    target_obj.position=target_position_before
+    deferred_eliminated_units.append(target_obj)
    if shot:
     d=shot.data or {}; base={'kind':'shot','player':player.name,'unit':unit.number,'from':list(d.get('shooter_position') or []),'to':list(d.get('target_position') or []),'target':d.get('target'),'target_key':f'{target_name}:{target_no}'}
     faces=list(d.get('faces') or [])
@@ -634,6 +624,7 @@ def game_worker(config,seed,generation):
      if target_unit is not None and target_unit.position is None:
       target_unit.position=tuple(detail['position'])
       retained_grenade_units.append(target_unit)
+      deferred_eliminated_units.append(target_unit)
     try:
      if B.auto_execute:
       at=list(d.get('token') or token or before or [])
@@ -663,8 +654,7 @@ def game_worker(config,seed,generation):
                        'hit':bool(detail.get('hit')),'blocked':blocked,
                        'dice_results':list(dice_results),'target':target_key},1.0)
     finally:
-     for retained_unit in retained_grenade_units:
-      retained_unit.position=None
+     pass
    for ev in new_events:
     d=ev.data or {}
     if ev.detail=='Energy gained':
@@ -677,9 +667,12 @@ def game_worker(config,seed,generation):
    if not vis:
     vis={'kind':'action','player':player.name,'card':action.card.upper(),'unit':unit.number,'actor_at':list(unit.position) if unit.position is not None else before,'detail':(this.events[-1].detail if len(this.events)>event_start else 'Action attempted')}
    if vis and not grenade_event and (vis.get('kind')!='move' or player.name in human_names):
-    vis['expires']=time.time()+1.5
+    vis['expires']=time.time()+2.5
     with B.cv: B.visual=vis; B.cv.notify_all()
-    if vis.get('kind')=='action': time.sleep(1.5)
+   time.sleep(2.5)
+   for eliminated_unit in deferred_eliminated_units:
+    eliminated_unit.position=None
+   deferred_eliminated_units.clear()
    return result
   game._execute_action=__import__('types').MethodType(step_execute,game)
   for _ in range(8):
@@ -765,7 +758,7 @@ class Handler(BaseHTTPRequestHandler):
     data=(HERE/'board_artwork'/name).read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=3600');self.end_headers();self.wfile.write(data)
   elif path.startswith('/assets/'):
    rel=path[len('/assets/'):]
-   if '..' in rel or not rel.startswith(('team_logos/','unit_chits/')) and rel not in ('grenade_token.png','target_marker.png'):
+   if '..' in rel or not rel.startswith(('team_logos/','unit_chits/','dice/')) and rel not in ('grenade_token.png','target_marker.png','Barrel.png','startplayer.png'):
     self._json({'error':'Not found'},404)
    else:
     asset=HERE/'game_assets'/rel

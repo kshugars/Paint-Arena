@@ -1,9 +1,12 @@
-PAINT ARENA v2.2.39 — GITHUB UPLOAD
+PAINT ARENA v2.2.40 — GITHUB UPLOAD
 
 Upload the CONTENTS of this folder directly to the GitHub repository root.
 Do not upload this folder as a nested folder.
 
 Render Start Command:
 python paint_arena_web_ui_v1.py
+
+This package places paint_arena_web_ui_v1.py at the repository root.
+Do not use the old `python source/paint_arena_web_ui_v1.py` command.
 
 Do not upload the sibling REFERENCE_ONLY_DO_NOT_UPLOAD archive.
