@@ -1,0 +1,391 @@
+{
+  "version": "2.2.33",
+  "description": "Team logo track markers, supplied square unit chits, and grenade target token.",
+  "files": [
+    {
+      "path": "BOARD_OBSTACLE_VISUAL_SCALE_V2_2_28.md",
+      "sha256": "5ba4d83b2e8a4befed773505ba52e097104a161f6bd293471f62721b76dd2579",
+      "size": 643
+    },
+    {
+      "path": "BOARD_ORIENTATION_V2_2_26.md",
+      "sha256": "d9bb87f65c9c2ffb85c644fcc7dc593f597d75408c8941076ae8c85154b11048",
+      "size": 648
+    },
+    {
+      "path": "CANONICAL_GEOMETRY_V2_2_26.md",
+      "sha256": "e0e685c9abcf9300c7e1fc32fbde7fbb4f740160207666eed1d1296aa966b0e7",
+      "size": 2103
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_30.md",
+      "sha256": "858ee49cfec0a903794aeeef578eb0a70f05c89b3b8bc0f1ac5dc9d2c96532bb",
+      "size": 519
+    },
+    {
+      "path": "TRACK_MARKERS_V2_2_31.md",
+      "sha256": "6b9ea0bbc37c96d578667abb08109a54ca607ae001e05111607b4ce1f1e44142",
+      "size": 718
+    },
+    {
+      "path": "TRACK_MARKERS_V2_2_32.md",
+      "sha256": "dc0d64e505cdf79479193860ea77aee26a005e6b7a51eec363dabe957dae5bf8",
+      "size": 630
+    },
+    {
+      "path": "TRACK_MARKERS_V2_2_33.md",
+      "sha256": "06e6b21b1ed0d6b7d1acab57ee5308c776086684305a390eaf67aee5c54a1697",
+      "size": 945
+    },
+    {
+      "path": "artwork_geometry/README.md",
+      "sha256": "1aec19d3ff7d1545f4afa902a4e03c37133ab2422b6528e122b777422e2f6ac4",
+      "size": 1260
+    },
+    {
+      "path": "artwork_geometry/bloom_board2_horizontal_mirror_v1.json",
+      "sha256": "ec569ce77d474afcdcb1e5ed46a08db2ebcc1a492073261320360548df34be14",
+      "size": 6368
+    },
+    {
+      "path": "artwork_geometry/keep_board2_wall_geometry_v4.json",
+      "sha256": "6b2afd0a8109c9c4b27693b68aab3f5fabf15858750d706ca2c7f4d889b0947c",
+      "size": 20009
+    },
+    {
+      "path": "artwork_geometry/keep_board2_wall_overlay_v4.png",
+      "sha256": "3cced2d2ca70ba93840da18f29b0d1bd1502b8dab1e686482c7c678d5fdee7bc",
+      "size": 15214
+    },
+    {
+      "path": "artwork_geometry/whirl_board2_horizontal_mirror_v1.json",
+      "sha256": "67c683b970271c2edee89ad57b3688f6f442a0f1557a15e93f995f97937fbf78",
+      "size": 5843
+    },
+    {
+      "path": "bloom_board_setup_v1.json",
+      "sha256": "129ae1eddf5f602a0100df11f9eaa0de1cca94c4852f43dd2ba80708d19e8b66",
+      "size": 43703
+    },
+    {
+      "path": "board_artwork/board1.webp",
+      "sha256": "2492191535d452d7ddeaf90347043858c48fc67cc50bb2d3e3f496003ab1997d",
+      "size": 450108
+    },
+    {
+      "path": "board_artwork/board2.webp",
+      "sha256": "034a8a1acbbe3eedacf5b9d0ac53efe679366ff8aac451a2b6952b5d9197daf7",
+      "size": 457024
+    },
+    {
+      "path": "funnel_board_setup_v1.json",
+      "sha256": "e6072778ef69eafac12af3db0aa2c3c73f8343f2af636112890ea585cd8e4578",
+      "size": 43437
+    },
+    {
+      "path": "game_assets/grenade_target.png",
+      "sha256": "4cbb2f5b1a6f8e42fc7983598170a90caddf51cd2aee81c62cca1b0b37eff7d7",
+      "size": 164406
+    },
+    {
+      "path": "game_assets/team_logos/blue.png",
+      "sha256": "eb846dc05f57ab3a4b374a682ff504435864448f8235ca938dc358e48fe4ad60",
+      "size": 125447
+    },
+    {
+      "path": "game_assets/team_logos/brown.png",
+      "sha256": "134337086c8609008b8d0d4c9665c35f31ef22872d87d6efa6f60215fe188f6b",
+      "size": 109617
+    },
+    {
+      "path": "game_assets/team_logos/green.png",
+      "sha256": "a27139b6cd8f630a5347d3e0391aad8620dc89d15506d92e763c5887c1b26805",
+      "size": 76163
+    },
+    {
+      "path": "game_assets/team_logos/red.png",
+      "sha256": "6eb8f7d85b9cedde0911bdda68341665a55f25e7b98e899e923637f3866b657c",
+      "size": 138749
+    },
+    {
+      "path": "game_assets/team_logos/tan.png",
+      "sha256": "98778b562e3d6cdb652843d2f6e169925e810cbfea432d9c3293b2041ef8a0f4",
+      "size": 152340
+    },
+    {
+      "path": "game_assets/team_logos/white.png",
+      "sha256": "182194600a47313071bf12dae8be0cfa29d1157431c58fea951855a43e0457c7",
+      "size": 129039
+    },
+    {
+      "path": "game_assets/unit_chits/blue_1.png",
+      "sha256": "71616a2546724a5ed024a1deb561f17f9c9023fcfd83e1ebc713b7fb598a4032",
+      "size": 185771
+    },
+    {
+      "path": "game_assets/unit_chits/blue_2.png",
+      "sha256": "d7c919ed72e17fbcf9fdad7978e8864fdfbf55b7d931fed2d3e390a5aad2edfe",
+      "size": 192039
+    },
+    {
+      "path": "game_assets/unit_chits/blue_3.png",
+      "sha256": "93660630c3ee40a778e6a48dc3d7ab7012b7a9c79a536278879bb4519eadb8f9",
+      "size": 190071
+    },
+    {
+      "path": "game_assets/unit_chits/blue_4.png",
+      "sha256": "5b7b4fff56dc1d5cec2e30c6e85f4e9ed80012b88686ee891e59dbe417e1ef93",
+      "size": 188118
+    },
+    {
+      "path": "game_assets/unit_chits/blue_5.png",
+      "sha256": "28c4b208fc12583623ad10a07a5ebd8f8644f050ce5f23775b7668734a9dc91d",
+      "size": 190560
+    },
+    {
+      "path": "game_assets/unit_chits/brown_1.png",
+      "sha256": "87461d5ae5a3fdd21643c6aeaec443c2e3b725bea555b3bf4a34b40a9140f5e0",
+      "size": 203339
+    },
+    {
+      "path": "game_assets/unit_chits/brown_2.png",
+      "sha256": "dc8dfb8a3051607b7279da2b0ddb661ee33eb3384f1ab5957529b965621fcf59",
+      "size": 204207
+    },
+    {
+      "path": "game_assets/unit_chits/brown_3.png",
+      "sha256": "7317bbf2e98095e28596241e35cf5892874a8044b8b395d1b4c72d8096612a7a",
+      "size": 204694
+    },
+    {
+      "path": "game_assets/unit_chits/brown_4.png",
+      "sha256": "33c0974bfc7e42e120e2dbf622e854e8dc2a2265e0680a0d36a6eea4a51797e4",
+      "size": 204254
+    },
+    {
+      "path": "game_assets/unit_chits/brown_5.png",
+      "sha256": "ea197007f842c858218e34511b5755b53aeb68e3f015a9585a0248cc49616f0b",
+      "size": 204059
+    },
+    {
+      "path": "game_assets/unit_chits/green_1.png",
+      "sha256": "e33a77235a900d11dfa2e420af919a235b4adc8bbaa2c0978a1c92ec9cd5d30e",
+      "size": 184247
+    },
+    {
+      "path": "game_assets/unit_chits/green_2.png",
+      "sha256": "51b4e3fe15e615ddbfe286dc79d09434a31a43abec8891c24dced26ab622d26e",
+      "size": 186792
+    },
+    {
+      "path": "game_assets/unit_chits/green_3.png",
+      "sha256": "18bd4badb3c16dc469d649938b0f242fa2662392392e715afecef77061a75ab6",
+      "size": 186387
+    },
+    {
+      "path": "game_assets/unit_chits/green_4.png",
+      "sha256": "9044e3b6a0151bafe2247f9a0ed39e7f0a97f86995a2b9d3c19eb71f845a293a",
+      "size": 185055
+    },
+    {
+      "path": "game_assets/unit_chits/green_5.png",
+      "sha256": "45174a5003f73037949aa034506915784554633ffe8e7bc8b7ceb0be5ac38f92",
+      "size": 186018
+    },
+    {
+      "path": "game_assets/unit_chits/red_1.png",
+      "sha256": "f9ffffb0b57a4a74bb51329d5e1c33eca3b183b9519cea3522c1d1f9303b372a",
+      "size": 181102
+    },
+    {
+      "path": "game_assets/unit_chits/red_2.png",
+      "sha256": "5115fe8c7632830a2bd733f4928a56e24803076e383b6e37b438b1d3e0adaa88",
+      "size": 182578
+    },
+    {
+      "path": "game_assets/unit_chits/red_3.png",
+      "sha256": "a50de955a78c27432f1a3b9daea301c96ef0510913ef2ea8279f41ceee0a692a",
+      "size": 182637
+    },
+    {
+      "path": "game_assets/unit_chits/red_4.png",
+      "sha256": "7df280a5dd48276e2ea4505fa5c9b5985e5794f2aa8b3e85464bea8a2474cc95",
+      "size": 181753
+    },
+    {
+      "path": "game_assets/unit_chits/red_5.png",
+      "sha256": "fd25943eb5cb81a1709af5f4feb79886ea2659da49f89d4e953628baf3bc075c",
+      "size": 182491
+    },
+    {
+      "path": "game_assets/unit_chits/tan_1.png",
+      "sha256": "9d858cc789a2eb589ed4b344756929fb0c00ab343d4fb5a12387eab4b66f1c61",
+      "size": 184242
+    },
+    {
+      "path": "game_assets/unit_chits/tan_2.png",
+      "sha256": "0e5276ea170478bd339fcf4d91ccffa3d6c4dc920281105655d024efb89dbb73",
+      "size": 186681
+    },
+    {
+      "path": "game_assets/unit_chits/tan_3.png",
+      "sha256": "4c21af531e9d823b94eec28e2447f6308f7354b031fe8af62badb2aa29952691",
+      "size": 186700
+    },
+    {
+      "path": "game_assets/unit_chits/tan_4.png",
+      "sha256": "a63824145bc4d24bd775dc732abea10d895e5d2a5a9f569f0cce437b12b30ae9",
+      "size": 184820
+    },
+    {
+      "path": "game_assets/unit_chits/tan_5.png",
+      "sha256": "865282daa46b7eb8e2e1772348c844d84d2e1a5c352932149c373a531310b381",
+      "size": 185093
+    },
+    {
+      "path": "game_assets/unit_chits/white_1.png",
+      "sha256": "ab1ea4cb32e0eb2188d2c50a98b02693d0fbcf93303defebf7a2dc16e3cd1be4",
+      "size": 105060
+    },
+    {
+      "path": "game_assets/unit_chits/white_2.png",
+      "sha256": "80dcb079fe7b28b5b7227bcc7eda7b6f6f06a3bca6324e88d99783ea5114302d",
+      "size": 110549
+    },
+    {
+      "path": "game_assets/unit_chits/white_3.png",
+      "sha256": "d53629e526dc2d704d534241dea2a87427dca025162feffa0cd18df64a3fc20f",
+      "size": 109402
+    },
+    {
+      "path": "game_assets/unit_chits/white_4.png",
+      "sha256": "badda1fb52b4b34b15f11bc616b1a1abaa8919da15b657d713e67a12279a59cc",
+      "size": 108067
+    },
+    {
+      "path": "game_assets/unit_chits/white_5.png",
+      "sha256": "294bf8b42387e51267ed42f1a088329d9f29271f25b02a55ffb7fc29ab4b7b33",
+      "size": 109671
+    },
+    {
+      "path": "keep_board_setup_v14.json",
+      "sha256": "5734b37121969d18451b4d74a7a92cb4d4918915a6179a1f3b1a666b1ef380dd",
+      "size": 45522
+    },
+    {
+      "path": "paint_arena_ai_v16.py",
+      "sha256": "40b3c5a389ef92bcf7021c680d9d96ebf3f5287212fc35d0eeaf89bead8717b5",
+      "size": 20367
+    },
+    {
+      "path": "paint_arena_artwork_geometry.py",
+      "sha256": "3911c460c14c4721740d6cf42b36ea3613ea6a57cd3fcb6ab2f1b33d77bea91e",
+      "size": 2255
+    },
+    {
+      "path": "paint_arena_competitive_v25.py",
+      "sha256": "bd43c4e2cfa22f727d1bdaee511231b5b7e1c4c395716efa6c9b7f88e59f3747",
+      "size": 54855
+    },
+    {
+      "path": "paint_arena_competitive_v26.py",
+      "sha256": "5460296e96f107eaa54e7893d9770dd74a297b21decc256611b502b35050411d",
+      "size": 10187
+    },
+    {
+      "path": "paint_arena_competitive_v27.py",
+      "sha256": "8a2a2d5abd3173aecc4ed77d3e38daf021be69d836a61e05a7da17fd0bd5ac69",
+      "size": 2359
+    },
+    {
+      "path": "paint_arena_competitive_v28.py",
+      "sha256": "f345fc435e70b92ae4b5396867fc1daffd2d19aa7166c6c2a66b1df5082eb45c",
+      "size": 1261
+    },
+    {
+      "path": "paint_arena_engine_v19.py",
+      "sha256": "a35da782a833d7a297f4c002bbaf454d3ef927ec5c0bb68d937b0b07074ed612",
+      "size": 30338
+    },
+    {
+      "path": "paint_arena_external_agent_ledger.py",
+      "sha256": "e8f352f3ce16ec81fa35de7bb8283e623b499e43ef80e663faf271a6e8aca9ee",
+      "size": 36782
+    },
+    {
+      "path": "paint_arena_horizontal_mirror.py",
+      "sha256": "7313e936f30fe6f6cee25e69f763892d228247b714fe826c1116e1cf88371420",
+      "size": 4113
+    },
+    {
+      "path": "paint_arena_human_playtest_v1.py",
+      "sha256": "1cd9a6ed312e8bcab23c6869916113cab7ff64d14d0bfd6c60cf388c8c1283eb",
+      "size": 21818
+    },
+    {
+      "path": "paint_arena_sim_v16.py",
+      "sha256": "80eec0d88e55fd40e79037ebb5e1f9d5319a79e4f02d9104b59450eca841fe28",
+      "size": 51862
+    },
+    {
+      "path": "paint_arena_web_ui_v1.py",
+      "sha256": "cab71a75f441e2fe684a94672ccf54223dd0429b0caf14b4664825ae7f5e8083",
+      "size": 93361
+    },
+    {
+      "path": "spark_board_setup_v1.json",
+      "sha256": "e9ed8372198441844acbbf664c2f1e5443e630827487f18298866c5dac2f1564",
+      "size": 44975
+    },
+    {
+      "path": "test_all_six_board_release.py",
+      "sha256": "c586bf5e52534fc7bcdfdf80a5a43c9e193a0cf726dda17b2afd57c197b22402",
+      "size": 3064
+    },
+    {
+      "path": "test_artwork_geometry.py",
+      "sha256": "e5206bc905f68181f5919be6683716c4a8b00efa543ab5e9b7934cc03e4a21c4",
+      "size": 1077
+    },
+    {
+      "path": "test_board_artwork_registration.py",
+      "sha256": "88f0de7c068e4572ae8d477e59f0c041e60f8d83ecbebed8895339a5c67a6cc6",
+      "size": 1381
+    },
+    {
+      "path": "test_board_orientation_render.py",
+      "sha256": "f239c85f4e32c51b1e708b6d36d559ce79e6f3ad01aa762b472e94e53599c75e",
+      "size": 6149
+    },
+    {
+      "path": "test_horizontal_mirror.py",
+      "sha256": "cf4c27266e2cbc422b1aab5e272b8a8cf71d209981bb88724dd09091e24bb7cd",
+      "size": 2173
+    },
+    {
+      "path": "test_live_track_markers.py",
+      "sha256": "355855cd9acbb7a31554edc78eba1dd7138b3db3e793ac0254ae4db3281f2e95",
+      "size": 712
+    },
+    {
+      "path": "test_spark_perimeter_render.py",
+      "sha256": "f49e73e6c8300d9578ecf66676b27b5ea5b6350452dc69a77b3fd61fa049c502",
+      "size": 1516
+    },
+    {
+      "path": "test_team_logos_units.py",
+      "sha256": "dadb81c99f91e78c053f53bd3a3e9876260eafc9c371065554dd3a5947e76fb5",
+      "size": 1132
+    },
+    {
+      "path": "tree_board_setup_v1.json",
+      "sha256": "4ef3ca985182ae909de0c5e7a5c2925a50209fec670a784f205f28edf12ca9e8",
+      "size": 42285
+    },
+    {
+      "path": "whirl_board_setup_v1.json",
+      "sha256": "3c270879c7c2d1650d29b729d5c286c5095fe794715418692a6b290f96052d4d",
+      "size": 45507
+    }
+  ]
+}
