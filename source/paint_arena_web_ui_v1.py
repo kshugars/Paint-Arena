@@ -90,7 +90,7 @@ HTML=r'''<!doctype html>
 <script>
 let state=null, selected=null, renderedPromptSignature=null, pollInFlight=false;
 const $=id=>document.getElementById(id);
-const colors={blue:'#397ec2',red:'#d4514c',yellow:'#d8b64e',green:'#48a66b',orange:'#d9823b',white:'#d7dde4'};
+const colors={blue:'#397ec2',red:'#d4514c',yellow:'#d2b48c',green:'#48a66b',orange:'#8b5a2b',white:'#d7dde4'};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const allColors=['blue','red','yellow','green','orange','white'];
 const profileLabels={ledger_normal:'Ledger — Normal (Claude)',ledger_rusher:'Ledger — Rusher (Claude)',ledger_turtle:'Ledger — Turtle (Claude)',ledger_banker:'Ledger — Banker (Claude)',ledger_zone_holder:'Ledger — Zone Holder (Claude)',ledger_demolitionist:'Ledger — Demolitionist (Claude)'};
@@ -125,7 +125,7 @@ function drawSetupPreview(d){
  const X=x=>300+(x-(xmin+xmax)/2)*scale,Y=y=>250+(y-(ymin+ymax)/2)*scale;
  const starts=d.starting_spaces||{},startAt={};for(const [color,ids] of Object.entries(starts))for(const id of ids){const c=cells.find(x=>x.id===id);if(c){startAt[`${c.q},${c.r}`]=color;}}
  const scoring=d.scoring_spaces||{},scoreAt={};for(const [color,ids] of Object.entries(scoring))for(const id of ids)scoreAt[id]=color;for(const c of cells)if(c.scoring_color)scoreAt[c.id]=c.scoring_color;
- const colorMap={blue:'#397ec2',red:'#d4514c',yellow:'#d8b64e',green:'#48a66b',orange:'#d9823b',white:'#d7dde4'};
+ const colorMap={blue:'#397ec2',red:'#d4514c',yellow:'#d2b48c',green:'#48a66b',orange:'#8b5a2b',white:'#d7dde4'};
  let out='<rect width="600" height="500" fill="#141d27"/>'; 
  for(const c of cells){let x=X(cellX(c)),y=Y(cellY(c)),team=startAt[`${c.q},${c.r}`],score=scoreAt[c.id],fill=colorMap[team]||({red:'#74413f',blue:'#365b83',green:'#426c53'}[score]||'#253341');out+=`<polygon points="${Array.from({length:6},(_,i)=>`${x+scale*.92*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.92*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}" fill="${fill}" fill-opacity="${team?'0.92':score?'0.95':'0.7'}" stroke="#657589" stroke-width="1"><title>${c.id}${team?' · start '+team:score?' · scoring '+score:''}</title></polygon>`;if(score){const sx=x+scale*.34,sy=y-scale*.34,sr=Math.max(5,scale*.24),sc={red:'#d4514c',blue:'#397ec2',green:'#48a66b'}[score]||'#6b7280';out+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${sc}" stroke="#fff" stroke-width="1.5"/><text x="${sx}" y="${sy+sr*.34}" text-anchor="middle" font-size="${Math.max(5,sr*.85)}" font-weight="1000" fill="#fff" stroke="#17212d" stroke-width="1" paint-order="stroke">${c.id.replace('H','')}</text>`;}}
  for(const e of d.walls||[]){for(const pair of (e.edge_ids||[])){let a=d.cells.find(c=>c.id===pair[0]),b=d.cells.find(c=>c.id===pair[1]);if(!a||!b)continue;let ax=X(cellX(a)),ay=Y(cellY(a)),bx=X(cellX(b)),by=Y(cellY(b)),mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50-2}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50-2}" stroke="#e6eaf0" stroke-width="12"/>`;}}
@@ -201,7 +201,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  // It is drawn before units so unit discs and labels remain fully visible.
  if(!$('showstarts') || $('showstarts').checked){
   const startMap=s.board.starting_spaces||{};
-  const startColors={blue:'#397ec2',red:'#d4514c',yellow:'#d8b64e',green:'#48a66b',orange:'#d9823b',white:'#d7dde4'};
+  const startColors={blue:'#397ec2',red:'#d4514c',yellow:'#d2b48c',green:'#48a66b',orange:'#8b5a2b',white:'#d7dde4'};
   const startLookup={};
   for(const [team,positions] of Object.entries(startMap))for(const pos of positions||[])startLookup[pos.join(',')]=team;
   for(const [q,r] of cells){
@@ -209,8 +209,6 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
    const x=X(Xq(sq,sr)),y=Y(Yr(sq,sr)),color=startColors[team]||'#f4d36b';
    const vertices=Array.from({length:6},(_,i)=>`${x+scale*.88*Math.cos(Math.PI/3*i)},${y+scale*.88*Math.sin(Math.PI/3*i)}`).join(' ');
    out+=`<polygon points="${vertices}" fill="${color}" fill-opacity=".10" stroke="${color}" stroke-width="3" stroke-dasharray="5 4" pointer-events="none"/>`;
-   const bx=x-scale*.36,by=y-scale*.31,br=Math.max(7,scale*.105);
-   out+=`<circle cx="${bx}" cy="${by}" r="${br}" fill="#17212d" fill-opacity=".94" stroke="${color}" stroke-width="2" pointer-events="none"/><text x="${bx}" y="${by+br*.36}" text-anchor="middle" font-size="${Math.max(8,br*1.15)}" font-weight="900" fill="#fff" pointer-events="none">S</text>`;
   }
  }
  // Draw fixed wall edges between neighboring hexes.
@@ -279,10 +277,10 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  // Live player-position markers for the four printed tracks.
  // Board 1 and Board 2 share the same track artwork and therefore use one map.
  const trackMap={
-  energy:{y:70,x0:120,step:55.9,max:32},
-  kill:{y:140,x0:120,step:55.9,max:32},
-  respawn:{y:211,x0:120,step:55.9,max:32},
-  ability:{y:280,x0:120,step:55.9,max:5}
+  energy:{y:66,x0:120,step:56,max:32},
+  kill:{y:136,x0:120,step:56,max:32},
+  respawn:{y:206,x0:120,step:56,max:32},
+  ability:{y:276,x0:120,step:56,max:5}
  };
  const trackDefs=[
   ['energy','energy','ENERGY'],
@@ -300,10 +298,10 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
   for(const [valueText,owners] of Object.entries(groups)){
    const value=Number(valueText),cx=cfg.x0+cfg.step*value;
    owners.forEach((p,i)=>{
-    const offset=(i-(owners.length-1)/2)*19,cxMarker=cx+offset,cy=cfg.y-19;
+    const offset=(i-(owners.length-1)/2)*34,cxMarker=cx+offset,cy=cfg.y;
     const fill=colors[p.color]||'#ffffff';
     const textColor=['yellow','white'].includes(String(p.color).toLowerCase())?'#17212d':'#ffffff';
-    out+=`<g class="track-player-marker" pointer-events="none"><title>${esc(p.name)} · ${esc(String(p.color).toUpperCase())} · ${label} ${value}</title><line x1="${cxMarker}" y1="${cy+9}" x2="${cx}" y2="${cfg.y-5}" stroke="${fill}" stroke-width="3" stroke-linecap="round"/><circle cx="${cxMarker}" cy="${cy}" r="9" fill="#17212d" stroke="#ffffff" stroke-width="2"/><circle cx="${cxMarker}" cy="${cy}" r="7" fill="${fill}" stroke="#17212d" stroke-width="0.8"/><text x="${cxMarker}" y="${cy+3.2}" text-anchor="middle" font-size="8" font-weight="1000" fill="${textColor}">${esc(String(p.color||'?').charAt(0).toUpperCase())}</text></g>`;
+    out+=`<g class="track-player-marker" pointer-events="none"><title>${esc(p.name)} · ${esc(String(p.color).toUpperCase())} · ${label} ${value}</title><circle cx="${cxMarker}" cy="${cy}" r="23" fill="#17212d" stroke="#ffffff" stroke-width="4"/><circle cx="${cxMarker}" cy="${cy}" r="18" fill="${fill}" stroke="#17212d" stroke-width="2"/><text x="${cxMarker}" y="${cy+7}" text-anchor="middle" font-size="21" font-weight="1000" fill="${textColor}">${esc(String(p.color||'?').charAt(0).toUpperCase())}</text></g>`;
    });
   }
  }

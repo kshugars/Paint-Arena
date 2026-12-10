@@ -1,0 +1,221 @@
+{
+  "version": "2.2.32",
+  "description": "Larger aligned live track markers, brown Orange, tan Yellow, removal of start-space S badges, and cleaned GitHub upload contents.",
+  "files": [
+    {
+      "path": "BOARD_OBSTACLE_VISUAL_SCALE_V2_2_28.md",
+      "sha256": "5ba4d83b2e8a4befed773505ba52e097104a161f6bd293471f62721b76dd2579",
+      "size": 643
+    },
+    {
+      "path": "BOARD_ONE_SCORING_CORRECTION_V2_2_27.md",
+      "sha256": "34d700dca1695b20710c869bf9766bbc42dac5ac53ab3679cea9a236b3c16506",
+      "size": 407
+    },
+    {
+      "path": "BOARD_ORIENTATION_V2_2_26.md",
+      "sha256": "d9bb87f65c9c2ffb85c644fcc7dc593f597d75408c8941076ae8c85154b11048",
+      "size": 648
+    },
+    {
+      "path": "CANONICAL_GEOMETRY_V2_2_26.md",
+      "sha256": "e0e685c9abcf9300c7e1fc32fbde7fbb4f740160207666eed1d1296aa966b0e7",
+      "size": 2103
+    },
+    {
+      "path": "README.md",
+      "sha256": "3c8c557c2ecaaa29be983e2adbab2f2afc854e85a2e98703a17fd95be26df084",
+      "size": 2421
+    },
+    {
+      "path": "source/BOARD_OBSTACLE_VISUAL_SCALE_V2_2_28.md",
+      "sha256": "5ba4d83b2e8a4befed773505ba52e097104a161f6bd293471f62721b76dd2579",
+      "size": 643
+    },
+    {
+      "path": "source/BOARD_ORIENTATION_V2_2_26.md",
+      "sha256": "d9bb87f65c9c2ffb85c644fcc7dc593f597d75408c8941076ae8c85154b11048",
+      "size": 648
+    },
+    {
+      "path": "source/CANONICAL_GEOMETRY_V2_2_26.md",
+      "sha256": "e0e685c9abcf9300c7e1fc32fbde7fbb4f740160207666eed1d1296aa966b0e7",
+      "size": 2103
+    },
+    {
+      "path": "source/RELEASE_NOTES_V2_2_30.md",
+      "sha256": "858ee49cfec0a903794aeeef578eb0a70f05c89b3b8bc0f1ac5dc9d2c96532bb",
+      "size": 519
+    },
+    {
+      "path": "source/TRACK_MARKERS_V2_2_31.md",
+      "sha256": "6b9ea0bbc37c96d578667abb08109a54ca607ae001e05111607b4ce1f1e44142",
+      "size": 718
+    },
+    {
+      "path": "source/TRACK_MARKERS_V2_2_32.md",
+      "sha256": "dc0d64e505cdf79479193860ea77aee26a005e6b7a51eec363dabe957dae5bf8",
+      "size": 630
+    },
+    {
+      "path": "source/artwork_geometry/README.md",
+      "sha256": "1aec19d3ff7d1545f4afa902a4e03c37133ab2422b6528e122b777422e2f6ac4",
+      "size": 1260
+    },
+    {
+      "path": "source/artwork_geometry/bloom_board2_horizontal_mirror_v1.json",
+      "sha256": "ec569ce77d474afcdcb1e5ed46a08db2ebcc1a492073261320360548df34be14",
+      "size": 6368
+    },
+    {
+      "path": "source/artwork_geometry/keep_board2_wall_geometry_v4.json",
+      "sha256": "6b2afd0a8109c9c4b27693b68aab3f5fabf15858750d706ca2c7f4d889b0947c",
+      "size": 20009
+    },
+    {
+      "path": "source/artwork_geometry/keep_board2_wall_overlay_v4.png",
+      "sha256": "3cced2d2ca70ba93840da18f29b0d1bd1502b8dab1e686482c7c678d5fdee7bc",
+      "size": 15214
+    },
+    {
+      "path": "source/artwork_geometry/whirl_board2_horizontal_mirror_v1.json",
+      "sha256": "67c683b970271c2edee89ad57b3688f6f442a0f1557a15e93f995f97937fbf78",
+      "size": 5843
+    },
+    {
+      "path": "source/bloom_board_setup_v1.json",
+      "sha256": "129ae1eddf5f602a0100df11f9eaa0de1cca94c4852f43dd2ba80708d19e8b66",
+      "size": 43703
+    },
+    {
+      "path": "source/board_artwork/board1.webp",
+      "sha256": "2492191535d452d7ddeaf90347043858c48fc67cc50bb2d3e3f496003ab1997d",
+      "size": 450108
+    },
+    {
+      "path": "source/board_artwork/board2.webp",
+      "sha256": "034a8a1acbbe3eedacf5b9d0ac53efe679366ff8aac451a2b6952b5d9197daf7",
+      "size": 457024
+    },
+    {
+      "path": "source/funnel_board_setup_v1.json",
+      "sha256": "e6072778ef69eafac12af3db0aa2c3c73f8343f2af636112890ea585cd8e4578",
+      "size": 43437
+    },
+    {
+      "path": "source/keep_board_setup_v14.json",
+      "sha256": "5734b37121969d18451b4d74a7a92cb4d4918915a6179a1f3b1a666b1ef380dd",
+      "size": 45522
+    },
+    {
+      "path": "source/paint_arena_ai_v16.py",
+      "sha256": "40b3c5a389ef92bcf7021c680d9d96ebf3f5287212fc35d0eeaf89bead8717b5",
+      "size": 20367
+    },
+    {
+      "path": "source/paint_arena_artwork_geometry.py",
+      "sha256": "3911c460c14c4721740d6cf42b36ea3613ea6a57cd3fcb6ab2f1b33d77bea91e",
+      "size": 2255
+    },
+    {
+      "path": "source/paint_arena_competitive_v25.py",
+      "sha256": "bd43c4e2cfa22f727d1bdaee511231b5b7e1c4c395716efa6c9b7f88e59f3747",
+      "size": 54855
+    },
+    {
+      "path": "source/paint_arena_competitive_v26.py",
+      "sha256": "5460296e96f107eaa54e7893d9770dd74a297b21decc256611b502b35050411d",
+      "size": 10187
+    },
+    {
+      "path": "source/paint_arena_competitive_v27.py",
+      "sha256": "8a2a2d5abd3173aecc4ed77d3e38daf021be69d836a61e05a7da17fd0bd5ac69",
+      "size": 2359
+    },
+    {
+      "path": "source/paint_arena_competitive_v28.py",
+      "sha256": "f345fc435e70b92ae4b5396867fc1daffd2d19aa7166c6c2a66b1df5082eb45c",
+      "size": 1261
+    },
+    {
+      "path": "source/paint_arena_engine_v19.py",
+      "sha256": "a35da782a833d7a297f4c002bbaf454d3ef927ec5c0bb68d937b0b07074ed612",
+      "size": 30338
+    },
+    {
+      "path": "source/paint_arena_external_agent_ledger.py",
+      "sha256": "e8f352f3ce16ec81fa35de7bb8283e623b499e43ef80e663faf271a6e8aca9ee",
+      "size": 36782
+    },
+    {
+      "path": "source/paint_arena_horizontal_mirror.py",
+      "sha256": "7313e936f30fe6f6cee25e69f763892d228247b714fe826c1116e1cf88371420",
+      "size": 4113
+    },
+    {
+      "path": "source/paint_arena_human_playtest_v1.py",
+      "sha256": "1cd9a6ed312e8bcab23c6869916113cab7ff64d14d0bfd6c60cf388c8c1283eb",
+      "size": 21818
+    },
+    {
+      "path": "source/paint_arena_sim_v16.py",
+      "sha256": "80eec0d88e55fd40e79037ebb5e1f9d5319a79e4f02d9104b59450eca841fe28",
+      "size": 51862
+    },
+    {
+      "path": "source/paint_arena_web_ui_v1.py",
+      "sha256": "703cd167741e2c5c4ae2b3a10aee771b845e0fa1820e3ee110e6c82f636e39bd",
+      "size": 92134
+    },
+    {
+      "path": "source/spark_board_setup_v1.json",
+      "sha256": "e9ed8372198441844acbbf664c2f1e5443e630827487f18298866c5dac2f1564",
+      "size": 44975
+    },
+    {
+      "path": "source/test_all_six_board_release.py",
+      "sha256": "c586bf5e52534fc7bcdfdf80a5a43c9e193a0cf726dda17b2afd57c197b22402",
+      "size": 3064
+    },
+    {
+      "path": "source/test_artwork_geometry.py",
+      "sha256": "e5206bc905f68181f5919be6683716c4a8b00efa543ab5e9b7934cc03e4a21c4",
+      "size": 1077
+    },
+    {
+      "path": "source/test_board_artwork_registration.py",
+      "sha256": "88f0de7c068e4572ae8d477e59f0c041e60f8d83ecbebed8895339a5c67a6cc6",
+      "size": 1381
+    },
+    {
+      "path": "source/test_board_orientation_render.py",
+      "sha256": "f239c85f4e32c51b1e708b6d36d559ce79e6f3ad01aa762b472e94e53599c75e",
+      "size": 6149
+    },
+    {
+      "path": "source/test_horizontal_mirror.py",
+      "sha256": "cf4c27266e2cbc422b1aab5e272b8a8cf71d209981bb88724dd09091e24bb7cd",
+      "size": 2173
+    },
+    {
+      "path": "source/test_live_track_markers.py",
+      "sha256": "8aae7cb00f486aa444fe43e77c3131b4964f48d85c687e20ba01266eac1390c9",
+      "size": 997
+    },
+    {
+      "path": "source/test_spark_perimeter_render.py",
+      "sha256": "f49e73e6c8300d9578ecf66676b27b5ea5b6350452dc69a77b3fd61fa049c502",
+      "size": 1516
+    },
+    {
+      "path": "source/tree_board_setup_v1.json",
+      "sha256": "4ef3ca985182ae909de0c5e7a5c2925a50209fec670a784f205f28edf12ca9e8",
+      "size": 42285
+    },
+    {
+      "path": "source/whirl_board_setup_v1.json",
+      "sha256": "3c270879c7c2d1650d29b729d5c286c5095fe794715418692a6b290f96052d4d",
+      "size": 45507
+    }
+  ]
+}

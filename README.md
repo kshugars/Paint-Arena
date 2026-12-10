@@ -50,3 +50,7 @@ The live gameplay renderer applies a Spark-only edge-index display correction to
 ## v2.2.31 Live Track Markers
 
 The live game board now shows each player's current Energy, Kill, Respawn, and Ability track position using a team-colored marker. Both board artworks share the same track coordinate map.
+
+
+## v2.2.32
+Live track markers are larger and aligned to the printed tracks. Orange is brown, Yellow is tan, and the small S badges have been removed from starting spaces; their colored outlines remain.
