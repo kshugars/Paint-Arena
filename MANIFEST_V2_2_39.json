@@ -1,0 +1,322 @@
+{
+  "version": "2.2.39",
+  "purpose": "Lean Render/GitHub runtime upload",
+  "file_count": 63,
+  "files": [
+    {
+      "path": "RELEASE_NOTES_V2_2_36.md",
+      "size": 1101,
+      "sha256": "2940cbb03de1171116e9dca7a7f1ce419721d27c8d61066a2d959f48c786f5fd"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_37.md",
+      "size": 970,
+      "sha256": "b66b7f23408112a073f319a19f89c2e76a3112e3f541902b10da4d8617d5be1b"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_38.md",
+      "size": 686,
+      "sha256": "3cb3900863cd3f708351e1a473d7616afa0a7733e108362f4adcae8961b0d897"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_39.md",
+      "size": 609,
+      "sha256": "36160fb43e6ffe622d3e5858f55efacc1910ce70009484b7bcf1b8820d655387"
+    },
+    {
+      "path": "UPLOAD_INSTRUCTIONS.txt",
+      "size": 280,
+      "sha256": "71c449348bb99296eaa9b7af4f033c74616ac41b0f8e2a785106a144a16a9ee1"
+    },
+    {
+      "path": "artwork_geometry/keep_board2_wall_geometry_v4.json",
+      "size": 20009,
+      "sha256": "6b2afd0a8109c9c4b27693b68aab3f5fabf15858750d706ca2c7f4d889b0947c"
+    },
+    {
+      "path": "bloom_board_setup_v1.json",
+      "size": 43703,
+      "sha256": "129ae1eddf5f602a0100df11f9eaa0de1cca94c4852f43dd2ba80708d19e8b66"
+    },
+    {
+      "path": "board_artwork/board1.webp",
+      "size": 450108,
+      "sha256": "2492191535d452d7ddeaf90347043858c48fc67cc50bb2d3e3f496003ab1997d"
+    },
+    {
+      "path": "board_artwork/board2.webp",
+      "size": 457024,
+      "sha256": "034a8a1acbbe3eedacf5b9d0ac53efe679366ff8aac451a2b6952b5d9197daf7"
+    },
+    {
+      "path": "funnel_board_setup_v1.json",
+      "size": 43437,
+      "sha256": "e6072778ef69eafac12af3db0aa2c3c73f8343f2af636112890ea585cd8e4578"
+    },
+    {
+      "path": "game_assets/grenade_token.png",
+      "size": 114383,
+      "sha256": "2a264b78d72acd5802806b89e995db3bf1016dde02220ef95157e49c4136726b"
+    },
+    {
+      "path": "game_assets/target_marker.png",
+      "size": 117217,
+      "sha256": "ee8baa661d4a38787f7d2445a71c6062082165c29caafe687feef7e9f1a3f40a"
+    },
+    {
+      "path": "game_assets/team_logos/blue.png",
+      "size": 125447,
+      "sha256": "eb846dc05f57ab3a4b374a682ff504435864448f8235ca938dc358e48fe4ad60"
+    },
+    {
+      "path": "game_assets/team_logos/brown.png",
+      "size": 109617,
+      "sha256": "134337086c8609008b8d0d4c9665c35f31ef22872d87d6efa6f60215fe188f6b"
+    },
+    {
+      "path": "game_assets/team_logos/green.png",
+      "size": 76163,
+      "sha256": "a27139b6cd8f630a5347d3e0391aad8620dc89d15506d92e763c5887c1b26805"
+    },
+    {
+      "path": "game_assets/team_logos/red.png",
+      "size": 138749,
+      "sha256": "6eb8f7d85b9cedde0911bdda68341665a55f25e7b98e899e923637f3866b657c"
+    },
+    {
+      "path": "game_assets/team_logos/tan.png",
+      "size": 152340,
+      "sha256": "98778b562e3d6cdb652843d2f6e169925e810cbfea432d9c3293b2041ef8a0f4"
+    },
+    {
+      "path": "game_assets/team_logos/white.png",
+      "size": 129039,
+      "sha256": "182194600a47313071bf12dae8be0cfa29d1157431c58fea951855a43e0457c7"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_1.png",
+      "size": 128826,
+      "sha256": "a918f348bfa11bd6c70a0cfab56f747289dd82058950746063a7f3793e90f0a0"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_2.png",
+      "size": 134945,
+      "sha256": "560dcae042f00d6f19dff52d679b17764aaad54e7c7eb21a7946f3c20d90c55b"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_3.png",
+      "size": 133205,
+      "sha256": "32e80c7e0c6cd818210fdb925a038b884fcfe76625c342837d40754b37c7adbf"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_4.png",
+      "size": 131119,
+      "sha256": "b5a73f683bcd4abdd9f22354a3f6169b3bce03c588218975906b022db1ccf0f6"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_5.png",
+      "size": 133555,
+      "sha256": "35a13b3c32a0430b70ed429b69a55dbbda25e66846272c42968ff6bd2cdb89ee"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_1.png",
+      "size": 143190,
+      "sha256": "134dfbd523a355a94672376bf93e0a6b860c2c6a15d2e86bcdc68e594d35c844"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_2.png",
+      "size": 144042,
+      "sha256": "a974438fc1483f2ee4cea28164ba8233818a6e3b51cb4cbf3c3311b1a916a2c3"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_3.png",
+      "size": 144609,
+      "sha256": "00fa30dc9d349e044cae8364727338a77d168b189de3bf5115ed605c722a1c16"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_4.png",
+      "size": 144091,
+      "sha256": "7890eabd6bbe4bdcbe63e4b9423eb529c8691b8068fb7f433536722d8d20612f"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_5.png",
+      "size": 143851,
+      "sha256": "fc2944e619ed43335ca3f76e45b80435a57f1c69571c86080ec9dde433c3dd5e"
+    },
+    {
+      "path": "game_assets/unit_chits/green_1.png",
+      "size": 130037,
+      "sha256": "0da8cea093205ca89c6ff48001a9b16af2a4919edb89ceac6d8e91881a9a53f9"
+    },
+    {
+      "path": "game_assets/unit_chits/green_2.png",
+      "size": 132543,
+      "sha256": "894c6eb2ad32533662ad6f4941ad3665a31d0e65e1e47c5141263f49a86f7832"
+    },
+    {
+      "path": "game_assets/unit_chits/green_3.png",
+      "size": 132160,
+      "sha256": "6039b6b6ff7bbfa34fa6b6cc71fe5e0045702acb121229026bcbb36dda5f5039"
+    },
+    {
+      "path": "game_assets/unit_chits/green_4.png",
+      "size": 130796,
+      "sha256": "a7d1046938a53bc9fd12655143db91cbe0576ba8c4dd680bcd21f9cb7f2cd94c"
+    },
+    {
+      "path": "game_assets/unit_chits/green_5.png",
+      "size": 131686,
+      "sha256": "9c833a77b02e23934bfe760be631abc7927ef92a1f529bcb91784707c2fa1f65"
+    },
+    {
+      "path": "game_assets/unit_chits/red_1.png",
+      "size": 129226,
+      "sha256": "ad2656d2e850e6d1ddb3371f7aa9ac03fee5d3036312e5d0d6f221137b000d03"
+    },
+    {
+      "path": "game_assets/unit_chits/red_2.png",
+      "size": 130757,
+      "sha256": "a57d4d224564c111981bf890c472865efd12ba5166cb5e4b16569db73398bb5c"
+    },
+    {
+      "path": "game_assets/unit_chits/red_3.png",
+      "size": 130783,
+      "sha256": "ed956349a491c096f72a951f3d2ee0f16c771bb8426fced4a4e504b35566ac91"
+    },
+    {
+      "path": "game_assets/unit_chits/red_4.png",
+      "size": 129947,
+      "sha256": "bd6fa4b41e6c386e535190e49168516e7f3357fe2248b0b7f0402e0ad40748b8"
+    },
+    {
+      "path": "game_assets/unit_chits/red_5.png",
+      "size": 130566,
+      "sha256": "20e56f7d9a541505a9199674fcd807e9717f1f8d49b1e0af47ddcc12aa28ecfe"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_1.png",
+      "size": 138296,
+      "sha256": "e92f16ad934b1415bd0b8f2a4935f0034cb1beb90ce40996eab1a3c986f20d1c"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_2.png",
+      "size": 140666,
+      "sha256": "13ac60d6fc64272577b7fd4908539efee89e4079d1d820d424700bbccb6e0d16"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_3.png",
+      "size": 140662,
+      "sha256": "68966a6627baf0e994f2448b1cf45d0396ed467d9c713016fa1d479abac80e35"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_4.png",
+      "size": 138805,
+      "sha256": "5a3970c4ddf1d716a066bded7f5e71b20cfcacd0ef79f7336c1ebdd69923a958"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_5.png",
+      "size": 139142,
+      "sha256": "0f816f7c243459f2a5a0ebf5a109e9957904e7e43758e6e32b9dec9d60a7531f"
+    },
+    {
+      "path": "game_assets/unit_chits/white_1.png",
+      "size": 84185,
+      "sha256": "eb142e3603c883b5d7962321fde20f8b94fd445da66fe8eac5ec03e45e1edbbd"
+    },
+    {
+      "path": "game_assets/unit_chits/white_2.png",
+      "size": 89494,
+      "sha256": "4fde25dec87d19d1159cc20e12678c30842f69234f37f2db1760e606bb4626f3"
+    },
+    {
+      "path": "game_assets/unit_chits/white_3.png",
+      "size": 88300,
+      "sha256": "340381f577f8e5be8984ba67ab03726f64a9e4e61d815328aa42998560877b5f"
+    },
+    {
+      "path": "game_assets/unit_chits/white_4.png",
+      "size": 86862,
+      "sha256": "9a660f0dbb5fbc0a30716ca2b7c144a0d13fe1659a4bead5ea6a496cd81bdac4"
+    },
+    {
+      "path": "game_assets/unit_chits/white_5.png",
+      "size": 88578,
+      "sha256": "999b4f04dad04fc2316635de816d66c1a02fcd1d6a03dfa7157291ef3cac0251"
+    },
+    {
+      "path": "keep_board_setup_v14.json",
+      "size": 45522,
+      "sha256": "5734b37121969d18451b4d74a7a92cb4d4918915a6179a1f3b1a666b1ef380dd"
+    },
+    {
+      "path": "paint_arena_ai_v16.py",
+      "size": 20367,
+      "sha256": "40b3c5a389ef92bcf7021c680d9d96ebf3f5287212fc35d0eeaf89bead8717b5"
+    },
+    {
+      "path": "paint_arena_artwork_geometry.py",
+      "size": 2255,
+      "sha256": "3911c460c14c4721740d6cf42b36ea3613ea6a57cd3fcb6ab2f1b33d77bea91e"
+    },
+    {
+      "path": "paint_arena_competitive_v25.py",
+      "size": 54855,
+      "sha256": "bd43c4e2cfa22f727d1bdaee511231b5b7e1c4c395716efa6c9b7f88e59f3747"
+    },
+    {
+      "path": "paint_arena_competitive_v26.py",
+      "size": 10187,
+      "sha256": "5460296e96f107eaa54e7893d9770dd74a297b21decc256611b502b35050411d"
+    },
+    {
+      "path": "paint_arena_competitive_v27.py",
+      "size": 2359,
+      "sha256": "8a2a2d5abd3173aecc4ed77d3e38daf021be69d836a61e05a7da17fd0bd5ac69"
+    },
+    {
+      "path": "paint_arena_competitive_v28.py",
+      "size": 1261,
+      "sha256": "f345fc435e70b92ae4b5396867fc1daffd2d19aa7166c6c2a66b1df5082eb45c"
+    },
+    {
+      "path": "paint_arena_engine_v19.py",
+      "size": 30338,
+      "sha256": "a35da782a833d7a297f4c002bbaf454d3ef927ec5c0bb68d937b0b07074ed612"
+    },
+    {
+      "path": "paint_arena_external_agent_ledger.py",
+      "size": 36782,
+      "sha256": "e8f352f3ce16ec81fa35de7bb8283e623b499e43ef80e663faf271a6e8aca9ee"
+    },
+    {
+      "path": "paint_arena_human_playtest_v1.py",
+      "size": 21818,
+      "sha256": "1cd9a6ed312e8bcab23c6869916113cab7ff64d14d0bfd6c60cf388c8c1283eb"
+    },
+    {
+      "path": "paint_arena_sim_v16.py",
+      "size": 52384,
+      "sha256": "86800b6091869496bf23049534d45e3d8fac321f0a78b2757b3a5269c4ac2b90"
+    },
+    {
+      "path": "paint_arena_web_ui_v1.py",
+      "size": 90843,
+      "sha256": "ff7c3f0228de4e058eaf12456d2e003262bbb8c8c4b9f8035aca9d5714e18ba2"
+    },
+    {
+      "path": "spark_board_setup_v1.json",
+      "size": 44975,
+      "sha256": "e9ed8372198441844acbbf664c2f1e5443e630827487f18298866c5dac2f1564"
+    },
+    {
+      "path": "tree_board_setup_v1.json",
+      "size": 42285,
+      "sha256": "4ef3ca985182ae909de0c5e7a5c2925a50209fec670a784f205f28edf12ca9e8"
+    },
+    {
+      "path": "whirl_board_setup_v1.json",
+      "size": 45507,
+      "sha256": "3c270879c7c2d1650d29b729d5c286c5095fe794715418692a6b290f96052d4d"
+    }
+  ]
+}

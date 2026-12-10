@@ -203,6 +203,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  // Unit clicks are enabled only when a current game prompt needs a unit choice.
  const shotPrompt=s.prompt&&s.prompt.kind==='shot'?s.prompt.data:null;
  const targetKeys=new Set((shotPrompt?.targets||[]).map(t=>`${t.player}:${t.unit}`));
+ const unitSize=scale*1.42;
  const vis=s.visual;
  if(vis&&vis.target_key)targetKeys.add(String(vis.target_key));
  if(vis&&vis.target)targetKeys.add(String(vis.target));
@@ -214,7 +215,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
   let idx=same.findIndex(uu=>uu.owner===p.name&&uu.number===u.number);
   let ang=2*Math.PI*idx/Math.max(1,same.length),ox=same.length>1?Math.cos(ang)*scale*.10:0,oy=same.length>1?Math.sin(ang)*scale*.10:0;
   let teamKey=({yellow:'tan',orange:'brown'}[String(p.color).toLowerCase()]||String(p.color).toLowerCase());
-  let unitUrl=`/assets/unit_chits/${teamKey}_${u.number}.png`,unitSize=scale*1.42;
+  let unitUrl=`/assets/unit_chits/${teamKey}_${u.number}.png`;
   let shotIndex=shotPrompt?shotPrompt.targets.findIndex(t=>t.player===p.name&&t.unit===u.number):-1;
   let isPlanUnit=s.prompt&&s.prompt.kind==='plan'&&s.prompt.data.player===p.name;
   let unitClick=shotIndex>=0?`chooseShotAt('${esc(p.name)}',${u.number})`:isPlanUnit?`assignPlanUnit(${u.number})`:'';
@@ -230,13 +231,19 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  // Eliminated units remain visibly parked in the painted respawn zone until round cleanup.
  // Six team columns and five unit-number rows allow all 30 units to fit.
  const respawnTeamOrder=['red','yellow','orange','green','white','blue'];
- const respawnX=[150,154,158,162,166,170],respawnY=[1880,1884,1888,1892,1896],respawnSize=unitSize;
+ const respawnRows=[
+  [120,135,150,165,180,195],
+  [120,145,170,195,220,240],
+  [120,150,180,210,240,265],
+  [120,150,180,210,240,275],
+  [120,150,180,210,240,300]
+ ],respawnY=[1880,1890,1900,1910,1920],respawnSize=unitSize;
  for(const p of s.players){
   const team=String(p.color).toLowerCase(),teamKey=({yellow:'tan',orange:'brown'}[team]||team),col=respawnTeamOrder.indexOf(team);
   if(col<0)continue;
   for(const num of (p.respawn_zone||[])){
    if(num<1||num>5)continue;
-   const cx=respawnX[col],cy=respawnY[num-1],url=`/assets/unit_chits/${teamKey}_${num}.png`;
+   const cx=respawnRows[num-1][col],cy=respawnY[num-1],url=`/assets/unit_chits/${teamKey}_${num}.png`;
    out+=`<image class="respawn-unit-chit" href="${url}" x="${cx-respawnSize/2}" y="${cy-respawnSize/2}" width="${respawnSize}" height="${respawnSize}" preserveAspectRatio="xMidYMid meet" pointer-events="none"><title>${esc(p.name)} · Unit ${num} · Respawn zone</title></image>`;
   }
  }
