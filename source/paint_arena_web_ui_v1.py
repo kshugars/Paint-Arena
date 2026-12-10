@@ -275,6 +275,38 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  if(vis && vis.kind==='grenade' && vis.results){for(const [key,hit] of Object.entries(vis.results)){let split=key.lastIndexOf(':'),ownerName=key.slice(0,split),num=Number(key.slice(split+1)),owner=s.players.find(pp=>pp.name===ownerName),unit=owner&&owner.units.find(uu=>uu.number===num);if(split<0||!unit||!unit.position)continue;let [uq,ur]=unit.position,ux=X(Xq(uq,ur)),uy=Y(Yr(uq,ur));out+=`<text class="grenadeoutcome ${hit?'hittext':'misstext'}" x="${ux}" y="${uy-scale*.34}">${hit?'HIT':'MISS'}</text>`;}}
 
  if($('showplans') && $('showplans').checked && s.ai_plans){for(const pl of s.ai_plans){let owner=s.players.find(p=>p.name===pl.player);if(!owner)continue;let u=owner.units.find(x=>x.number===pl.unit);if(!u||!u.position)continue;let [q,r]=u.position,x=X(Xq(q,r)),y=Y(Yr(q,r));out+=`<text class="planlabel" x="${x}" y="${y+scale*.38}">${esc(pl.cards.join(' · '))}</text>`;}}
+
+ // Live player-position markers for the four printed tracks.
+ // Board 1 and Board 2 share the same track artwork and therefore use one map.
+ const trackMap={
+  energy:{y:70,x0:120,step:55.9,max:32},
+  kill:{y:140,x0:120,step:55.9,max:32},
+  respawn:{y:211,x0:120,step:55.9,max:32},
+  ability:{y:280,x0:120,step:55.9,max:5}
+ };
+ const trackDefs=[
+  ['energy','energy','ENERGY'],
+  ['kill','kill_track','KILL'],
+  ['respawn','respawn_track','RESPAWN'],
+  ['ability','ability_track','ABILITY']
+ ];
+ for(const [track,field,label] of trackDefs){
+  const cfg=trackMap[track],validPlayers=s.players.filter(p=>Number.isFinite(Number(p[field])));
+  const groups={};
+  for(const p of validPlayers){
+   const value=Math.max(0,Math.min(cfg.max,Math.round(Number(p[field]))));
+   (groups[value]||(groups[value]=[])).push(p);
+  }
+  for(const [valueText,owners] of Object.entries(groups)){
+   const value=Number(valueText),cx=cfg.x0+cfg.step*value;
+   owners.forEach((p,i)=>{
+    const offset=(i-(owners.length-1)/2)*19,cxMarker=cx+offset,cy=cfg.y-19;
+    const fill=colors[p.color]||'#ffffff';
+    const textColor=['yellow','white'].includes(String(p.color).toLowerCase())?'#17212d':'#ffffff';
+    out+=`<g class="track-player-marker" pointer-events="none"><title>${esc(p.name)} · ${esc(String(p.color).toUpperCase())} · ${label} ${value}</title><line x1="${cxMarker}" y1="${cy+9}" x2="${cx}" y2="${cfg.y-5}" stroke="${fill}" stroke-width="3" stroke-linecap="round"/><circle cx="${cxMarker}" cy="${cy}" r="9" fill="#17212d" stroke="#ffffff" stroke-width="2"/><circle cx="${cxMarker}" cy="${cy}" r="7" fill="${fill}" stroke="#17212d" stroke-width="0.8"/><text x="${cxMarker}" y="${cy+3.2}" text-anchor="middle" font-size="8" font-weight="1000" fill="${textColor}">${esc(String(p.color||'?').charAt(0).toUpperCase())}</text></g>`;
+   });
+  }
+ }
  svg.innerHTML=out;}
 function selectUnit(owner,num){let p=state.players.find(x=>x.name===owner),u=p.units.find(x=>x.number===num);selected={owner,number:num,pos:u.position};$('unitinfo').innerHTML=`<b>${esc(owner)} · Unit ${num}</b><br>Position: ${u.position?`(${u.position.join(', ')})`:'Off board'}<br>Ability: ${esc(u.ability||'None')}<br>Status: ${u.alive?'Alive':'Eliminated'}`;renderBoard(state);}
 function renderScoringSchedule(s){

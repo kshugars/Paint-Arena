@@ -45,3 +45,8 @@ See `BOARD_OBSTACLE_VISUAL_SCALE_V2_2_28.md`. This changes display only; gamepla
 ## v2.2.29 Spark perimeter-wall visual fix
 
 The live gameplay renderer applies a Spark-only edge-index display correction to the three perimeter wall segments. Canonical geometry and gameplay are unchanged. See `RELEASE_NOTES_V2_2_29.md`.
+
+
+## v2.2.31 Live Track Markers
+
+The live game board now shows each player's current Energy, Kill, Respawn, and Ability track position using a team-colored marker. Both board artworks share the same track coordinate map.
