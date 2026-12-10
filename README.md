@@ -1,4 +1,4 @@
-# Paint Arena v2.2.48
+# Paint Arena v2.2.49
 
 Root-level web playtest application for Render.
 
@@ -7,14 +7,12 @@ Root-level web playtest application for Render.
 
 Upload the contents of this folder directly to the GitHub repository root.
 
-## v2.2.48 changes
-- Refines the clickable bid-grid alignment by board and slot; removes printed board labels from the bid UI.
-- Enlarges planning unit tiles to fill their boxes and shifts every unit/card column right by one-sixth of a tile width.
-- Sizes planning card hit areas to the card's 2.2 × 3.43 proportion relative to the 1.25-inch unit tile; each area is adjacent to its tile and extends beyond the planning board edge.
-- Adds all 18 team-specific NoChit images, trimmed 1/8 inch on every edge, to cover unused tile positions for 5-, 6-, and 7-action plans.
-- Moves bidding and planning boards into separate panels below the always-visible main board.
-- Moves New Game / Setup to the top application bar; removes the board title, round counter, and action-execution banner above the board.
-- Displays round and game summaries beside the board in the action-card panel.
-- Defers respawn-zone cleanup, bid cleanup, and round-marker advancement until the round-summary OK button is clicked.
+## v2.2.49 changes
+- Fixes human respawn placement: the nested execution callback now uses its bound game instance rather than an undefined `self` reference.
+- Human respawn spaces are highlighted directly on the main board and can be selected by clicking the highlighted hex, just like movement destinations. The existing prompt buttons remain as an accessible fallback.
+- Legal movement destinations and respawn spaces use high-contrast overlays that remain visible on scoring-space artwork.
+- Shrinks the planning board to 76% width and reserves vertical space below the main board for the off-board card areas.
+- Resizes card hit areas to a 12.3% board width × 48% board height footprint, preserving the card-to-tile scale relationship.
+- Retains the last human-submitted planning board as a read-only view during execution.
 
-No AI decision logic or bidding/game rules were otherwise changed.
+No game rules, AI decision-making, bidding behavior, or action ordering were changed.

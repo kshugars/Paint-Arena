@@ -1,9 +1,8 @@
-PAINT ARENA v2.2.48 — GITHUB / RENDER UPLOAD
+PAINT ARENA v2.2.49 — GITHUB / RENDER UPLOAD
 
 1. Extract this ZIP.
 2. Upload the CONTENTS of the extracted folder directly to the GitHub repository root (not as a nested folder).
-3. Keep the application modules, six board setup JSON files, board_artwork/, artwork_geometry/, and game_assets/ together.
-4. Keep game_assets/no_chits/ with all 18 team/position images.
+3. Keep the application modules, board setup JSON files, board_artwork/, artwork_geometry/, and game_assets/ together.
 
 Render Start Command:
 python paint_arena_web_ui_v1.py
