@@ -376,11 +376,18 @@ class PaintArenaGame:
    pass_number+=1
   self.phase="SCORING"
 
- def score_and_cleanup(self):
+ def score_round(self):
   if self.phase!="SCORING": raise RuntimeError("Not in scoring phase")
   rnd=self.round_index+1; awards=self.round_scoring.get(rnd,{})
   sim.score_scoring_spaces(self.players,self.board,set(awards),awards)
   if rnd in self.special_awards: sim.score_special_tracks(self.players,self.special_awards[rnd])
+  self.log("SCORING",None,"Round points calculated; awaiting summary confirmation",round=rnd)
+
+ def score_and_cleanup(self):
+  if self.phase!="SCORING": raise RuntimeError("Not in scoring phase")
+  rnd=self.round_index+1
+  # Cleanup, respawn-zone reset, bid-card discard and round advance happen only
+  # after the user acknowledges the round summary.
   # Killed this round become respawn-ready, but do not re-enter the board now.
   for p in self.players: sim.return_from_respawn(p,self.board,self.occupied())
   # Won bidding cards are discarded; unclaimed cards were returned to deck in finalize.
