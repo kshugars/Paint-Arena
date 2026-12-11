@@ -1,4 +1,4 @@
-"""Local browser UI for Paint Arena human playtest v2.2.50. Uses canonical six-board gameplay/artwork geometry."""
+"""Local browser UI for Paint Arena human playtest v2.2.51. Uses canonical six-board gameplay/artwork geometry."""
 from __future__ import annotations
 import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os
 from collections import Counter
@@ -40,7 +40,7 @@ HTML=r'''<!doctype html>
 *{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial}header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#151d27;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:14px;max-width:1880px;margin:auto}.maincolumn{display:flex;flex-direction:column;gap:12px;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.boardpanel{min-height:0}.phaseboardpanel{min-width:0;overflow:visible}.phaseboardpanel.hidden{display:none}#planboardpanel{margin-top:190px;padding:18px 18px 28px}#planboardview{width:76%;margin:0 auto;overflow:visible}.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.boardwrap{overflow-anchor:none;scroll-margin-top:8px;background:#111923;border-radius:9px;overflow:hidden;min-height:620px;display:flex;align-items:center;justify-content:center}svg{width:100%;height:auto;max-height:88vh}.hex{fill:#253341;stroke:#506174;stroke-width:1.1}.artwork-board .hex{fill:transparent;stroke:transparent}.artwork-board .hex.scoring-red,.artwork-board .hex.scoring-blue,.artwork-board .hex.scoring-green,.artwork-board .hex.scoring-yellow,.artwork-board .hex.barrel{fill:transparent;stroke:transparent}.hex.scoring-red{fill:#74413f}.hex.scoring-blue{fill:#365b83}.hex.scoring-green{fill:#426c53}.hex.scoring-yellow{fill:#79683b}.hex.barrel{fill:#9b6935;stroke:#e0b16a;stroke-width:2}.hex.wall{stroke:#e5e9ef;stroke-width:3}.wallline{stroke:#e5e9ef;stroke-width:20;stroke-linecap:round;pointer-events:none}.hex.valid{stroke:#f4d17e;stroke-width:3;cursor:pointer;filter:drop-shadow(0 0 5px #f4d17e)}.hex.valid:hover{fill:#8a7445}.artwork-board .hex.valid{fill:#fff0a65c!important;stroke:#ffffff!important;stroke-width:7!important;filter:drop-shadow(0 0 7px #fff0a6);cursor:pointer}.artwork-board .hex.valid:hover{fill:#ffffff!important}.artwork-board .hex.respawn-valid{fill:#00e5ff72!important;stroke:#ffffff!important;stroke-width:8!important;filter:drop-shadow(0 0 8px #00e5ff) drop-shadow(0 0 3px #fff);cursor:pointer}.artwork-board .hex.respawn-valid:hover{fill:#ffffff!important;stroke:#00e5ff!important}.destlabel{font-size:10px;fill:#fff;text-anchor:middle;pointer-events:none;font-weight:700}.unit{stroke:#10151d;stroke-width:2}.unitlabel{font-size:23px;font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.actionline{stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 7;filter:drop-shadow(0 0 5px #111);pointer-events:none}.actionlabel{font-size:18px;font-weight:900;fill:#fff;stroke:#111;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.actionlabel.misstext,.grenadeoutcome.misstext{fill:#ff3434}.actionlabel.blockedtext,.grenadeoutcome.blockedtext{fill:#3b82f6}.actionlabel.hittext,.grenadeoutcome.hittext{fill:#65e39a}.plan-intro{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.plan-intro span{font-size:12px;color:var(--muted)}.plan-section-title{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 7px}.plan-card-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.plan-card{border:1px solid var(--line);background:#263445;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:5px;font-size:11px}.plan-card span{color:var(--muted)}.plan-card.depleted{opacity:.35}.plan-unit-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plan-unit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px;background:#1d2b3a;color:var(--text);cursor:pointer}.plan-unit span{font-size:10px;color:var(--muted)}.plan-unit.full{opacity:.5}.plan-action-slots{display:flex;flex-direction:column;gap:7px}.plan-action{border:1px solid var(--line);border-radius:9px;padding:9px;background:#1b2836;cursor:pointer}.plan-action.active{border:2px solid #67d8bb;background:#203b3a}.plan-action-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.plan-action-head span{color:var(--muted)}.plan-action-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.plan-action-controls select{min-width:0;width:100%}@media(max-width:620px){.plan-unit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-action-controls{grid-template-columns:1fr}}.current-turn-highlight{vector-effect:non-scaling-stroke}.abilityring{fill:none;stroke-width:14;pointer-events:none;filter:drop-shadow(0 0 3px #111)}.unit-motion{transform-box:fill-box;transform-origin:center}.shot-particle{stroke:#111923;stroke-width:2;filter:drop-shadow(0 0 4px #fff)}.target-marker{pointer-events:none;filter:drop-shadow(0 0 4px #fff)}.shot-candidate-ring{fill:#8b5cf622;stroke:#ffffff;stroke-width:7;stroke-dasharray:12 8;filter:drop-shadow(0 0 5px #8b5cf6);pointer-events:none}.grenadeoutcome{font-size:13px;font-weight:1000;fill:#fff;stroke:#10151d;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.side{display:flex;flex-direction:column;gap:12px}.execution-card-panel{text-align:center}.execution-card-stack{display:flex;flex-direction:column;align-items:center;gap:8px}.execution-card-stack img:first-child{width:84px;height:84px;object-fit:contain}.execution-card-stack img:last-child{width:180px;max-width:100%;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 4px 14px #0008}.players{display:grid;grid-template-columns:1fr 1fr;gap:8px}.player{background:var(--panel2);border-radius:8px;padding:9px;border-left:4px solid #888}.player strong{display:block}.player .stats{color:var(--muted);font-size:12px}.player.you{outline:1px solid var(--accent)}h2{font-size:15px;margin:0 0 10px}.prompt{border-color:#8b5cf6;background:#211d31}.prompt h2{color:#f5a34b}.promptbody{display:grid;gap:9px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:4px}label{color:var(--muted);font-size:12px}select,input,button{font:inherit;color:var(--text);background:#191827;border:1px solid #74689b;border-radius:7px;padding:8px}button{cursor:pointer;background:#302b49;border-color:#74689b}button.primary{background:#e77d24;border-color:#ffb15e;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.choice{display:flex;justify-content:space-between;align-items:center;background:#253341;padding:8px;border-radius:7px;gap:8px}.choice button{white-space:nowrap}.cardsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actionrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.log{max-height:210px;overflow:auto;font-size:12px;color:var(--muted)}.log div{padding:4px 0;border-bottom:1px solid #2b3744}.statusline{color:var(--muted)}.pill{padding:3px 7px;border-radius:99px;background:#2b3948;font-size:11px}.instructions{color:var(--muted);font-size:12px;margin-top:8px}.hidden{display:none}.unitlist{display:grid;gap:5px}.unititem{display:flex;justify-content:space-between;padding:6px;background:#253341;border-radius:6px;font-size:12px}
 @media(max-width:950px){main{grid-template-columns:1fr}.boardwrap{min-height:440px}.boardpanel{min-height:400px}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}}@media(max-width:600px){main{padding:8px}.side{display:flex}.boardwrap{min-height:360px}header{padding:10px}}
 .setup-arena{position:relative;min-height:700px;border:1px solid #655b80;border-radius:12px;background:#14131f;overflow:hidden;margin-top:10px}
-#setuppreview{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48%;height:72%;max-height:500px;overflow:visible}
+#setuppreview{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:44%;height:62%;max-height:450px;overflow:visible}
 .setup-seats{position:absolute;inset:0;pointer-events:none}
 .setup-seat{position:absolute;width:23%;min-height:150px;transform:translate(-50%,-50%);padding:8px;background:#252438;border:1px solid #655b80;border-left:5px solid #888;border-radius:10px;display:grid;grid-template-columns:42px 1fr;gap:5px 8px;pointer-events:auto;box-shadow:0 4px 14px #0006}
 .setup-seat:nth-child(1){left:13%!important;top:18%!important}.setup-seat:nth-child(2){left:13%!important;top:50%!important}.setup-seat:nth-child(3){left:13%!important;top:82%!important}.setup-seat:nth-child(4){left:87%!important;top:18%!important}.setup-seat:nth-child(5){left:87%!important;top:50%!important}.setup-seat:nth-child(6){left:87%!important;top:82%!important}.setup-seat .team-logo{width:40px;height:40px;object-fit:contain;grid-row:span 2}.setup-seat strong{grid-column:2;align-self:center}.setup-seat .field{grid-column:1/-1}
@@ -84,21 +84,79 @@ button.primary{background:#e77d24;border-color:#ffb15e;color:#fff}
 .prompt{background:#211d31;border-color:#8b5cf6}
 .prompt h2{color:#f5a34b}
 .pill{background:#34304b;color:#f6f2ff}
+
+
+/* v2.2.51: light Paint Arena visual system */
+:root{--bg:#f4f5f7;--panel:#ffffff;--panel2:#f5f7fa;--line:#d8dce3;--text:#222936;--muted:#626d7b;--accent:#e9822b}
+html,body{background:#f4f5f7!important;color:#222936!important}
+header{background:#fff!important;color:#222936!important;border-bottom:2px solid #e9822b!important;box-shadow:0 2px 8px #202a3810}
+.panel{background:#fff!important;border:1px solid #d9dee6!important;box-shadow:0 2px 8px #202a380b}
+.boardwrap,.planboardview{background:#fff!important}
+.setup-arena{background:#fff!important;border:1px solid #e0e4ea!important;min-height:650px}
+.setup-seat{width:19%!important;min-height:0!important;padding:7px!important;gap:5px!important;grid-template-columns:1fr!important;background:#fff!important;border:1px solid #d9dee6!important;border-top:4px solid var(--team)!important;border-radius:9px!important;box-shadow:0 2px 8px #25324718!important}
+.setup-seat:nth-child(1){left:13%!important;top:19%!important}.setup-seat:nth-child(2){left:13%!important;top:50%!important}.setup-seat:nth-child(3){left:13%!important;top:81%!important}
+.setup-seat:nth-child(4){left:87%!important;top:19%!important}.setup-seat:nth-child(5){left:87%!important;top:50%!important}.setup-seat:nth-child(6){left:87%!important;top:81%!important}
+.setup-seat .team-banner{grid-column:1/-1;width:100%;height:34px;object-fit:contain;display:block}
+.seat-switches{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.switch-label{display:flex;align-items:center;gap:3px;font-size:10px;color:#4e5968;cursor:pointer;white-space:nowrap}
+.switch-label input{position:absolute;opacity:0;width:1px;height:1px}
+.switch{position:relative;width:27px;height:15px;border-radius:20px;background:#c7ced8;display:inline-block;transition:background .15s}
+.switch:after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .15s}
+.switch-label input:checked+.switch{background:#159d9b}
+.switch-label input:checked+.switch:after{transform:translateX(12px)}
+.switch-label input:focus-visible+.switch{outline:2px solid #8b5cf6;outline-offset:2px}
+.switch-label input:disabled+.switch{opacity:.35}
+.profile-field{grid-column:1/-1!important;margin-top:2px}
+.profile-field select{width:100%;font-size:10px;padding:4px 5px;background:#f8fafc;color:#293342;border:1px solid #d9dee6}
+.setup-combination-controls{position:absolute!important;left:50%;bottom:10px;transform:translateX(-50%);width:44%;margin:0!important;gap:5px!important;z-index:4}
+.setup-stepper{width:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:2px 0!important;background:transparent!important;border:0!important;border-radius:0!important}
+.setup-stepper strong{font-size:13px;color:#303846!important;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;min-height:28px}
+.setup-stepper button{background:transparent!important;border:0!important;color:#169c9a!important;padding:2px 6px!important;font-size:22px!important}
+.combo-stepper strong img{width:28px;height:28px;object-fit:contain}
+.setup-board-nav strong{color:#313c4a!important}
+.setup-footer{justify-content:center;align-items:end;margin-top:8px;gap:14px}
+.setup-footer .field{min-width:160px}
+.setup-footer input{background:#fff;color:#263140;border:1px solid #cbd3de}
+.start-game{font-size:18px!important;font-weight:800!important;padding:13px 34px!important;min-width:190px;border-radius:10px!important;background:#e9822b!important;border-color:#d66e19!important}
+.player{background:#fff!important;border:1px solid #e1e5eb!important;border-left:5px solid var(--team)!important}
+.player-teamhead{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.player-teamhead img{width:100%;height:38px;object-fit:contain;display:block}
+.player-teamhead strong{font-size:14px;color:#273342}
+.player .stats{color:#596575!important}
+.execution-card-panel{padding:0!important;margin-left:-5px!important}
+.execution-card-stack img:first-child{width:72px!important;height:72px!important}
+.execution-card-stack img:last-child{width:130px!important}
+.boardstage{grid-template-columns:minmax(0,1fr) 140px!important;gap:5px!important}
+.prompt{background:#fff!important;border-color:#d8dce3!important}
+.prompt h2{color:#343e4c!important}
+button{background:#f3f5f8;color:#263342;border-color:#ccd4df}
+button.primary{background:#e9822b!important;color:#fff!important;border-color:#d66e19!important}
+select,input{background:#fff;color:#263342;border-color:#cbd3de}
+.plan-lock-in{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;font-size:17px;font-weight:900;padding:12px 25px;box-shadow:0 3px 14px #1b263b44;white-space:nowrap}
+.summary-team{border:1px solid #e1e5eb;border-radius:9px;padding:7px 9px;margin:7px 0;background:#fff}
+.summary-team-head{display:flex;align-items:center;gap:8px}
+.summary-team-head img{width:min(100%,330px);height:50px;object-fit:contain;flex:1;display:block}
+.summary-team-head strong{flex:1}
+.summary-team-head span{font-weight:800;color:#273342}
+.summary-detail{font-size:11px;color:#566272;margin:3px 0 0 50px;line-height:1.45}
+.wallline{stroke-width:24!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)}.wallline.wall-outline{stroke-width:34!important;filter:none}
+.current-turn-highlight{stroke-width:6!important;filter:drop-shadow(0 0 2px #fff)!important}
+@media(max-width:950px){.setup-seat{width:22%!important}.setup-combination-controls{width:45%!important}.setup-arena{min-height:590px}}
+@media(max-width:650px){.setup-seat{width:24%!important;padding:4px!important}.setup-seat .team-banner{height:28px!important}.switch-label small{display:none}.setup-arena{min-height:540px}.setup-combination-controls{width:50%!important}.boardstage{grid-template-columns:minmax(0,1fr) 100px!important}}
 </style></head><body>
 <header><div><h1>PAINT ARENA <span class="pill">HUMAN PLAYTEST</span></h1><small id="gamesubtitle">Configure players and start a game · Per-team AI difficulty · Keep / Bloom / Whirl / Tree / Funnel / Spark</small></div><div class="row"><button id="newgame" onclick="newGame()">New game / Setup</button><div id="phase" class="statusline">Connecting…</div></div></header>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
-<h2>New game setup</h2><p class="muted">Choose a board, optional movement variant, and which of the six team seats are active. Set each AI team’s difficulty and personality independently. Each active seat can be human- or AI-controlled. An all-AI game runs in spectator mode.</p>
 <input id="boardsetup" type="hidden" value="keep">
-<div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">KEEP</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button><div class="field"><label for="fastermovement">Variant</label><select id="fastermovement"><option value="off" selected>Standard movement</option><option value="on">Faster movement</option></select></div><div class="field"><label for="seed">Random seed</label><input id="seed" type="number" value="20261204"></div></div>
-<div class="row" style="margin:10px 0"><label><input id="autoexec" type="checkbox" checked> Automatically execute one action every 1.5 seconds</label></div>
-<div id="setuparena" class="setup-arena"><svg id="setuppreview" viewBox="0 0 600 500" role="img" aria-label="Selected board setup preview"></svg><div id="setuprows" class="setup-seats"></div></div>
-<div class="setup-combination-controls">
- <div class="setup-stepper"><button onclick="changePlayerCount(-1)" aria-label="Fewer players">◀</button><div><small>PLAYER COUNT</small><strong id="selectedplayercount">2 PLAYERS</strong></div><button onclick="changePlayerCount(1)" aria-label="More players">▶</button></div>
- <div class="setup-stepper"><button onclick="changeCombination(-1)" aria-label="Previous team combination">◀</button><div><small>TEAM COMBINATION</small><strong id="selectedcombination">BLUE + GREEN</strong></div><button onclick="changeCombination(1)" aria-label="Next team combination">▶</button></div>
+<div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">KEEP</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button></div>
+<div id="setuparena" class="setup-arena"><svg id="setuppreview" viewBox="0 0 600 500" role="img" aria-label="Selected board setup preview"></svg><div id="setuprows" class="setup-seats"></div>
+ <div class="setup-combination-controls">
+  <div class="setup-stepper"><button onclick="changePlayerCount(-1)" aria-label="Fewer players">◀</button><strong id="selectedplayercount">2 PLAYERS</strong><button onclick="changePlayerCount(1)" aria-label="More players">▶</button></div>
+  <div class="setup-stepper combo-stepper"><button onclick="changeCombination(-1)" aria-label="Previous team combination">◀</button><strong id="selectedcombination"></strong><button onclick="changeCombination(1)" aria-label="Next team combination">▶</button></div>
+ </div>
 </div>
-<div class="row" style="margin-top:16px"><label><input id="autoexec" type="checkbox" checked> Automatically execute one action every 1.5 seconds</label><button class="primary" onclick="startGame()">Start game</button><span id="setupmsg" class="muted"></span></div>
+<div class="row setup-footer"><div class="field"><label for="seed">Random seed</label><input id="seed" type="number"></div><button class="primary start-game" onclick="startGame()">Start game</button><span id="setupmsg" class="muted"></span></div>
 </section>
-<main id="gameui" class="hidden"><div class="maincolumn"><section class="panel boardpanel"><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><div id="executioncardcontent"><h2 id="executioncardtitle">Action in progress</h2><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div></div><div id="summarycontent" style="display:none"></div></section></div><div class="instructions">During movement, highlighted hexes are legal destinations—click one to move there. During bidding, click a printed value below the board. During planning, fill each active slot on your team board. During execution, use “Resolve next action” when the game pauses.</div></section><section class="panel phaseboardpanel hidden" id="bidboardpanel"><div id="bidboardview" class="bidboardview"></div></section><section class="panel phaseboardpanel hidden" id="planboardpanel"><div id="planboardview" class="planboardview"></div></section></div>
+<main id="gameui" class="hidden"><div class="maincolumn"><section class="panel boardpanel"><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><div id="executioncardcontent"><h2 id="executioncardtitle">Action in progress</h2><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div></div><div id="summarycontent" style="display:none"></div></section></div></section><section class="panel phaseboardpanel hidden" id="bidboardpanel"><div id="bidboardview" class="bidboardview"></div></section><section class="panel phaseboardpanel hidden" id="planboardpanel"><div id="planboardview" class="planboardview"></div></section></div>
 <aside class="side"><section class="panel wide"><h2>Standings & resources</h2><div id="players" class="players"></div></section>
 <section class="panel prompt wide" id="promptpanel"><h2 id="prompttitle">Waiting for game</h2><div id="promptbody" class="promptbody"><span class="muted">The game is starting…</span></div></section>
 <section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div>
@@ -131,11 +189,11 @@ function applyCombination(){
  const chosen=combos[selectedComboIndex];
  for(let i=0;i<allColors.length;i++){
   const color=allColors[i],on=chosen.includes(color),idx=i;
-  const enabled=$('enabled'+idx);if(enabled)enabled.value=on?'on':'off';
+  const enabled=$('enabled'+idx);if(enabled)enabled.checked=on;
   if(enabled)toggleSeat(idx);
  }
  $('selectedplayercount').textContent=`${selectedPlayerCount} PLAYER${selectedPlayerCount===1?'':'S'}`;
- $('selectedcombination').textContent=chosen.map(c=>teamLabel[c]).join(' + ');
+ $('selectedcombination').innerHTML=chosen.map(c=>'<img src="/assets/team_logos/'+(logoName[c]||c)+'.png" alt="'+teamLabel[c]+'" title="'+teamLabel[c]+'">').join('');
 }
 function updateBoardRecommendation(){
  const b=boardName();$('boardsetup').value=b;
@@ -201,36 +259,38 @@ function buildSetupRows(){
  const controls=['human','ai','ai','ai','ai','ai'];
  for(let i=0;i<6;i++){
   let color=allColors[i],ctl=controls[i],prof='random',logo=logoName[color]||color;
-  rows+=`<div class="setup-seat" id="seat-${color}" style="border-left-color:${colors[color]}">
-   <img class="team-logo" src="/assets/team_logos/${logo}.png" alt="${teamLabel[color]} logo">
-   <strong>${teamLabel[color]}</strong>
-   <div class="field"><label>Player</label><select id="enabled${i}" onchange="toggleSeat(${i})"><option value="on">On</option><option value="off" selected>Off</option></select></div>
-   <div class="field"><label>Control</label><select id="control${i}" onchange="toggleProfile(${i})"><option value="human">Human</option><option value="ai" ${ctl==='ai'?'selected':''}>AI</option></select></div>
-   <div class="field"><label>Difficulty</label><select id="difficulty${i}" onchange="updateSeatProfiles(${i})"><option value="easy" selected>Easy</option><option value="hard">Hard</option></select></div>
-   <div class="field" id="profilewrap${i}"><label>AI personality</label><select id="profile${i}">${profileChoices(prof,'easy')}</select></div>
+  rows+=`<div class="setup-seat" id="seat-${color}" style="--team:${colors[color]}">
+   <img class="team-banner" src="/assets/team_banners/${logo}.webp" alt="${teamLabel[color]} team banner">
+   <div class="seat-switches">
+    <label class="switch-label"><input type="checkbox" id="enabled${i}" onchange="toggleSeat(${i})"><span class="switch"></span><small>On</small></label>
+    <label class="switch-label"><input type="checkbox" id="control${i}" ${ctl==='ai'?'checked':''} onchange="toggleProfile(${i})"><span class="switch"></span><small>AI</small></label>
+    <label class="switch-label"><input type="checkbox" id="difficulty${i}" onchange="updateSeatProfiles(${i})"><span class="switch"></span><small>Hard</small></label>
+   </div>
+   <div class="field profile-field" id="profilewrap${i}"><select id="profile${i}">${profileChoices(prof,'easy')}</select></div>
   </div>`;
  }
  root.innerHTML=rows;for(let i=0;i<6;i++)toggleSeat(i);
+ $('seed').value=String(Math.floor(Math.random()*900000000)+100000000);
  updateBoardRecommendation();loadSetupPreview();
 }
-function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,$('difficulty'+i).value);if(![...el.options].some(o=>o.value===old))el.value='random';}
+function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,$('difficulty'+i).checked?'hard':'easy');if(![...el.options].some(o=>o.value===old))el.value='random';}
 function toggleSeat(i){
- let on=$('enabled'+i).value==='on';
+ let on=$('enabled'+i).checked;
  $('seat-'+allColors[i]).style.opacity=on?'1':'.5';
- $('control'+i).disabled=!on;$('difficulty'+i).disabled=!on||$('control'+i).value!=='ai';
- $('profile'+i).disabled=!on||$('control'+i).value!=='ai';
- $('profilewrap'+i).style.opacity=(!on||$('control'+i).value!=='ai')?'.4':'1';
+ $('control'+i).disabled=!on;$('difficulty'+i).disabled=!on||!$('control'+i).checked;
+ $('profile'+i).disabled=!on||!$('control'+i).checked;
+ $('profilewrap'+i).style.opacity=(!on||!$('control'+i).checked)?'.4':'1';
 }
-function toggleProfile(i){let ai=$('control'+i).value==='ai',on=$('enabled'+i).value==='on';$('difficulty'+i).disabled=!ai||!on;$('profile'+i).disabled=!ai||!on;$('profilewrap'+i).style.opacity=ai&&on?'1':'.4';}
+function toggleProfile(i){let ai=$('control'+i).checked,on=$('enabled'+i).checked;$('difficulty'+i).disabled=!ai||!on;$('profile'+i).disabled=!ai||!on;$('profilewrap'+i).style.opacity=ai&&on?'1':'.4';}
 async function startGame(){
  let players=[];
  for(let i=0;i<6;i++){
-  if($('enabled'+i).value!=='on')continue;
-  players.push({color:allColors[i],control:$('control'+i).value,difficulty:$('difficulty'+i).value,profile:$('profile'+i).value});
+  if(!$('enabled'+i).checked)continue;
+  players.push({color:allColors[i],control:$('control'+i).checked?'ai':'human',difficulty:$('difficulty'+i).checked?'hard':'easy',profile:$('profile'+i).value});
  }
  let n=players.length,colorsUsed=players.map(p=>p.color);
  if(n<2||n>6){$('setupmsg').textContent='Turn on between 2 and 6 players.';return;}
- let faster_movement=$('fastermovement').value==='on';
+ let faster_movement=false;
  // Load the selected board's artwork mirror map before the live renderer starts.
  if(!setupLayoutCache[$('boardsetup').value]){
   let previewResponse=await fetch('/api/board-preview?board='+encodeURIComponent($('boardsetup').value),{cache:'no-store'});
@@ -238,7 +298,7 @@ async function startGame(){
   setupLayoutCache[$('boardsetup').value]=await previewResponse.json();
  }
  $('setupmsg').textContent='Starting game…';
- let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:$('boardsetup').value,faster_movement,seed:Number($('seed').value)||20261204,auto_execute:$('autoexec').checked})});
+ let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:$('boardsetup').value,faster_movement,seed:Number($('seed').value)||20261204,auto_execute:true})});
  let j=await r.json();if(!r.ok){$('setupmsg').textContent=j.error||'Could not start game.';return;}
  $('setup').classList.add('hidden');$('gameui').classList.remove('hidden');
  $('gamesubtitle').textContent=players.map(p=>`${teamLabel[p.color]||p.color} ${p.control==='human'?'Human':((p.profile==='random'?'Random':(profileLabels[p.profile]||p.profile.replace(/^ledger_/,'Ledger — '))))}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · '+(faster_movement?' · Faster movement':'');
@@ -257,8 +317,8 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  const Xq=(q,r)=>rawXq(q,r), Yr=(q,r)=>rawYr(q,r);
  const X=x=>x,Y=y=>y;const boardAccent=({bloom:'#f28c28',funnel:'#f28c28',spark:'#8b5cf6',whirl:'#8b5cf6',tree:'#18a6a6',keep:'#18a6a6'})[boardKey]||'#18a6a6';let out=`<image href="${artworkUrl}" x="0" y="0" width="2048" height="2048" preserveAspectRatio="none"/>`+'<defs><marker id="shotArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L7,3 z" fill="#ffffff"/></marker></defs>';const movePrompt=s.prompt&&s.prompt.kind==='move'?s.prompt.data:null;const movePaths=movePrompt?movePrompt.paths:[];const destinations=new Set(movePaths.filter(p=>p.length).map(p=>p[p.length-1].join(',')));const respawnPrompt=s.prompt&&s.prompt.kind==='respawn'?s.prompt.data:null;const respawnCells=new Set((respawnPrompt?.spaces||[]).map(p=>p.join(',')));const grenadePrompt=s.prompt&&s.prompt.kind==='grenade'?s.prompt.data:null;const grenadeCells=new Set((grenadePrompt?.positions||[]).map(p=>p.join(',')));const grenadeChoice=grenadePrompt&&window.grenadePreview?window.grenadePreview:null;for(const [q,r] of cells){let x=X(Xq(q,r)),y=Y(Yr(q,r)),sc=s.board.scoring[`${q},${r}`],bar=s.board.barrels.some(v=>{const [bq,br]=v.split(',').map(Number);return bq===q&&br===r;}),key=`${q},${r}`,valid=destinations.has(key),grenadeValid=grenadeCells.has(key);let respawnValid=respawnCells.has(key);let cl='hex'+(sc?' scoring-'+sc.toLowerCase():'')+(bar?' barrel':'')+((valid||grenadeValid||respawnValid)?' valid':'')+(respawnValid?' respawn-valid':'');let click=valid?` onclick="chooseMoveAt(${q},${r})"`:respawnValid?` onclick="chooseRespawnAt(${q},${r})"`:grenadeValid?` onclick="chooseGrenadeAt(${q},${r})"`:'';out+=`<polygon class="${cl}" data-pos="${key}"${click} points="${Array.from({length:6},(_,i)=>`${x+scale*.99*Math.cos(Math.PI/3*i)},${y+scale*.99*Math.sin(Math.PI/3*i)}`).join(' ')}"><title>${key}${sc?' · scoring '+sc:''}${bar?' · barrel':''}${valid?' · legal destination':''}</title></polygon>`;if(bar){const barrelSize=scale*2.16;out+=`<image class="board-barrel" href="/assets/Barrel.png" x="${x-barrelSize/2}" y="${y-2-barrelSize/2}" width="${barrelSize}" height="${barrelSize}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;}}
  // Draw fixed wall edges between neighboring hexes.
- for(const edge of (s.board.walls||[])){let a=edge[0],b=edge[1],ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));let mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line class="wallline" style="stroke:${boardAccent}" x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50-2}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50-2}"/>`;}
-  for(const item of (s.board.perimeter_walls||[])){const [q,r]=item[0];let edge=Number(item[1])%6;if(boardKey==='spark')edge=(edge+3)%6;const cx=X(rawXq(q,r)),cy=Y(rawYr(q,r)),ang=i=>Math.PI/3*i;const x1=cx+scale*.99*Math.cos(ang(edge)),y1=cy+scale*.99*Math.sin(ang(edge)),x2=cx+scale*.99*Math.cos(ang((edge+1)%6)),y2=cy+scale*.99*Math.sin(ang((edge+1)%6));out+=`<line class="wallline" style="stroke:${boardAccent}" x1="${x1}" y1="${y1-2}" x2="${x2}" y2="${y2-2}"/>`; }
+ for(const edge of (s.board.walls||[])){let a=edge[0],b=edge[1],ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));let mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line class="wallline wall-outline" style="stroke:#fff;stroke-width:32" x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50-2}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50-2}"/><line class="wallline" style="stroke:${boardAccent}" x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50-2}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50-2}"/>`;}
+  for(const item of (s.board.perimeter_walls||[])){const [q,r]=item[0];let edge=Number(item[1])%6;if(boardKey==='spark')edge=(edge+3)%6;const cx=X(rawXq(q,r)),cy=Y(rawYr(q,r)),ang=i=>Math.PI/3*i;const x1=cx+scale*.99*Math.cos(ang(edge)),y1=cy+scale*.99*Math.sin(ang(edge)),x2=cx+scale*.99*Math.cos(ang((edge+1)%6)),y2=cy+scale*.99*Math.sin(ang((edge+1)%6));out+=`<line class="wallline wall-outline" style="stroke:#fff;stroke-width:32" x1="${x1}" y1="${y1-2}" x2="${x2}" y2="${y2-2}"/><line class="wallline" style="stroke:${boardAccent}" x1="${x1}" y1="${y1-2}" x2="${x2}" y2="${y2-2}"/>`; }
  // Live unit tiles are cropped to the finished 1-inch chit (bleed removed).
  // Unit clicks are enabled only when a current game prompt needs a unit choice.
  const shotPrompt=s.prompt&&s.prompt.kind==='shot'?s.prompt.data:null;
@@ -369,15 +429,20 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  const turnNodes=[[1381,352],[1623,352],[1861,352],[1861,603],[1861,787],[1861,987],[1861,1199],[1861,1399]];
  const turnIndex=Math.max(0,Math.min(7,Number(s.round_index)||0));
  const [turnX,turnY]=turnNodes[turnIndex];
- out+=`<rect class="current-turn-highlight" x="${turnX-54}" y="${turnY-54}" width="108" height="108" rx="8" fill="none" stroke="${boardAccent}" stroke-width="6" pointer-events="none" style="filter:drop-shadow(0 0 5px #fff)"/>`;
+ out+=`<rect x="${turnX-58}" y="${turnY-58}" width="116" height="116" rx="9" fill="none" stroke="#fff" stroke-width="12" pointer-events="none"/><rect class="current-turn-highlight" x="${turnX-54}" y="${turnY-54}" width="108" height="108" rx="7" fill="none" stroke="${boardAccent}" stroke-width="6" pointer-events="none"/>`;
  const renderKey=JSON.stringify({phase:s.phase,round:s.round_index,players:s.players.map(p=>[p.name,p.units.map(u=>[u.number,u.position,u.ability]),p.respawn_zone]),board:s.board,visual:s.visual,prompt:s.prompt});
  if(svg.dataset.renderKey!==renderKey){svg.innerHTML=out;svg.dataset.renderKey=renderKey;}
 }
-function renderPlayers(s){$('players').innerHTML=s.players.map(p=>`<div class="player ${p.name==='You'?'you':''}" style="border-left-color:${colors[p.color]}"><strong>${esc(teamLabel[p.color]||p.color.toUpperCase())} · ${esc(p.name)}</strong><div class="stats">${esc(p.profile||'Human')}<br>${p.points} VP · ${p.energy} energy<br>K/R/A ${p.kill_track}/${p.respawn_track}/${p.ability_track}</div></div>`).join('');}
+function renderPlayers(s){$('players').innerHTML=s.players.map(p=>`<div class="player ${p.name==='You'?'you':''}" style="--team:${colors[p.color]}"><div class="player-teamhead"><img src="/assets/team_banners/${logoName[p.color]||p.color}.webp" alt="${teamLabel[p.color]} team banner"></div><div class="stats">${esc(p.name)} · ${esc(p.profile||'Human')}<br>${p.points} VP · ${p.energy} energy<br>K/R/A ${p.kill_track}/${p.respawn_track}/${p.ability_track}</div></div>`).join('');}
 async function answer(data){let r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)alert(j.error||'Could not submit choice');poll();}
 function field(label,html){return `<div class="field"><label>${label}</label>${html}</div>`}
-function renderPrompt(p){let signature=p?JSON.stringify(p):'__no_prompt__';if(signature===renderedPromptSignature)return;renderedPromptSignature=signature;let box=$('promptbody');$('prompttitle').textContent=p?p.title:'Waiting for game';const cardPanel=$('executioncardpanel');if(p&&(p.kind==='round_summary'||p.kind==='game_summary')){box.parentElement.style.display='none';cardPanel.style.display='block';$('executioncardcontent').style.display='none';$('summarycontent').style.display='block';$('summarycontent').innerHTML=`<h2>${p.kind==='round_summary'?'Round summary':'Game summary'}</h2><div class="summary-inline">${p.kind==='round_summary'?`<h3>Round ${p.data.round} scoring</h3>${p.data.standings.map(x=>`<div class="choice"><b>${esc(x.player)}</b><span>${x.round_points>=0?'+':''}${x.round_points} VP · ${x.points} total</span></div>`).join('')}`:`<h3>Game complete</h3>${p.data.standings.map((x,i)=>`<div class="choice"><b>${i===0?'🏆 ':''}${esc(x.player)}</b><span>${x.points} VP · ${x.energy} energy</span></div>`).join('')}<div class="muted">${esc(p.data.result)}</div>`}<button class="primary" onclick="answer({yes:true})">OK</button></div>`;return;}else{$('summarycontent').style.display='none';$('executioncardcontent').style.display='block';box.parentElement.style.display='';if(cardPanel&&p?.kind!=='step'&&p?.kind!=='round_summary'&&p?.kind!=='game_summary'&&state?.phase!=='EXECUTION')cardPanel.style.display='none';}if(!p){box.innerHTML='<span class="muted">Game is processing…</span>';return;}let d=p.data||{};let html='';
- if(p.kind==='bid'){html=`<div class="bid-hint">Click a numbered space on the bidding boards to place your bid. Your team logo marks the selected value. Cards available in each slot are displayed beneath it.</div><div class="muted">Energy available: ${d.energy} · Higher bids are required to take occupied slots.</div>`;}else if(p.kind==='plan'){html=`<div class="plan-intro"><b>Build your action plan</b><span>Click a unit square to choose a unit. Click the card area above or below it to choose an action card. Fill ${d.action_count} slots, then lock in your plan on the planning board.</span></div><div id="planstatus" class="plan-status">Select a unit and card for each active slot.</div><button class="primary plan-submit" onclick="submitPlan()">Lock in plan</button>`;}
+function summaryTeamRow(x,gameEnd,winner=false){
+ const logo=logoName[x.color]||x.color||'blue',name=teamLabel[x.color]||x.color||'Team',b=x.breakdown||{};
+ const detail=`Red ${b.red||0} · Green ${b.green||0} · Blue ${b.blue||0} · Energy ${b.energy||0} · Kill ${b.kill||0} · Respawn ${b.respawn||0} · Ability ${b.ability||0}`;
+ return `<div class="summary-team"><div class="summary-team-head"><img src="/assets/team_banners/${logo}.webp" alt="${name} team banner">${winner?'<b>🏆</b>':''}<span>${gameEnd?x.points:(x.round_points>=0?'+':'')+x.round_points} VP</span></div><div class="summary-detail">${detail}</div></div>`;
+}
+function renderPrompt(p){let signature=p?JSON.stringify(p):'__no_prompt__';if(signature===renderedPromptSignature)return;renderedPromptSignature=signature;let box=$('promptbody');$('prompttitle').textContent=p?p.title:'Waiting for game';const cardPanel=$('executioncardpanel');if(p&&(p.kind==='round_summary'||p.kind==='game_summary')){box.parentElement.style.display='none';cardPanel.style.display='block';$('executioncardcontent').style.display='none';$('summarycontent').style.display='block';$('summarycontent').innerHTML=`<h2>${p.kind==='round_summary'?'Round summary':'Game summary'}</h2><div class="summary-inline">${p.kind==='round_summary'?`<h3>Round ${p.data.round} scoring</h3>${p.data.standings.map(x=>summaryTeamRow(x,false)).join('')}`:`<h3>Game complete</h3>${p.data.standings.map((x,i)=>summaryTeamRow(x,true,i===0)).join('')}<div class="muted">${esc(p.data.result)}</div>`}<button class="primary" onclick="answer({yes:true})">OK</button></div>`;return;}else{$('summarycontent').style.display='none';$('executioncardcontent').style.display='block';box.parentElement.style.display='';if(cardPanel&&p?.kind!=='step'&&p?.kind!=='round_summary'&&p?.kind!=='game_summary'&&state?.phase!=='EXECUTION')cardPanel.style.display='none';}if(!p){box.innerHTML='<span class="muted">Game is processing…</span>';return;}let d=p.data||{};let html='';
+ if(p.kind==='bid'){html=`<div class="bid-hint">Click a numbered space on the bidding boards to place your bid. Your team logo marks the selected value. Cards available in each slot are displayed beneath it.</div><div class="muted">Energy available: ${d.energy} · Higher bids are required to take occupied slots.</div>`;}else if(p.kind==='plan'){html=`<div class="plan-intro"><b>Build your action plan</b><span>Click a unit square to choose a unit. Click the card area above or below it to choose an action card. Fill ${d.action_count} slots, then lock in your plan on the planning board.</span></div><div id="planstatus" class="plan-status">Select a unit and card for each active slot.</div>`;}
  else if(p.kind==='respawn'){html=`<div class="muted">Click one of the bright cyan highlighted starting spaces on the board to place Unit ${d.unit}. Occupied spaces are unavailable. You can also use a button below.</div><div class="unitlist">${d.spaces.map((pos,i)=>`<div class="choice"><span>Starting space ${i+1} · (${pos[0]}, ${pos[1]})</span><button class="primary" onclick="answer({position:[${pos[0]},${pos[1]}]})">Respawn here</button></div>`).join('')}</div>`;}
  else if(p.kind==='move'){let maxLen=Math.max(0,...d.paths.map(x=>x.length));let legalPaths=d.paths.map((path,index)=>({path,index})).filter(x=>x.path.length===maxLen);let dests=new Map();legalPaths.forEach(({path,index:i})=>{let key=path.length?path[path.length-1].join(','):'stay';if(!dests.has(key))dests.set(key,{path,index:i,count:0});dests.get(key).count++;});html=`<div class="muted">${esc(d.card)} · Unit ${d.unit} · ${legalPaths.length} maximum-distance paths</div><div class="muted">Click a highlighted destination on the board. You can also choose it here.</div><div class="unitlist">${[...dests.entries()].map(([key,v])=>`<div class="choice"><span>${v.path.length?`(${v.path[v.path.length-1].join(', ')}) · ${v.path.length} step${v.path.length===1?'':'s'}`:'Stay in place'}${v.count>1?` · ${v.count} routes`:''}</span><button onclick="answer({choice:${v.index}})">Choose</button></div>`).join('')}</div>`;}
  else if(p.kind==='shot'){html=`<div class="muted">Click a highlighted enemy unit on the board, or use the target list. Estimated hit chance is shown.</div><div class="unitlist">${d.targets.map((t,i)=>`<div class="choice"><span>${esc(t.player)} U${t.unit} (${t.pos.join(',')}) · ${Math.round(t.chance*100)}%${t.cover?' · cover':''}</span><button onclick="answer({choice:${i}})">Target</button></div>`).join('')}</div>`;}
@@ -477,6 +542,8 @@ function renderPlanBoard(s){
   const cy=row===0?topCardY:bottomCardY;
   html+=`<button class="plan-slot card-slot ${active?'':'inactive'} ${cardSrc?'':'empty'}" data-label="Card ${i+1}" style="left:${x/2999*100}%;top:${cy/1199*100}%" ${readonly?'disabled':''} onclick="openPlanPicker(${i},'card')" title="Choose card for action ${i+1}">${cardSrc?`<img src="${cardSrc}" alt="${esc(a.card)}">`:''}</button>`;
  }
+ const filled=window.planAssignments.slice(0,window.planCount).every(a=>a&&a.card&&a.unit!==null&&a.unit!==undefined);
+ if(planningPrompt&&filled)html+=`<button class="primary plan-lock-in" onclick="submitPlan()">Lock in plan</button>`;
  host.innerHTML=html;host.classList.remove('hidden');
 }
 function openPlanPicker(index,kind){
@@ -504,7 +571,7 @@ function submitGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);ans
 let lastRenderedPhase=null;
 function render(s){const previousPhase=lastRenderedPhase;lastRenderedPhase=s.phase;
  const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){$('executioncardtitle').textContent=s.execution_card.card_label||`${s.execution_card.player||''} · Unit ${s.execution_card.unit||''}`;$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');}
-async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('setupmsg').textContent='Ready for a new game.';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
+async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='Ready for a new game.';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
  async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('State request failed: HTTP '+r.status);let data=await r.json();try{render(data);}catch(e){console.error('Paint Arena UI render error:',e);$('phase').textContent='UI render error';$('prompttitle').textContent='Browser display error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(String(e&&e.stack||e))+'</pre>';}}catch(e){console.error('Paint Arena polling error:',e);$('phase').textContent='Server disconnected';$('prompttitle').textContent='Connection error';$('promptbody').textContent=String(e&&e.message||e);}finally{pollInFlight=false;}}
 setInterval(poll,250);poll();
 </script></body></html>'''
@@ -883,13 +950,17 @@ def game_worker(config,seed,generation):
      for uu in pp.units: uu.position=planning_positions[(pp.name,uu.number)]
    with B.cv:
     B.planning_positions=None; B.cv.notify_all()
-   game.start_execution();game.execute_round_actions();before_scores={p.name:p.points for p in players};game.score_round()
+   game.start_execution();game.execute_round_actions();before_scores={p.name:p.points for p in players};before_sources={p.name:dict(p.score_by_source) for p in players};game.score_round()
+   def score_breakdown(player):
+    now=player.score_by_source;before=before_sources[player.name]
+    delta=lambda key:now.get(key,0)-before.get(key,0)
+    return {'red':delta('red_scoring_space'),'green':delta('green_scoring_space'),'blue':delta('blue_scoring_space'),'energy':delta('special_energy'),'kill':delta('special_kill'),'respawn':delta('special_respawn'),'ability':delta('special_ability')}
    with B.cv: B.visual=None; B.cv.notify_all()
-   B.log_path=game_log_path;save_configured_log(game,seed,B.log_path,board_name,game_id);summary=[{'player':p.name,'round_points':p.points-before_scores[p.name],'points':p.points} for p in game.standings()];summary_answer=B.ask('round_summary','Round scoring summary',{'round':game.round_index,'standings':summary});
+   B.log_path=game_log_path;save_configured_log(game,seed,B.log_path,board_name,game_id);summary=[{'player':p.name,'color':p.color,'round_points':p.points-before_scores[p.name],'points':p.points,'breakdown':score_breakdown(p)} for p in game.standings()];summary_answer=B.ask('round_summary','Round scoring summary',{'round':game.round_index,'standings':summary});
    if not summary_answer.get('yes',False): break
    game.score_and_cleanup()
    if game.game_over:
-    standings=[{'player':p.name,'points':p.points,'energy':p.energy} for p in game.standings()]
+    standings=[{'player':p.name,'color':p.color,'points':p.points,'energy':p.energy,'breakdown':{'red':p.score_by_source.get('red_scoring_space',0),'green':p.score_by_source.get('green_scoring_space',0),'blue':p.score_by_source.get('blue_scoring_space',0),'energy':p.score_by_source.get('special_energy',0),'kill':p.score_by_source.get('special_kill',0),'respawn':p.score_by_source.get('special_respawn',0),'ability':p.score_by_source.get('special_ability',0)}} for p in game.standings()]
     B.ask('game_summary','Game end summary',{'standings':standings,'result':('Winner: '+game.winner().name if game.winner() else 'Tie game')})
     break
    # Round summary already provided the continue/stop decision.
@@ -936,7 +1007,7 @@ class Handler(BaseHTTPRequestHandler):
     data=(HERE/'board_artwork'/name).read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=3600');self.end_headers();self.wfile.write(data)
   elif path.startswith('/assets/'):
    rel=path[len('/assets/'):]
-   if '..' in rel or not rel.startswith(('team_logos/','unit_chits/','dice/','cards/','tiles/','bidboards/','planning_boards/','no_chits/')) and rel not in ('grenade_token.png','target_marker.png','Barrel.png','startplayer.png'):
+   if '..' in rel or not rel.startswith(('team_logos/','team_banners/','unit_chits/','dice/','cards/','tiles/','bidboards/','planning_boards/','no_chits/')) and rel not in ('grenade_token.png','target_marker.png','Barrel.png','startplayer.png'):
     self._json({'error':'Not found'},404)
    else:
     asset=HERE/'game_assets'/rel

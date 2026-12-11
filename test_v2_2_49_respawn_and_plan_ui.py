@@ -80,4 +80,4 @@ def test_all_six_startup_boards_have_recommended_player_combinations():
     assert "whirl:{2:" in UI and ",3:" in UI
     assert "tree:{2:" in UI
     assert "const allColors=['blue','red','white','orange','yellow','green']" in UI
-    assert 'src="/assets/team_logos/${logo}.png"' in UI
+    assert 'src="/assets/team_banners/${logo}.webp"' in UI
