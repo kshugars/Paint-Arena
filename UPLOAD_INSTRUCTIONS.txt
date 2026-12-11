@@ -1,4 +1,4 @@
-PAINT ARENA v2.2.52 — GITHUB / RENDER UPLOAD
+PAINT ARENA v2.2.53 — GITHUB / RENDER UPLOAD
 
 1. Extract this ZIP.
 2. Upload the CONTENTS of the extracted folder directly to the GitHub repository root (not as a nested folder).
