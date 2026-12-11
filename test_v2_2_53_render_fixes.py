@@ -11,10 +11,10 @@ def test_removed_execution_card_heading_is_guarded():
 
 def test_execution_standings_use_bidding_slot_order():
     source = APP.read_text(encoding="utf-8")
-    assert "execution_order=list(getattr(g,'execution_order',[])) if g.phase=='EXECUTION' else []" in source
+    assert "execution_order=list(getattr(g,'execution_order',[])) if g.phase in ('PLANNING','EXECUTION') else []" in source
     assert "'execution_order':[p.name for p in execution_order]" in source
     assert "p.name===s.execution_current?'active-turn':''" in source
-    assert "class=\"turn-arrow\"" in source
+    assert "class=\"turn-arrow\"" not in source
 
 
 def test_bid_board_instruction_paragraph_removed():

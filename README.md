@@ -1,18 +1,13 @@
-# Paint Arena v2.2.53
+# Paint Arena v2.2.55
 
-Root-level web playtest application for Render.
+Upload the contents of this ZIP to the GitHub repository root.
 
-## Render start command
-`python paint_arena_web_ui_v1.py`
+Render start command:
 
-Upload the contents of this ZIP directly to the GitHub repository root.
+```bash
+python paint_arena_web_ui_v1.py
+```
 
-## v2.2.53 fixes
-- Fixed browser render crash caused by writing to the removed execution-card title element.
-- Tightened setup screen spacing: team panels closer, selectors and arrows more compact.
-- Removed the instructional paragraph above the bidding board.
-- Tightened main, bidding, and planning board panel framing. The planning area gains vertical room for the card slots without widening.
-- Standings are a single vertical column with complete, full-width team banners and no color-name label.
-- After bidding, standings follow bidding-slot execution order. During execution, an arrow identifies the team whose action is currently resolving.
+The in-app **Game instructions** button opens book pages 5–11 only.
 
-No game rules, AI strategy, scoring values, or board geometry were changed.
+See `RELEASE_NOTES_V2_2_55.md`.

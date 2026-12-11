@@ -36,7 +36,7 @@ def test_score_summary_has_category_and_track_breakdown():
 def test_app_uses_light_theme_and_white_wall_outlines():
     assert "--bg:#f4f5f7" in UI
     assert "wall-outline" in UI
-    assert 'stroke="#fff" stroke-width="12"' in UI
+    assert 'stroke="#fff" stroke-width="16"' in UI
 
 
 def test_team_banners_are_used_in_setup_standings_and_summaries():

@@ -35,7 +35,7 @@ def test_main_board_is_square_and_dice_render_below_execution_card():
     assert "renderExecutionDice(s);" in UI
     assert "SHOT DICE" not in UI
     assert "class=\"execution-dice\"" in UI
-    assert ".execution-dice img{width:100%;max-width:42px;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid #202632" in UI
+    assert ".execution-dice img{width:100%;max-width:52px;aspect-ratio:1;object-fit:contain;background:#fff;border:0" in UI
 
 
 def test_popups_dropdowns_and_summary_banners_use_light_full_width_style():
@@ -44,7 +44,7 @@ def test_popups_dropdowns_and_summary_banners_use_light_full_width_style():
         ".plan-pick{background:#f7f9fb!important;color:#263342!important",
         "select option{background:#fff;color:#263342}",
         ".summary-team-head{display:flex;flex-direction:column",
-        ".summary-team-head img{width:100%!important;height:48px!important;object-fit:cover!important",
+        ".summary-team-head img{width:100%!important;height:34px!important;object-fit:cover!important",
         ".summary-detail{font-size:11px;color:#566272;margin:0!important",
     ]:
         assert fragment in UI
