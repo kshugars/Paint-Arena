@@ -1,0 +1,876 @@
+{
+  "version": "2.2.50",
+  "file_count": 174,
+  "files": [
+    {
+      "path": "README.md",
+      "size": 792,
+      "sha256": "a88261acb3f313c5387644d694994120fccd0e4eab0e318766d5f2253966f7fc"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_44.md",
+      "size": 1667,
+      "sha256": "c4459d2c225c171b65801d95c96217f07a6355b6c2dd7300bd044cbd0849e15b"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_48.md",
+      "size": 2003,
+      "sha256": "86292cd06b90ffbe80c675e316433de8d5acc7e6aee2e0cd5552a8ab7fc377ca"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_49.md",
+      "size": 1640,
+      "sha256": "b11e8765c04841d7a814c168f7b868f9c24386f1fcd32785a289a8da9e631aff"
+    },
+    {
+      "path": "RELEASE_NOTES_V2_2_50.md",
+      "size": 1471,
+      "sha256": "853192939bb39cc80673699132fc1aff85d01f892e6f313b2af4a26c72b66690"
+    },
+    {
+      "path": "UPLOAD_INSTRUCTIONS.txt",
+      "size": 359,
+      "sha256": "dc73f9d2dda6180f94d20ca2ff3d3a80713bbd3d6725ea6cc17737c58dd5a2b6"
+    },
+    {
+      "path": "artwork_geometry/keep_board2_wall_geometry_v4.json",
+      "size": 20009,
+      "sha256": "6b2afd0a8109c9c4b27693b68aab3f5fabf15858750d706ca2c7f4d889b0947c"
+    },
+    {
+      "path": "bloom_board_setup_v1.json",
+      "size": 43703,
+      "sha256": "129ae1eddf5f602a0100df11f9eaa0de1cca94c4852f43dd2ba80708d19e8b66"
+    },
+    {
+      "path": "board_artwork/board1.webp",
+      "size": 450108,
+      "sha256": "2492191535d452d7ddeaf90347043858c48fc67cc50bb2d3e3f496003ab1997d"
+    },
+    {
+      "path": "board_artwork/board2.webp",
+      "size": 457024,
+      "sha256": "034a8a1acbbe3eedacf5b9d0ac53efe679366ff8aac451a2b6952b5d9197daf7"
+    },
+    {
+      "path": "funnel_board_setup_v1.json",
+      "size": 43437,
+      "sha256": "e6072778ef69eafac12af3db0aa2c3c73f8343f2af636112890ea585cd8e4578"
+    },
+    {
+      "path": "game_assets/Barrel.png",
+      "size": 20909,
+      "sha256": "3403b8d88c5170212ffcb9cb97e46ed6c95cc55a991f823f89eac88ccda356ab"
+    },
+    {
+      "path": "game_assets/bidboards/board1_back.webp",
+      "size": 678910,
+      "sha256": "ec3d44650ccef368cdc12b770b03ce33db46560dcc9351d2ae2bd2dcc780650a"
+    },
+    {
+      "path": "game_assets/bidboards/board1_front.webp",
+      "size": 674252,
+      "sha256": "d260867328f2041df67961298e60ae4e3c12d023949eb647ee0039707d7d8d11"
+    },
+    {
+      "path": "game_assets/bidboards/board2_back.webp",
+      "size": 576604,
+      "sha256": "1c2b21c6b4e1e45766a151752dcb38b925f52e3db02e7b2b4985fb05fcfedb27"
+    },
+    {
+      "path": "game_assets/bidboards/board2_front.webp",
+      "size": 544952,
+      "sha256": "791f04965d3cfb6375c0321522f03042e18194c48d211dafe0c6b4bdd86ef0e1"
+    },
+    {
+      "path": "game_assets/cards/bid_ability_accuracy.webp",
+      "size": 107368,
+      "sha256": "a0b700d25547d25f96d03607b9ea59844d2be6b344e355d2795189743b16aee1"
+    },
+    {
+      "path": "game_assets/cards/bid_ability_dodge.webp",
+      "size": 119702,
+      "sha256": "0313bc5d490dc01fe886ab85e288e5e3ccb70271b60759068871724c74f3a24e"
+    },
+    {
+      "path": "game_assets/cards/bid_ability_fast.webp",
+      "size": 101918,
+      "sha256": "cbf7d18504bcc9acc4a0c96091e4cc63b50bd22f6c5036820327735e228bb472"
+    },
+    {
+      "path": "game_assets/cards/bid_ability_smart.webp",
+      "size": 116264,
+      "sha256": "d0c78e1b00cce41d7633e1485ff0fed9d3d1b5a977a98bc06574ffbe54acc032"
+    },
+    {
+      "path": "game_assets/cards/bid_ability_sneaky.webp",
+      "size": 108128,
+      "sha256": "5bd547a379bd1d0883b113068ba1e5381550cb2db67295b9c782c452ef3a4199"
+    },
+    {
+      "path": "game_assets/cards/bid_ability_stamina.webp",
+      "size": 109976,
+      "sha256": "a42fbc65cc2f025b42a270cfffbdddec4d552f134ae8aca6de2b7c8ddcc3748c"
+    },
+    {
+      "path": "game_assets/cards/bid_dive.webp",
+      "size": 109980,
+      "sha256": "e8b66c44a86c7311f04f1bb5e23994db3e1dedbd28bc619ee249dabce8cd4446"
+    },
+    {
+      "path": "game_assets/cards/bid_flag.webp",
+      "size": 103862,
+      "sha256": "5acaff8093ee26c91b7d45bbcf1f617c29c289a60514450d414540bb42182ea5"
+    },
+    {
+      "path": "game_assets/cards/bid_grenade.webp",
+      "size": 118454,
+      "sha256": "35199d61aa47c66a124260be5406f0b05e7297cc5e502c45bd9d6c8e951f988e"
+    },
+    {
+      "path": "game_assets/cards/bid_move_and_shoot.webp",
+      "size": 123252,
+      "sha256": "cae8aeaed2f3e67593c026ac1f901536f1341a7e60ce762620d5ec90a2e220c2"
+    },
+    {
+      "path": "game_assets/cards/bid_quick_shot.webp",
+      "size": 138010,
+      "sha256": "bce5a1e466c043cb6b24f707aadefd5df3c638b74359914718612ec91241f70b"
+    },
+    {
+      "path": "game_assets/cards/bid_run.webp",
+      "size": 110012,
+      "sha256": "742d45b0c21d522e13d2aff59fa2bb259e65093c3e91bd8a192050e8ac99e46b"
+    },
+    {
+      "path": "game_assets/cards/bid_shoot.webp",
+      "size": 109964,
+      "sha256": "ddf7c4559409dd56669d7e8d2938ed024e2f13ad019693fbbfa0860fa64c8b50"
+    },
+    {
+      "path": "game_assets/cards/bid_shoot_and_move.webp",
+      "size": 128422,
+      "sha256": "a8e61c247364a448dd2d9fa837917645f081ec960bc31a419f3796fca3d006c8"
+    },
+    {
+      "path": "game_assets/cards/bid_step.webp",
+      "size": 112146,
+      "sha256": "4698e0e08ec7f73c25ff8a3ec546cd3e86d03a3ee378e8893500ef8803cfebd0"
+    },
+    {
+      "path": "game_assets/cards/bid_think.webp",
+      "size": 114112,
+      "sha256": "8752ff0c29f5fd3cedbd21c41d52ecb61a86921e4d4bef489f261201d9dfda8d"
+    },
+    {
+      "path": "game_assets/cards/hand_blue_rest.webp",
+      "size": 91316,
+      "sha256": "f663fa21f2ead4d3bd68d7676992c8ca978217cb8b0ab9570ae4d8eea2d1a680"
+    },
+    {
+      "path": "game_assets/cards/hand_blue_run.webp",
+      "size": 104326,
+      "sha256": "d2e34a8ff5932bb52dc880d75ecbb80565e42995a9cc9333862356671e09556d"
+    },
+    {
+      "path": "game_assets/cards/hand_blue_shoot.webp",
+      "size": 103372,
+      "sha256": "401de4fd3f3d432af5c9c6077284311c4f87365728440b10fb7d333e375c08d7"
+    },
+    {
+      "path": "game_assets/cards/hand_blue_step.webp",
+      "size": 101242,
+      "sha256": "87b249cf5d42d9e778e23db0f31acb37b6e295220baf9b0a20cf1afb5d95d238"
+    },
+    {
+      "path": "game_assets/cards/hand_blue_walk.webp",
+      "size": 108448,
+      "sha256": "1308cda21be85930988a99e2a292af50e2a1fcf0e22a78a5b5eecfddcd16da6f"
+    },
+    {
+      "path": "game_assets/cards/hand_brown_rest.webp",
+      "size": 104848,
+      "sha256": "0e72d574d8249fbc3b523fd52f3c7d64edd75435ac03e1333e5aa4a5df8f1980"
+    },
+    {
+      "path": "game_assets/cards/hand_brown_run.webp",
+      "size": 110576,
+      "sha256": "3aa12998470acff44d98feed40f0c89f6101a707ccae13380c07e843d518e0ef"
+    },
+    {
+      "path": "game_assets/cards/hand_brown_shoot.webp",
+      "size": 112546,
+      "sha256": "3a4ade81ab26388d07bccc0aff743734d00c9b4e440a55fa36910b2b4283ffe1"
+    },
+    {
+      "path": "game_assets/cards/hand_brown_step.webp",
+      "size": 112020,
+      "sha256": "3a06ef865ec29bbfbedf34a1c12002db82a63ee03ae45702b2248d3a51044efb"
+    },
+    {
+      "path": "game_assets/cards/hand_brown_walk.webp",
+      "size": 115946,
+      "sha256": "90ee22ec26a337605f3ae2aa7e3847623457b72c898b359d3cb3ea7e3e6f0325"
+    },
+    {
+      "path": "game_assets/cards/hand_green_rest.webp",
+      "size": 104432,
+      "sha256": "b49dec9b0db3f46f6220f37b9ea9a1eba1c92d1e9f0a1a89ae5b8b55a081f9bd"
+    },
+    {
+      "path": "game_assets/cards/hand_green_run.webp",
+      "size": 115016,
+      "sha256": "6409f7080ab2a0759a71d3f202caf12aff376d57a9402b9492b2655bc1ab7710"
+    },
+    {
+      "path": "game_assets/cards/hand_green_shoot.webp",
+      "size": 112398,
+      "sha256": "7692c7ddb2e30347eda986facfa4763c5dd0108a5d9202049e0fe6f8b23e5b87"
+    },
+    {
+      "path": "game_assets/cards/hand_green_step.webp",
+      "size": 115106,
+      "sha256": "ab6393f4501a93eac49cb40d24b3a14facd97c7151b00b886c3c96d31361a209"
+    },
+    {
+      "path": "game_assets/cards/hand_green_walk.webp",
+      "size": 119448,
+      "sha256": "1b2b743f3ca24ffcc5292c39122abcccd88f7067e0b307624e1f2740286da998"
+    },
+    {
+      "path": "game_assets/cards/hand_red_rest.webp",
+      "size": 105190,
+      "sha256": "3613b661d072288b4b9fd6fed63378047231282002a0847b4fdbba048563c580"
+    },
+    {
+      "path": "game_assets/cards/hand_red_run.webp",
+      "size": 111576,
+      "sha256": "e0de1edc671f1c643694eb369e42b052ddc8884f07eb749040ef840d1d6a769e"
+    },
+    {
+      "path": "game_assets/cards/hand_red_shoot.webp",
+      "size": 111014,
+      "sha256": "d3171776424c143dab0d208f77fdfe1bfb2e0289bc7d4d1fd720ce23247c9b47"
+    },
+    {
+      "path": "game_assets/cards/hand_red_step.webp",
+      "size": 110128,
+      "sha256": "cd74a949fe75bffaf3aa77504caf4e36a8a38ab02c6d80a663efe0114160c000"
+    },
+    {
+      "path": "game_assets/cards/hand_red_walk.webp",
+      "size": 116514,
+      "sha256": "a25618dfd37b24e9f6d23725bed48b07cb37f33908c11a339efd2857a0f4a9b3"
+    },
+    {
+      "path": "game_assets/cards/hand_tan_rest.webp",
+      "size": 99578,
+      "sha256": "67e9b0ebb5b16e445bca990486ec36689bd23a186d516bcfd5627b7b12a1b40d"
+    },
+    {
+      "path": "game_assets/cards/hand_tan_run.webp",
+      "size": 108146,
+      "sha256": "9e47184b47ea216dc108a5629b0a6ccbb802723eacfa5241f371b830cb9114ce"
+    },
+    {
+      "path": "game_assets/cards/hand_tan_shoot.webp",
+      "size": 107892,
+      "sha256": "ad8355ce61a03670354cf6c4b92bd6ef2981046002149ee9453a7d51b18cf8ff"
+    },
+    {
+      "path": "game_assets/cards/hand_tan_step.webp",
+      "size": 108622,
+      "sha256": "9f1feca3a54dc2118dd9c31fd45e54956086567e3903f456c80c403e1fb71884"
+    },
+    {
+      "path": "game_assets/cards/hand_tan_walk.webp",
+      "size": 111762,
+      "sha256": "b95f26a260c3f5161888f18ae7b20506c4ba92861d2f2e8266a293226b478a12"
+    },
+    {
+      "path": "game_assets/cards/hand_white_rest.webp",
+      "size": 67306,
+      "sha256": "b0a8b8f7ee3a9742a500e7f39fa92ef70c5e2dfcd9292182cadbf4c58ccbe590"
+    },
+    {
+      "path": "game_assets/cards/hand_white_run.webp",
+      "size": 80762,
+      "sha256": "acc75efc48e6216afae9e8b9a0cd6f9def9999c3b5e29a8ca47b389cd5e52ce0"
+    },
+    {
+      "path": "game_assets/cards/hand_white_shoot.webp",
+      "size": 79906,
+      "sha256": "63720883c673d6781ca671f40cb26cea2d720bd462713b30c688f675949e9d8e"
+    },
+    {
+      "path": "game_assets/cards/hand_white_step.webp",
+      "size": 78970,
+      "sha256": "a9b370a0073c0ba78e618b9a290a9c081edb46e1b5f665ee8f8d2df7f1ea6d50"
+    },
+    {
+      "path": "game_assets/cards/hand_white_walk.webp",
+      "size": 82994,
+      "sha256": "5f566d12f8fb10ad2881ce043f5211a70501d7681fc95f998c8ff7c4a447499f"
+    },
+    {
+      "path": "game_assets/dice/barrel2.png",
+      "size": 20748,
+      "sha256": "a41a875346a4db922c5c37564a3055571307079e9902177127e53739d4ab4346"
+    },
+    {
+      "path": "game_assets/dice/blank.png",
+      "size": 959,
+      "sha256": "c093d0c9fde66f97ac56e5ec6329cf3bfbdf3efabaca8e5ebecd1cdb9f0bbb83"
+    },
+    {
+      "path": "game_assets/dice/miss.png",
+      "size": 21546,
+      "sha256": "114ed4d61b8906379e8bcb1f21ab0e27729c4954b97425bfd710d0cee8f416b9"
+    },
+    {
+      "path": "game_assets/grenade_token.png",
+      "size": 114383,
+      "sha256": "2a264b78d72acd5802806b89e995db3bf1016dde02220ef95157e49c4136726b"
+    },
+    {
+      "path": "game_assets/no_chits/blue_1.webp",
+      "size": 12024,
+      "sha256": "9e1431f0237dbfae7d3ac874e83119d208e12a27c8b17028460fe63d910d59f9"
+    },
+    {
+      "path": "game_assets/no_chits/blue_2.webp",
+      "size": 13240,
+      "sha256": "d02755936543ad9bc08e92e4e0c599701ded9e22a171efdaed27cd8d643f3d86"
+    },
+    {
+      "path": "game_assets/no_chits/blue_3.webp",
+      "size": 9602,
+      "sha256": "0e4aa8b2d39923f8b2a0843e029f6e76063491b7257a30fa1f63116c21123f8d"
+    },
+    {
+      "path": "game_assets/no_chits/brown_1.webp",
+      "size": 11678,
+      "sha256": "d46a0140f3030fb92f31f37999630d4be73e480eaadee98e0736fd147306d4b8"
+    },
+    {
+      "path": "game_assets/no_chits/brown_2.webp",
+      "size": 12012,
+      "sha256": "ad2df70957b50e879c9a526efa97dc22eb84bda9a84841ca65750e65e159f35a"
+    },
+    {
+      "path": "game_assets/no_chits/brown_3.webp",
+      "size": 11538,
+      "sha256": "2002aa53c37ac6b318389bd2583da570def4da9ee72cbbd9213765b7aa4d8c8d"
+    },
+    {
+      "path": "game_assets/no_chits/green_1.webp",
+      "size": 11538,
+      "sha256": "2002aa53c37ac6b318389bd2583da570def4da9ee72cbbd9213765b7aa4d8c8d"
+    },
+    {
+      "path": "game_assets/no_chits/green_2.webp",
+      "size": 9404,
+      "sha256": "4981f5535fe7ec5fbe80caaf727662c4eb9c275f1153396cb8e0cfe1a5a83840"
+    },
+    {
+      "path": "game_assets/no_chits/green_3.webp",
+      "size": 13240,
+      "sha256": "d02755936543ad9bc08e92e4e0c599701ded9e22a171efdaed27cd8d643f3d86"
+    },
+    {
+      "path": "game_assets/no_chits/red_1.webp",
+      "size": 12384,
+      "sha256": "19963fd1fa957a992f79f26f0af9d94baa0d60594345674ca7da38a76c7f5f24"
+    },
+    {
+      "path": "game_assets/no_chits/red_2.webp",
+      "size": 13240,
+      "sha256": "d02755936543ad9bc08e92e4e0c599701ded9e22a171efdaed27cd8d643f3d86"
+    },
+    {
+      "path": "game_assets/no_chits/red_3.webp",
+      "size": 8884,
+      "sha256": "db5df06250d6f793711cc6073d3123b47f6577327b6d677ef83539b11e66c703"
+    },
+    {
+      "path": "game_assets/no_chits/tan_1.webp",
+      "size": 9368,
+      "sha256": "e8a678d9bfbf17b28c4e7bc160fa7d3805f709682a42452ada532e0fc861a519"
+    },
+    {
+      "path": "game_assets/no_chits/tan_2.webp",
+      "size": 13240,
+      "sha256": "d02755936543ad9bc08e92e4e0c599701ded9e22a171efdaed27cd8d643f3d86"
+    },
+    {
+      "path": "game_assets/no_chits/tan_3.webp",
+      "size": 11678,
+      "sha256": "d46a0140f3030fb92f31f37999630d4be73e480eaadee98e0736fd147306d4b8"
+    },
+    {
+      "path": "game_assets/no_chits/white_1.webp",
+      "size": 24924,
+      "sha256": "b8a4f0a9bdd49399af981e7767d61b67bf946e028d6a8538934034a6342d1f3c"
+    },
+    {
+      "path": "game_assets/no_chits/white_2.webp",
+      "size": 8884,
+      "sha256": "db5df06250d6f793711cc6073d3123b47f6577327b6d677ef83539b11e66c703"
+    },
+    {
+      "path": "game_assets/no_chits/white_3.webp",
+      "size": 13240,
+      "sha256": "d02755936543ad9bc08e92e4e0c599701ded9e22a171efdaed27cd8d643f3d86"
+    },
+    {
+      "path": "game_assets/planning_boards/blue.webp",
+      "size": 345644,
+      "sha256": "bf51bbeccf34ac6abaaf8e5130632c859edae0537faaa081651d99016c7ccadc"
+    },
+    {
+      "path": "game_assets/planning_boards/brown.webp",
+      "size": 401530,
+      "sha256": "ac96ae8fd45133dfe40a151e1c3401c209c94ab113f9e7d4c4ccf8f1752d0f12"
+    },
+    {
+      "path": "game_assets/planning_boards/green.webp",
+      "size": 422272,
+      "sha256": "ecfb8d4767aa91e304ae1d8c89f59ce15fd61ccde325fa8996f5b30306321d31"
+    },
+    {
+      "path": "game_assets/planning_boards/red.webp",
+      "size": 380554,
+      "sha256": "585cf6b4bb59c5eb1273fecc28afc8a2ef141187053ed3e144cbf47b6c9f2062"
+    },
+    {
+      "path": "game_assets/planning_boards/tan.webp",
+      "size": 396864,
+      "sha256": "4b9e2d63590f84c8b74fa99e46eef88e0f4d1b6da2cd393a7ac91404d931560b"
+    },
+    {
+      "path": "game_assets/planning_boards/white.webp",
+      "size": 321336,
+      "sha256": "764dfee75ced1299439f7c7aec51a955b63e802e700858d2800ac5895afbf852"
+    },
+    {
+      "path": "game_assets/startplayer.png",
+      "size": 261898,
+      "sha256": "6fc05043132db8826b324225a63d06179a85ab4aa32a304140c0d5945122fd9e"
+    },
+    {
+      "path": "game_assets/target_marker.png",
+      "size": 117217,
+      "sha256": "ee8baa661d4a38787f7d2445a71c6062082165c29caafe687feef7e9f1a3f40a"
+    },
+    {
+      "path": "game_assets/team_logos/blue.png",
+      "size": 125447,
+      "sha256": "eb846dc05f57ab3a4b374a682ff504435864448f8235ca938dc358e48fe4ad60"
+    },
+    {
+      "path": "game_assets/team_logos/brown.png",
+      "size": 109617,
+      "sha256": "134337086c8609008b8d0d4c9665c35f31ef22872d87d6efa6f60215fe188f6b"
+    },
+    {
+      "path": "game_assets/team_logos/green.png",
+      "size": 76163,
+      "sha256": "a27139b6cd8f630a5347d3e0391aad8620dc89d15506d92e763c5887c1b26805"
+    },
+    {
+      "path": "game_assets/team_logos/red.png",
+      "size": 138749,
+      "sha256": "6eb8f7d85b9cedde0911bdda68341665a55f25e7b98e899e923637f3866b657c"
+    },
+    {
+      "path": "game_assets/team_logos/tan.png",
+      "size": 152340,
+      "sha256": "98778b562e3d6cdb652843d2f6e169925e810cbfea432d9c3293b2041ef8a0f4"
+    },
+    {
+      "path": "game_assets/team_logos/white.png",
+      "size": 129039,
+      "sha256": "182194600a47313071bf12dae8be0cfa29d1157431c58fea951855a43e0457c7"
+    },
+    {
+      "path": "game_assets/tiles/blue_1.webp",
+      "size": 33768,
+      "sha256": "f85d41eea011c59b9806ddf8728728bfd2e621392f9c607fcc075f55aea77e35"
+    },
+    {
+      "path": "game_assets/tiles/blue_2.webp",
+      "size": 36954,
+      "sha256": "f28be514549c10a67b5564496964623705722488b027b2b49d7a5cafd018e98c"
+    },
+    {
+      "path": "game_assets/tiles/blue_3.webp",
+      "size": 36114,
+      "sha256": "c9c87696299096060f2b291f39b2dfcfa229c5a89cc52d68d74eaa10bc84465f"
+    },
+    {
+      "path": "game_assets/tiles/blue_4.webp",
+      "size": 36376,
+      "sha256": "5ef295321dac8e633cac5ae22dc5a92475ff7d5e58b23e575886086691bda1bd"
+    },
+    {
+      "path": "game_assets/tiles/blue_5.webp",
+      "size": 36628,
+      "sha256": "fbed69ea03d5c7ab2149410f5641e47eb1e0933efc5d7629a6592d8243fbc6e2"
+    },
+    {
+      "path": "game_assets/tiles/brown_1.webp",
+      "size": 39258,
+      "sha256": "ce67f6348c88e5648a282027e119869c5fe356160589d4319afad04489dfa387"
+    },
+    {
+      "path": "game_assets/tiles/brown_2.webp",
+      "size": 41356,
+      "sha256": "03a8a5ddc9aa847609ac52a9dd560aab32ba8ee34def779880142dcf7492efff"
+    },
+    {
+      "path": "game_assets/tiles/brown_3.webp",
+      "size": 40576,
+      "sha256": "e495bceb84fcebacfc9f41ef0bad15990880713ba56baaf8af4d4a84324c3bf7"
+    },
+    {
+      "path": "game_assets/tiles/brown_4.webp",
+      "size": 41624,
+      "sha256": "d4b48338a75714ccb958246e917455c1583e57b06b944ef68920f03fc5f98bda"
+    },
+    {
+      "path": "game_assets/tiles/brown_5.webp",
+      "size": 39836,
+      "sha256": "73dc7c9c5354f2539a42dcb4800fbcadf392dad3df312155405fc581e53dfb0d"
+    },
+    {
+      "path": "game_assets/tiles/green_1.webp",
+      "size": 42930,
+      "sha256": "eb4bf8f20ecb2a9defc762cb2a53232b2d199baa7c76c00f32c864f16b365e60"
+    },
+    {
+      "path": "game_assets/tiles/green_2.webp",
+      "size": 45238,
+      "sha256": "212db9faae02eb8e6d0698f741c59685e80fee0dbad4a2ea5a2aea1083b12f43"
+    },
+    {
+      "path": "game_assets/tiles/green_3.webp",
+      "size": 43518,
+      "sha256": "61d9086333f24622b0b25428e5c5c1429ef55478f3f1864344f35424422ba10b"
+    },
+    {
+      "path": "game_assets/tiles/green_4.webp",
+      "size": 43454,
+      "sha256": "f6f252d928e762a892a5de347cbcb1142e02ffdc3a6ef4f1d74d3cd21b3e5387"
+    },
+    {
+      "path": "game_assets/tiles/green_5.webp",
+      "size": 41824,
+      "sha256": "1a5f29c7b5882e99d0e00dd96f30b3358ad19572eb87c5620e4aaf57272df90d"
+    },
+    {
+      "path": "game_assets/tiles/red_1.webp",
+      "size": 38910,
+      "sha256": "0479e3624503edbaac9ee07f4a326ceaa46e96c07bd2ab0ad9b84c9ab1fecefc"
+    },
+    {
+      "path": "game_assets/tiles/red_2.webp",
+      "size": 40136,
+      "sha256": "cf90672680e585b8cf49eac541bce1d0d4a89b2c76998a10cb2494384fb8db5f"
+    },
+    {
+      "path": "game_assets/tiles/red_3.webp",
+      "size": 39596,
+      "sha256": "02d72af1e42273fd11b7109e1d9bf8df8bf767d653ad3090d05bdcbd06156c26"
+    },
+    {
+      "path": "game_assets/tiles/red_4.webp",
+      "size": 40504,
+      "sha256": "71f6b7db2001c05dc9a5acdab12e34db284fff2de5332b6dc0bb4fd2df658472"
+    },
+    {
+      "path": "game_assets/tiles/red_5.webp",
+      "size": 39174,
+      "sha256": "4d77d4a4d204132eed1f5d39df212e333a0e2ab0b3a28c8980ed781c924fb9bb"
+    },
+    {
+      "path": "game_assets/tiles/tan_1.webp",
+      "size": 39334,
+      "sha256": "e0cf28b4c9faf01e3cd841d721604acf9e1947dfa66e2647e5a9118b17d06531"
+    },
+    {
+      "path": "game_assets/tiles/tan_2.webp",
+      "size": 40946,
+      "sha256": "81abc00656f6bec8286bd784085bec77c57336bb163ace5565c8664e6a1def89"
+    },
+    {
+      "path": "game_assets/tiles/tan_3.webp",
+      "size": 40678,
+      "sha256": "29794f222c999990efa1e9d9c7fdb6990432d07c89dc48a699d10c21c8accc8e"
+    },
+    {
+      "path": "game_assets/tiles/tan_4.webp",
+      "size": 37740,
+      "sha256": "71f5ea235b968fd34d03079f4c25746e0bb3525b30e30ea3ee36cf9184fc102d"
+    },
+    {
+      "path": "game_assets/tiles/tan_5.webp",
+      "size": 39394,
+      "sha256": "9b20108065a3ca458db11478c0c4faad246be0000f4087be1ae3e6e5f6d27961"
+    },
+    {
+      "path": "game_assets/tiles/white_1.webp",
+      "size": 24098,
+      "sha256": "4770d845014abd55e905ee671c236f6508dd6f9ed3b0d8573650bba0cb6ec257"
+    },
+    {
+      "path": "game_assets/tiles/white_2.webp",
+      "size": 27796,
+      "sha256": "feb7c3bb681cd02f7fcaeac83f17fc56d73bda86f01bbdfe4f52a46e27f4e9ee"
+    },
+    {
+      "path": "game_assets/tiles/white_3.webp",
+      "size": 25868,
+      "sha256": "e7fb70a4f70de0ba942c230b5b8c68812aa60335a84d7f8b289062bce9e18100"
+    },
+    {
+      "path": "game_assets/tiles/white_4.webp",
+      "size": 24852,
+      "sha256": "09207bb84d4fe208fe63fa5e5a4ccc54a99800e6a4ba83c64d7c73bd3dea5c95"
+    },
+    {
+      "path": "game_assets/tiles/white_5.webp",
+      "size": 26408,
+      "sha256": "d5d07ab6afea30922449da46574a128d5b8bc91b5f9bd42bbac293076702f3cd"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_1.png",
+      "size": 128826,
+      "sha256": "a918f348bfa11bd6c70a0cfab56f747289dd82058950746063a7f3793e90f0a0"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_2.png",
+      "size": 134945,
+      "sha256": "560dcae042f00d6f19dff52d679b17764aaad54e7c7eb21a7946f3c20d90c55b"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_3.png",
+      "size": 133205,
+      "sha256": "32e80c7e0c6cd818210fdb925a038b884fcfe76625c342837d40754b37c7adbf"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_4.png",
+      "size": 131119,
+      "sha256": "b5a73f683bcd4abdd9f22354a3f6169b3bce03c588218975906b022db1ccf0f6"
+    },
+    {
+      "path": "game_assets/unit_chits/blue_5.png",
+      "size": 133555,
+      "sha256": "35a13b3c32a0430b70ed429b69a55dbbda25e66846272c42968ff6bd2cdb89ee"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_1.png",
+      "size": 143190,
+      "sha256": "134dfbd523a355a94672376bf93e0a6b860c2c6a15d2e86bcdc68e594d35c844"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_2.png",
+      "size": 144042,
+      "sha256": "a974438fc1483f2ee4cea28164ba8233818a6e3b51cb4cbf3c3311b1a916a2c3"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_3.png",
+      "size": 144609,
+      "sha256": "00fa30dc9d349e044cae8364727338a77d168b189de3bf5115ed605c722a1c16"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_4.png",
+      "size": 144091,
+      "sha256": "7890eabd6bbe4bdcbe63e4b9423eb529c8691b8068fb7f433536722d8d20612f"
+    },
+    {
+      "path": "game_assets/unit_chits/brown_5.png",
+      "size": 143851,
+      "sha256": "fc2944e619ed43335ca3f76e45b80435a57f1c69571c86080ec9dde433c3dd5e"
+    },
+    {
+      "path": "game_assets/unit_chits/green_1.png",
+      "size": 130037,
+      "sha256": "0da8cea093205ca89c6ff48001a9b16af2a4919edb89ceac6d8e91881a9a53f9"
+    },
+    {
+      "path": "game_assets/unit_chits/green_2.png",
+      "size": 132543,
+      "sha256": "894c6eb2ad32533662ad6f4941ad3665a31d0e65e1e47c5141263f49a86f7832"
+    },
+    {
+      "path": "game_assets/unit_chits/green_3.png",
+      "size": 132160,
+      "sha256": "6039b6b6ff7bbfa34fa6b6cc71fe5e0045702acb121229026bcbb36dda5f5039"
+    },
+    {
+      "path": "game_assets/unit_chits/green_4.png",
+      "size": 130796,
+      "sha256": "a7d1046938a53bc9fd12655143db91cbe0576ba8c4dd680bcd21f9cb7f2cd94c"
+    },
+    {
+      "path": "game_assets/unit_chits/green_5.png",
+      "size": 131686,
+      "sha256": "9c833a77b02e23934bfe760be631abc7927ef92a1f529bcb91784707c2fa1f65"
+    },
+    {
+      "path": "game_assets/unit_chits/red_1.png",
+      "size": 129226,
+      "sha256": "ad2656d2e850e6d1ddb3371f7aa9ac03fee5d3036312e5d0d6f221137b000d03"
+    },
+    {
+      "path": "game_assets/unit_chits/red_2.png",
+      "size": 130757,
+      "sha256": "a57d4d224564c111981bf890c472865efd12ba5166cb5e4b16569db73398bb5c"
+    },
+    {
+      "path": "game_assets/unit_chits/red_3.png",
+      "size": 130783,
+      "sha256": "ed956349a491c096f72a951f3d2ee0f16c771bb8426fced4a4e504b35566ac91"
+    },
+    {
+      "path": "game_assets/unit_chits/red_4.png",
+      "size": 129947,
+      "sha256": "bd6fa4b41e6c386e535190e49168516e7f3357fe2248b0b7f0402e0ad40748b8"
+    },
+    {
+      "path": "game_assets/unit_chits/red_5.png",
+      "size": 130566,
+      "sha256": "20e56f7d9a541505a9199674fcd807e9717f1f8d49b1e0af47ddcc12aa28ecfe"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_1.png",
+      "size": 138296,
+      "sha256": "e92f16ad934b1415bd0b8f2a4935f0034cb1beb90ce40996eab1a3c986f20d1c"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_2.png",
+      "size": 140666,
+      "sha256": "13ac60d6fc64272577b7fd4908539efee89e4079d1d820d424700bbccb6e0d16"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_3.png",
+      "size": 140662,
+      "sha256": "68966a6627baf0e994f2448b1cf45d0396ed467d9c713016fa1d479abac80e35"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_4.png",
+      "size": 138805,
+      "sha256": "5a3970c4ddf1d716a066bded7f5e71b20cfcacd0ef79f7336c1ebdd69923a958"
+    },
+    {
+      "path": "game_assets/unit_chits/tan_5.png",
+      "size": 139142,
+      "sha256": "0f816f7c243459f2a5a0ebf5a109e9957904e7e43758e6e32b9dec9d60a7531f"
+    },
+    {
+      "path": "game_assets/unit_chits/white_1.png",
+      "size": 84185,
+      "sha256": "eb142e3603c883b5d7962321fde20f8b94fd445da66fe8eac5ec03e45e1edbbd"
+    },
+    {
+      "path": "game_assets/unit_chits/white_2.png",
+      "size": 89494,
+      "sha256": "4fde25dec87d19d1159cc20e12678c30842f69234f37f2db1760e606bb4626f3"
+    },
+    {
+      "path": "game_assets/unit_chits/white_3.png",
+      "size": 88300,
+      "sha256": "340381f577f8e5be8984ba67ab03726f64a9e4e61d815328aa42998560877b5f"
+    },
+    {
+      "path": "game_assets/unit_chits/white_4.png",
+      "size": 86862,
+      "sha256": "9a660f0dbb5fbc0a30716ca2b7c144a0d13fe1659a4bead5ea6a496cd81bdac4"
+    },
+    {
+      "path": "game_assets/unit_chits/white_5.png",
+      "size": 88578,
+      "sha256": "999b4f04dad04fc2316635de816d66c1a02fcd1d6a03dfa7157291ef3cac0251"
+    },
+    {
+      "path": "keep_board_setup_v14.json",
+      "size": 45522,
+      "sha256": "5734b37121969d18451b4d74a7a92cb4d4918915a6179a1f3b1a666b1ef380dd"
+    },
+    {
+      "path": "paint_arena_ai_v16.py",
+      "size": 20367,
+      "sha256": "40b3c5a389ef92bcf7021c680d9d96ebf3f5287212fc35d0eeaf89bead8717b5"
+    },
+    {
+      "path": "paint_arena_artwork_geometry.py",
+      "size": 2255,
+      "sha256": "3911c460c14c4721740d6cf42b36ea3613ea6a57cd3fcb6ab2f1b33d77bea91e"
+    },
+    {
+      "path": "paint_arena_competitive_v25.py",
+      "size": 54855,
+      "sha256": "bd43c4e2cfa22f727d1bdaee511231b5b7e1c4c395716efa6c9b7f88e59f3747"
+    },
+    {
+      "path": "paint_arena_competitive_v26.py",
+      "size": 10187,
+      "sha256": "5460296e96f107eaa54e7893d9770dd74a297b21decc256611b502b35050411d"
+    },
+    {
+      "path": "paint_arena_competitive_v27.py",
+      "size": 2359,
+      "sha256": "8a2a2d5abd3173aecc4ed77d3e38daf021be69d836a61e05a7da17fd0bd5ac69"
+    },
+    {
+      "path": "paint_arena_competitive_v28.py",
+      "size": 1261,
+      "sha256": "f345fc435e70b92ae4b5396867fc1daffd2d19aa7166c6c2a66b1df5082eb45c"
+    },
+    {
+      "path": "paint_arena_engine_v19.py",
+      "size": 31146,
+      "sha256": "0c0436f05495ae6431711c11f351f574a4d55bf5e279c9359d6748a44003b90b"
+    },
+    {
+      "path": "paint_arena_external_agent_ledger.py",
+      "size": 36782,
+      "sha256": "e8f352f3ce16ec81fa35de7bb8283e623b499e43ef80e663faf271a6e8aca9ee"
+    },
+    {
+      "path": "paint_arena_human_playtest_v1.py",
+      "size": 21818,
+      "sha256": "1cd9a6ed312e8bcab23c6869916113cab7ff64d14d0bfd6c60cf388c8c1283eb"
+    },
+    {
+      "path": "paint_arena_sim_v16.py",
+      "size": 52384,
+      "sha256": "86800b6091869496bf23049534d45e3d8fac321f0a78b2757b3a5269c4ac2b90"
+    },
+    {
+      "path": "paint_arena_web_ui_v1.py",
+      "size": 109935,
+      "sha256": "690f7d50bba9524e8c164e2fdde966e0db48285dcd82ce1a5f55eb7e7128cdf2"
+    },
+    {
+      "path": "spark_board_setup_v1.json",
+      "size": 44975,
+      "sha256": "e9ed8372198441844acbbf664c2f1e5443e630827487f18298866c5dac2f1564"
+    },
+    {
+      "path": "test_v2_2_49_respawn_and_plan_ui.py",
+      "size": 3745,
+      "sha256": "57b0b4985a3d0ec57095721f3e51c0f91cce72d72276b9fc13a1717fe93b2301"
+    },
+    {
+      "path": "tree_board_setup_v1.json",
+      "size": 42285,
+      "sha256": "4ef3ca985182ae909de0c5e7a5c2925a50209fec670a784f205f28edf12ca9e8"
+    },
+    {
+      "path": "whirl_board_setup_v1.json",
+      "size": 45507,
+      "sha256": "3c270879c7c2d1650d29b729d5c286c5095fe794715418692a6b290f96052d4d"
+    }
+  ]
+}
