@@ -86,77 +86,87 @@ button.primary{background:#e77d24;border-color:#ffb15e;color:#fff}
 .pill{background:#34304b;color:#f6f2ff}
 
 
-/* v2.2.51: light Paint Arena visual system */
-:root{--bg:#f4f5f7;--panel:#ffffff;--panel2:#f5f7fa;--line:#d8dce3;--text:#222936;--muted:#626d7b;--accent:#e9822b}
+/* v2.2.52: compact setup, light UI surfaces, and clearer game layout */
+:root{--bg:#f4f5f7;--panel:#fff;--panel2:#f5f7fa;--line:#d8dce3;--text:#222936;--muted:#626d7b;--accent:#e9822b}
 html,body{background:#f4f5f7!important;color:#222936!important}
 header{background:#fff!important;color:#222936!important;border-bottom:2px solid #e9822b!important;box-shadow:0 2px 8px #202a3810}
 .panel{background:#fff!important;border:1px solid #d9dee6!important;box-shadow:0 2px 8px #202a380b}
-.boardwrap,.planboardview{background:#fff!important}
-.setup-arena{background:#fff!important;border:1px solid #e0e4ea!important;min-height:650px}
-.setup-seat{width:19%!important;min-height:0!important;padding:7px!important;gap:5px!important;grid-template-columns:1fr!important;background:#fff!important;border:1px solid #d9dee6!important;border-top:4px solid var(--team)!important;border-radius:9px!important;box-shadow:0 2px 8px #25324718!important}
+.boardpanel{padding:6px!important}
+.boardwrap{background:#fff!important;min-height:0!important;aspect-ratio:1/1;width:100%;border-radius:7px}
+.boardwrap svg{width:100%;height:100%;max-height:86vh}
+.setup-arena{background:#fff!important;border:1px solid #e0e4ea!important;min-height:590px;margin-top:8px}
+#setuppreview{top:47%!important;width:43%!important;height:60%!important}
+.setup-seat{width:22%!important;min-height:0!important;padding:7px!important;gap:5px!important;grid-template-columns:1fr!important;background:#fff!important;border:1px solid #d9dee6!important;border-top:4px solid var(--team)!important;border-radius:9px!important;box-shadow:0 2px 8px #25324718!important}
 .setup-seat:nth-child(1){left:13%!important;top:19%!important}.setup-seat:nth-child(2){left:13%!important;top:50%!important}.setup-seat:nth-child(3){left:13%!important;top:81%!important}
 .setup-seat:nth-child(4){left:87%!important;top:19%!important}.setup-seat:nth-child(5){left:87%!important;top:50%!important}.setup-seat:nth-child(6){left:87%!important;top:81%!important}
-.setup-seat .team-banner{grid-column:1/-1;width:100%;height:34px;object-fit:contain;display:block}
-.seat-switches{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.setup-seat .team-banner{grid-column:1/-1;width:calc(100% + 14px);height:42px;margin:-7px -7px 3px;object-fit:cover;display:block;border-radius:7px 7px 0 0}
+.seat-switches{grid-column:1!important;display:flex;align-items:center;justify-content:space-around;gap:4px;margin:0 0 2px}
 .switch-label{display:flex;align-items:center;gap:3px;font-size:10px;color:#4e5968;cursor:pointer;white-space:nowrap}
 .switch-label input{position:absolute;opacity:0;width:1px;height:1px}
 .switch{position:relative;width:27px;height:15px;border-radius:20px;background:#c7ced8;display:inline-block;transition:background .15s}
 .switch:after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .15s}
-.switch-label input:checked+.switch{background:#159d9b}
-.switch-label input:checked+.switch:after{transform:translateX(12px)}
-.switch-label input:focus-visible+.switch{outline:2px solid #8b5cf6;outline-offset:2px}
-.switch-label input:disabled+.switch{opacity:.35}
-.profile-field{grid-column:1/-1!important;margin-top:2px}
-.profile-field select{width:100%;font-size:10px;padding:4px 5px;background:#f8fafc;color:#293342;border:1px solid #d9dee6}
-.setup-combination-controls{position:absolute!important;left:50%;bottom:10px;transform:translateX(-50%);width:44%;margin:0!important;gap:5px!important;z-index:4}
-.setup-stepper{width:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:2px 0!important;background:transparent!important;border:0!important;border-radius:0!important}
-.setup-stepper strong{font-size:13px;color:#303846!important;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;min-height:28px}
-.setup-stepper button{background:transparent!important;border:0!important;color:#169c9a!important;padding:2px 6px!important;font-size:22px!important}
-.combo-stepper strong img{width:28px;height:28px;object-fit:contain}
-.setup-board-nav strong{color:#313c4a!important}
-.setup-footer{justify-content:center;align-items:end;margin-top:8px;gap:14px}
-.setup-footer .field{min-width:160px}
-.setup-footer input{background:#fff;color:#263140;border:1px solid #cbd3de}
-.start-game{font-size:18px!important;font-weight:800!important;padding:13px 34px!important;min-width:190px;border-radius:10px!important;background:#e9822b!important;border-color:#d66e19!important}
-.player{background:#fff!important;border:1px solid #e1e5eb!important;border-left:5px solid var(--team)!important}
-.player-teamhead{display:flex;align-items:center;gap:7px;margin-bottom:4px}
-.player-teamhead img{width:100%;height:38px;object-fit:contain;display:block}
-.player-teamhead strong{font-size:14px;color:#273342}
-.player .stats{color:#596575!important}
-.execution-card-panel{padding:0!important;margin-left:-5px!important}
-.execution-card-stack img:first-child{width:72px!important;height:72px!important}
-.execution-card-stack img:last-child{width:130px!important}
-.boardstage{grid-template-columns:minmax(0,1fr) 140px!important;gap:5px!important}
-.prompt{background:#fff!important;border-color:#d8dce3!important}
-.prompt h2{color:#343e4c!important}
-button{background:#f3f5f8;color:#263342;border-color:#ccd4df}
-button.primary{background:#e9822b!important;color:#fff!important;border-color:#d66e19!important}
-select,input{background:#fff;color:#263342;border-color:#cbd3de}
-.plan-lock-in{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;font-size:17px;font-weight:900;padding:12px 25px;box-shadow:0 3px 14px #1b263b44;white-space:nowrap}
-.summary-team{border:1px solid #e1e5eb;border-radius:9px;padding:7px 9px;margin:7px 0;background:#fff}
-.summary-team-head{display:flex;align-items:center;gap:8px}
-.summary-team-head img{width:min(100%,330px);height:50px;object-fit:contain;flex:1;display:block}
-.summary-team-head strong{flex:1}
-.summary-team-head span{font-weight:800;color:#273342}
-.summary-detail{font-size:11px;color:#566272;margin:3px 0 0 50px;line-height:1.45}
+.switch-label input:checked+.switch{background:#159d9b}.switch-label input:checked+.switch:after{transform:translateX(12px)}
+.switch-label input:focus-visible+.switch{outline:2px solid #8b5cf6;outline-offset:2px}.switch-label input:disabled+.switch{opacity:.35}
+.profile-field{grid-column:1/-1!important;margin-top:0!important}.profile-field select{width:100%;min-width:0;font-size:11px;padding:5px 6px;background:#fff;color:#293342;border:1px solid #cbd3de}
+.setup-board-nav{position:absolute;z-index:6;left:50%;top:8px;transform:translateX(-50%);justify-content:center;gap:12px;margin:0!important;white-space:nowrap}
+.setup-board-nav strong{min-width:110px;text-align:center;letter-spacing:.12em;color:#303846!important}
+.setup-board-nav button,.setup-stepper button{background:transparent!important;border:0!important;color:#169c9a!important;font-size:22px!important;padding:2px 6px!important}
+.setup-combination-controls{position:absolute!important;left:50%;bottom:8px;transform:translateX(-50%);width:42%;margin:0!important;gap:3px!important;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.setup-stepper{width:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+.setup-stepper strong{font-size:13px;color:#303846!important;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;min-height:25px}
+.combo-stepper strong img{width:27px;height:27px;object-fit:contain}
+.setup-footer{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;margin:7px auto 0!important;gap:3px!important}
+.setup-footer .field{min-width:160px;max-width:220px;width:180px;gap:2px;text-align:center}
+.setup-footer label{font-size:11px}.setup-footer input{background:#fff;color:#263140;border:1px solid #cbd3de;text-align:center;width:100%}
+.start-game{font-size:21px!important;font-weight:900!important;padding:15px 46px!important;min-width:230px;border-radius:10px!important;background:#e9822b!important;border-color:#d66e19!important}
+.player{background:#fff!important;border:1px solid #e1e5eb!important;border-left:5px solid var(--team)!important;padding:0 0 8px!important;overflow:hidden}
+.player-teamhead{display:flex;align-items:center;gap:0;margin:0 0 5px!important}
+.player-teamhead img{width:100%;height:42px;object-fit:cover;display:block}
+.player .stats{color:#596575!important;padding:0 8px}
+.execution-card-panel{padding:0!important;margin-left:-5px!important;min-width:0}
+.execution-card-panel h2,#executioncardtitle{display:none!important}
+.execution-card-stack{gap:5px!important}
+.execution-card-stack img:first-child{width:66px!important;height:66px!important;object-fit:contain}
+.execution-card-stack img:last-child{width:112px!important;max-width:100%;height:auto;object-fit:contain;border-radius:4px;box-shadow:none}
+.execution-dice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;margin-top:6px;justify-items:center}
+.execution-dice img{width:100%;max-width:42px;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid #202632;border-radius:6px;padding:2px}
+.boardstage{grid-template-columns:minmax(0,1fr) 120px!important;gap:5px!important;align-items:start}
+#planboardpanel{margin-top:8px!important;padding:12px!important;overflow:visible}
+#planboardview{width:100%!important;margin:125px auto 50px!important;overflow:visible}
+.planboardview{width:100%;}
+.plan-slot.inactive,.plan-slot:disabled{opacity:1!important;filter:none!important}
+.prompt{background:#fff!important;border-color:#d8dce3!important}.prompt h2{color:#343e4c!important}
+button{background:#f3f5f8;color:#263342;border-color:#ccd4df}button.primary{background:#e9822b!important;color:#fff!important;border-color:#d66e19!important}
+select,input{background:#fff!important;color:#263342!important;border-color:#cbd3de!important}select option{background:#fff;color:#263342}
+/* Bring all secondary pickers, dropdowns, and planning controls into the light theme. */
+.plan-picker{background:#26334288!important}.plan-picker-dialog{background:#fff!important;color:#263342!important;border:1px solid #d6dce5!important;box-shadow:0 12px 40px #17233330!important}
+.plan-picker-head h3{color:#263342!important}.plan-pick{background:#f7f9fb!important;color:#263342!important;border:1px solid #d6dce5!important}.plan-pick small{color:#596575!important}
+.plan-card,.plan-action,.plan-unit{background:#f7f9fb!important;color:#263342!important;border-color:#d6dce5!important}.plan-card span,.plan-unit span,.plan-action-head span{color:#596575!important}
+.plan-action.active{background:#e8f7f4!important;border-color:#159d9b!important}.choice{background:#f4f6f9!important;color:#263342!important}.plan-status{color:#596575!important}
+.bidboardview,.bidboardview *{color:#263342}
+.plan-lock-in{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;font-size:17px;font-weight:900;padding:12px 25px;box-shadow:0 3px 14px #1b263b22;white-space:nowrap}
+.summary-team{border:1px solid #e1e5eb;border-radius:9px;padding:0;margin:7px 0;background:#fff;overflow:hidden}
+.summary-team-head{display:flex;flex-direction:column;align-items:stretch;gap:3px}
+.summary-team-head img{width:100%!important;height:48px!important;object-fit:cover!important;display:block;flex:none;margin:0}
+.summary-team-head strong{flex:1}.summary-team-head span{font-weight:900;color:#273342;text-align:center;font-size:16px;padding:3px 6px}
+.summary-detail{font-size:11px;color:#566272;margin:0!important;padding:0 8px 8px;line-height:1.45;text-align:center}
 .wallline{stroke-width:24!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)}.wallline.wall-outline{stroke-width:34!important;filter:none}
 .current-turn-highlight{stroke-width:6!important;filter:drop-shadow(0 0 2px #fff)!important}
-@media(max-width:950px){.setup-seat{width:22%!important}.setup-combination-controls{width:45%!important}.setup-arena{min-height:590px}}
-@media(max-width:650px){.setup-seat{width:24%!important;padding:4px!important}.setup-seat .team-banner{height:28px!important}.switch-label small{display:none}.setup-arena{min-height:540px}.setup-combination-controls{width:50%!important}.boardstage{grid-template-columns:minmax(0,1fr) 100px!important}}
+@media(max-width:950px){.setup-seat{width:23%!important}.setup-combination-controls{width:45%!important}.setup-arena{min-height:590px}.boardstage{grid-template-columns:minmax(0,1fr) 110px!important}.execution-card-stack img:last-child{width:100px!important}}
+@media(max-width:650px){#planboardview{margin:42px auto 20px!important}.setup-seat{width:24%!important;padding:4px!important}.setup-seat .team-banner{height:30px!important;margin:-4px -4px 2px;width:calc(100% + 8px)}.switch-label small{display:none}.setup-arena{min-height:540px}.setup-combination-controls{width:50%!important}.setup-seat .profile-field select{font-size:9px;padding:3px}.boardstage{grid-template-columns:minmax(0,1fr) 92px!important}.execution-card-stack img:first-child{width:52px!important;height:52px!important}.execution-card-stack img:last-child{width:84px!important}}
 </style></head><body>
 <header><div><h1>PAINT ARENA <span class="pill">HUMAN PLAYTEST</span></h1><small id="gamesubtitle">Configure players and start a game · Per-team AI difficulty · Keep / Bloom / Whirl / Tree / Funnel / Spark</small></div><div class="row"><button id="newgame" onclick="newGame()">New game / Setup</button><div id="phase" class="statusline">Connecting…</div></div></header>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
 <input id="boardsetup" type="hidden" value="keep">
-<div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">KEEP</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button></div>
-<div id="setuparena" class="setup-arena"><svg id="setuppreview" viewBox="0 0 600 500" role="img" aria-label="Selected board setup preview"></svg><div id="setuprows" class="setup-seats"></div>
+<div id="setuparena" class="setup-arena"><div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">KEEP</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button></div><svg id="setuppreview" viewBox="0 0 600 500" role="img" aria-label="Selected board setup preview"></svg><div id="setuprows" class="setup-seats"></div>
  <div class="setup-combination-controls">
   <div class="setup-stepper"><button onclick="changePlayerCount(-1)" aria-label="Fewer players">◀</button><strong id="selectedplayercount">2 PLAYERS</strong><button onclick="changePlayerCount(1)" aria-label="More players">▶</button></div>
   <div class="setup-stepper combo-stepper"><button onclick="changeCombination(-1)" aria-label="Previous team combination">◀</button><strong id="selectedcombination"></strong><button onclick="changeCombination(1)" aria-label="Next team combination">▶</button></div>
  </div>
 </div>
-<div class="row setup-footer"><div class="field"><label for="seed">Random seed</label><input id="seed" type="number"></div><button class="primary start-game" onclick="startGame()">Start game</button><span id="setupmsg" class="muted"></span></div>
+<div class="row setup-footer"><button class="primary start-game" onclick="startGame()">Start game</button><div class="field"><label for="seed">Random seed</label><input id="seed" type="number"></div><span id="setupmsg" class="muted"></span></div>
 </section>
-<main id="gameui" class="hidden"><div class="maincolumn"><section class="panel boardpanel"><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><div id="executioncardcontent"><h2 id="executioncardtitle">Action in progress</h2><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div></div><div id="summarycontent" style="display:none"></div></section></div></section><section class="panel phaseboardpanel hidden" id="bidboardpanel"><div id="bidboardview" class="bidboardview"></div></section><section class="panel phaseboardpanel hidden" id="planboardpanel"><div id="planboardview" class="planboardview"></div></section></div>
+<main id="gameui" class="hidden"><div class="maincolumn"><section class="panel boardpanel"><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><div id="executioncardcontent"><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div><div id="executiondice" class="execution-dice" aria-label="Shot dice"></div></div><div id="summarycontent" style="display:none"></div></section></div></section><section class="panel phaseboardpanel hidden" id="bidboardpanel"><div id="bidboardview" class="bidboardview"></div></section><section class="panel phaseboardpanel hidden" id="planboardpanel"><div id="planboardview" class="planboardview"></div></section></div>
 <aside class="side"><section class="panel wide"><h2>Standings & resources</h2><div id="players" class="players"></div></section>
 <section class="panel prompt wide" id="promptpanel"><h2 id="prompttitle">Waiting for game</h2><div id="promptbody" class="promptbody"><span class="muted">The game is starting…</span></div></section>
 <section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div>
@@ -371,12 +381,6 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
    out+=`<image class="respawn-unit-chit" href="${url}" x="${cx-respawnSize/2}" y="${cy-respawnSize/2}" width="${respawnSize}" height="${respawnSize}" preserveAspectRatio="xMidYMid meet" pointer-events="none"><title>${esc(p.name)} · Unit ${num} · Respawn zone</title></image>`;
   }
  }
- // Shot dice remain visible together in the reserved right-hand board area until the result stage.
- if(vis && ['shot','grenade'].includes(vis.kind) && ['die','result'].includes(vis.stage) && Array.isArray(vis.dice_results)){
-  const dice=vis.dice_results,dieSize=Math.max(30,scale*1.85),gap=8,cols=3,startX=790,startY=155;
-  out+=`<text x="935" y="135" text-anchor="middle" font-size="19" font-weight="900" fill="#e8edf3">${vis.kind==='shot'?'SHOT':'GRENADE'} DICE${vis.kind==='grenade'&&vis.target?' · '+vis.target+' · '+(vis.die_total||vis.dice_total||dice.length)+' dice':''}</text>`;
-  dice.forEach((face,i)=>{let col=i%cols,row=Math.floor(i/cols),x=startX+col*(dieSize+gap),y=startY+row*(dieSize+gap),src=face==='NO'?'/assets/dice/miss.png':face==='BLOCKED'?'/assets/dice/barrel2.png':'/assets/dice/blank.png';out+=`<image href="${src}" x="${x}" y="${y}" width="${dieSize}" height="${dieSize}" preserveAspectRatio="xMidYMid meet"/>`;out+=`<text x="${x+dieSize/2}" y="${y+dieSize+13}" text-anchor="middle" font-size="10" fill="#d5dee8">${i+1}</text>`;});
- }
  if(vis && vis.kind==='grenade' && vis.stage==='result' && vis.to){let [q,r]=vis.to,x=X(Xq(q,r)),y=Y(Yr(q,r)),label=vis.hit?'HIT':(vis.blocked?'BLOCKED':'MISS'),cls=vis.hit?'hittext':(vis.blocked?'blockedtext':'misstext');out+=`<text class="grenadeoutcome ${cls}" x="${x}" y="${y-scale*.34}">${label}</text>`;}
  if(vis && vis.kind==='grenade' && ['throw','target','die','result'].includes(vis.stage) && vis.from && vis.to){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#32d46b" marker-end="url(#shotArrow)"/>`;}
  if(vis && vis.kind==='grenade' && ['throw','land','target','die','result'].includes(vis.stage) && (vis.at||vis.to)){const [gq,gr]=vis.at||vis.to,gx=X(Xq(gq,gr)),gy=Y(Yr(gq,gr)),gs=scale*.45;out+=`<image class="grenade-token" href="/assets/grenade_token.png" x="${gx-gs/2}" y="${gy-gs/2}" width="${gs}" height="${gs}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;}
@@ -432,6 +436,12 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  out+=`<rect x="${turnX-58}" y="${turnY-58}" width="116" height="116" rx="9" fill="none" stroke="#fff" stroke-width="12" pointer-events="none"/><rect class="current-turn-highlight" x="${turnX-54}" y="${turnY-54}" width="108" height="108" rx="7" fill="none" stroke="${boardAccent}" stroke-width="6" pointer-events="none"/>`;
  const renderKey=JSON.stringify({phase:s.phase,round:s.round_index,players:s.players.map(p=>[p.name,p.units.map(u=>[u.number,u.position,u.ability]),p.respawn_zone]),board:s.board,visual:s.visual,prompt:s.prompt});
  if(svg.dataset.renderKey!==renderKey){svg.innerHTML=out;svg.dataset.renderKey=renderKey;}
+}
+function renderExecutionDice(s){
+ const host=$('executiondice');if(!host)return;
+ const v=s&&s.visual;
+ if(!v||!['shot','grenade'].includes(v.kind)||!['die','result'].includes(v.stage)||!Array.isArray(v.dice_results)){host.innerHTML='';return;}
+ host.innerHTML=v.dice_results.map((face,i)=>{const src=face==='NO'?'/assets/dice/miss.png':face==='BLOCKED'?'/assets/dice/barrel2.png':'/assets/dice/blank.png';return `<img src="${src}" alt="Die ${i+1}: ${esc(face)}">`;}).join('');
 }
 function renderPlayers(s){$('players').innerHTML=s.players.map(p=>`<div class="player ${p.name==='You'?'you':''}" style="--team:${colors[p.color]}"><div class="player-teamhead"><img src="/assets/team_banners/${logoName[p.color]||p.color}.webp" alt="${teamLabel[p.color]} team banner"></div><div class="stats">${esc(p.name)} · ${esc(p.profile||'Human')}<br>${p.points} VP · ${p.energy} energy<br>K/R/A ${p.kill_track}/${p.respawn_track}/${p.ability_track}</div></div>`).join('');}
 async function answer(data){let r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)alert(j.error||'Could not submit choice');poll();}
@@ -570,8 +580,8 @@ function previewGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);wi
 function submitGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);answer({position:[q,r]});}
 let lastRenderedPhase=null;
 function render(s){const previousPhase=lastRenderedPhase;lastRenderedPhase=s.phase;
- const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){$('executioncardtitle').textContent=s.execution_card.card_label||`${s.execution_card.player||''} · Unit ${s.execution_card.unit||''}`;$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');}
-async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='Ready for a new game.';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
+ const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){$('executioncardtitle').textContent='';$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderExecutionDice(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');}
+async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
  async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('State request failed: HTTP '+r.status);let data=await r.json();try{render(data);}catch(e){console.error('Paint Arena UI render error:',e);$('phase').textContent='UI render error';$('prompttitle').textContent='Browser display error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(String(e&&e.stack||e))+'</pre>';}}catch(e){console.error('Paint Arena polling error:',e);$('phase').textContent='Server disconnected';$('prompttitle').textContent='Connection error';$('promptbody').textContent=String(e&&e.message||e);}finally{pollInFlight=false;}}
 setInterval(poll,250);poll();
 </script></body></html>'''
