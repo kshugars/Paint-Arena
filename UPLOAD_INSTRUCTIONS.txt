@@ -1,8 +1,8 @@
-PAINT ARENA v2.2.55 — GITHUB UPLOAD
+PAINT ARENA v2.2.56 — GITHUB UPLOAD
 
 1. Extract this ZIP.
 2. Upload all files and folders inside it to the root of the GitHub repository.
 3. Keep the Render start command:
    python paint_arena_web_ui_v1.py
 
-The app includes only manual pages 5–11 under game_assets/manual/.
+The app serves all thirteen numbered instruction-book pages from game_assets/manual/.

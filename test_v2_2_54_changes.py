@@ -26,8 +26,9 @@ def test_shots_and_moves_animation_changes():
 def test_grenade_sequence_includes_flight_and_multi_targeting():
     s = APP.read_text(encoding='utf-8')
     assert "'stage':'flight'" in s
-    assert "'stage':'targeting','targets':blast_targets" in s
-    assert "'targeting','target','die','result'" in s
+    assert "'stage':'trails','targets':blast_targets" in s
+    assert "'stage':'mark_targets','targets':blast_targets" in s
+    assert "['trails','mark_targets','target','die','result']" in s
 
 
 def test_manual_viewer_and_routes_present():
@@ -36,10 +37,10 @@ def test_manual_viewer_and_routes_present():
     assert "path.startswith('/manual/')" in s
     assert 'onclick="openInstructions()"' in s
     manual = ROOT / 'game_assets' / 'manual'
-    assert {p.name for p in manual.glob('*.webp')} == {f'BookPage{i}.webp' for i in range(5,12)}
+    assert {p.name for p in manual.glob('*.webp')} == {f'BookPage{i}.webp' for i in range(1,14)}
 
 
 def test_summary_sorted_by_points_and_banner_smaller():
     s = APP.read_text(encoding='utf-8')
-    assert '[...p.data.standings].sort((a,b)=>b.points-a.points)' in s
-    assert 'height:34px!important' in s
+    assert '[...p.data.standings].sort((a,b)=>(b.round_points||0)-(a.round_points||0))' in s
+    assert 'height:24px!important' in s or 'height:26px!important' in s

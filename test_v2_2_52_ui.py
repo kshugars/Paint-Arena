@@ -7,9 +7,9 @@ UI = (ROOT / "paint_arena_web_ui_v1.py").read_text(encoding="utf-8")
 def test_board_selector_is_inside_preview_arena_and_seed_below_start_button():
     arena = UI.index('id="setuparena"')
     nav = UI.index('class="setup-board-nav row"')
-    arena_end = UI.index('</div>\n<div class="row setup-footer"', arena)
+    arena_end = UI.index('</div>\n<div class="setup-footer"', arena)
     assert arena < nav < arena_end
-    footer = UI[UI.index('<div class="row setup-footer"'):UI.index('</div>\n</section>', UI.index('<div class="row setup-footer"'))]
+    footer = UI[UI.index('<div class="setup-footer"'):UI.index('</div>\n</section>', UI.index('<div class="setup-footer"'))]
     assert footer.index('start-game') < footer.index('id="seed"')
     assert "Ready for a new game." not in UI
 
@@ -44,7 +44,7 @@ def test_popups_dropdowns_and_summary_banners_use_light_full_width_style():
         ".plan-pick{background:#f7f9fb!important;color:#263342!important",
         "select option{background:#fff;color:#263342}",
         ".summary-team-head{display:flex;flex-direction:column",
-        ".summary-team-head img{width:100%!important;height:34px!important;object-fit:cover!important",
+        ".summary-team-head img{width:100%!important;height:26px!important;object-fit:cover!important",
         ".summary-detail{font-size:11px;color:#566272;margin:0!important",
     ]:
         assert fragment in UI

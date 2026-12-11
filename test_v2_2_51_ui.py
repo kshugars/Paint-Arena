@@ -15,7 +15,7 @@ def test_setup_uses_switches_and_has_no_removed_controls():
 def test_setup_selectors_are_inside_arena_and_combination_is_logo_based():
     arena = UI.index('id="setuparena"')
     controls = UI.index('class="setup-combination-controls"')
-    arena_end = UI.index('</div>\n<div class="row setup-footer"', arena)
+    arena_end = UI.index('</div>\n<div class="setup-footer"', arena)
     assert arena < controls < arena_end
     assert "selectedcombination').innerHTML" in UI
     assert "team_logos/" in UI
