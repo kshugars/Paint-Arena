@@ -1,4 +1,4 @@
-"""Local browser UI for Paint Arena human playtest v2.2.56. Uses canonical six-board gameplay/artwork geometry."""
+"""Local browser UI for Paint Arena human playtest v2.2.57 performance diagnostics. Uses canonical six-board gameplay/artwork geometry."""
 from __future__ import annotations
 import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os
 from collections import Counter
@@ -218,7 +218,7 @@ select,input{background:#fff!important;color:#263342!important;border-color:#cbd
 <main id="gameui" class="hidden"><div class="maincolumn"><section class="panel boardpanel"><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><div id="executioncardcontent"><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div><div id="executiondice" class="execution-dice" aria-label="Shot dice"></div></div><div id="summarycontent" style="display:none"></div></section></div></section><section class="panel phaseboardpanel hidden" id="bidboardpanel"><div id="bidboardview" class="bidboardview"></div></section><section class="panel phaseboardpanel hidden" id="planboardpanel"><div id="planboardview" class="planboardview"></div></section></div>
 <aside class="side"><section class="panel wide"><h2>Execution order</h2><div id="players" class="players"></div></section>
 <section class="panel prompt wide" id="promptpanel"><h2 id="prompttitle">Waiting for game</h2><div id="promptbody" class="promptbody"><span class="muted">The game is starting…</span></div></section>
-<section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div><div id="manualviewer" class="manual-viewer hidden" onclick="if(event.target===this)closeInstructions()"><div class="manual-dialog"><div class="manual-head"><strong>Paint Arena Instructions</strong><div class="row"><button onclick="manualMove(-1)">◀</button><span id="manualpagecount">Cover</span><button onclick="manualMove(1)">▶</button><button onclick="closeInstructions()">Close</button></div></div><img id="manualpage" src="/manual/BookPage1.webp" alt="Paint Arena instruction page"></div></div>
+<section class="panel wide"><h2>AI planning diagnostics</h2><div id="planningperf" class="log"><span class="muted">AI planning times will appear here after the first round.</span></div></section><section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div><div id="manualviewer" class="manual-viewer hidden" onclick="if(event.target===this)closeInstructions()"><div class="manual-dialog"><div class="manual-head"><strong>Paint Arena Instructions</strong><div class="row"><button onclick="manualMove(-1)">◀</button><span id="manualpagecount">Cover</span><button onclick="manualMove(1)">▶</button><button onclick="closeInstructions()">Close</button></div></div><img id="manualpage" src="/manual/BookPage1.webp" alt="Paint Arena instruction page"></div></div>
 <script>
 let state=null, renderedPromptSignature=null, pollInFlight=false;
 const manualPages=Array.from({length:13},(_,i)=>'BookPage'+(i+1));let manualIndex=0;
@@ -654,7 +654,7 @@ function previewGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);wi
 function submitGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);answer({position:[q,r]});}
 let lastRenderedPhase=null;
 function render(s){const previousPhase=lastRenderedPhase;lastRenderedPhase=s.phase;
- const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){if($('executioncardtitle'))$('executioncardtitle').textContent='';$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderExecutionDice(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');}
+ const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){if($('executioncardtitle'))$('executioncardtitle').textContent='';$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderExecutionDice(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');const pm=s.planning_metrics||[];$('planningperf').innerHTML=pm.length?pm.slice(-8).reverse().map(m=>`<div><b>Round ${m.round}</b> · ${esc(m.player)} · ${esc(m.planner)}: <b>${Number(m.seconds).toFixed(2)}s</b></div>`).join(''):'<span class="muted">AI planning times will appear here after the first round.</span>'; }
 async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
  async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('State request failed: HTTP '+r.status);let data=await r.json();try{render(data);}catch(e){console.error('Paint Arena UI render error:',e);$('phase').textContent='UI render error';$('prompttitle').textContent='Browser display error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(String(e&&e.stack||e))+'</pre>';}}catch(e){console.error('Paint Arena polling error:',e);$('phase').textContent='Server disconnected';$('prompttitle').textContent='Connection error';$('promptbody').textContent=String(e&&e.message||e);}finally{pollInFlight=false;}}
 setInterval(poll,250);poll();
@@ -665,7 +665,7 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.current_action_player=None
+  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.current_action_player=None; self.planning_metrics=[]; self.planning_round_started=None
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
@@ -677,9 +677,9 @@ class Bridge:
    ans=self.answer; self.answer=None; self.prompt=None; self.cv.notify_all(); return ans
  def snapshot(self):
   with self.cv:
-   g=self.game; prompt=self.prompt; err=self.error; finished=self.finished; visual=self.visual; auto_execute=self.auto_execute; planning_positions=self.planning_positions
+   g=self.game; prompt=self.prompt; err=self.error; finished=self.finished; visual=self.visual; auto_execute=self.auto_execute; planning_positions=self.planning_positions; planning_metrics=list(self.planning_metrics[-48:])
   if g is not None and g.phase=='PLANNING': visual=None
-  if g is None:return {'phase':'STARTING','round_index':0,'players':[],'board':{'cells':[],'scoring':{},'barrels':[]},'events':[],'visual':None,'prompt':prompt,'game_over':False,'error':err,'stage':self.stage,'finished':finished}
+  if g is None:return {'phase':'STARTING','round_index':0,'players':[],'board':{'cells':[],'scoring':{},'barrels':[]},'events':[],'visual':None,'prompt':prompt,'game_over':False,'error':err,'stage':self.stage,'finished':finished,'planning_metrics':list(self.planning_metrics[-48:])}
   players=[]
   execution_order=list(getattr(g,'execution_order',[])) if g.phase in ('PLANNING','EXECUTION') else []
   execution_current=None
@@ -696,7 +696,7 @@ class Bridge:
     pos=list(current_position) if current_position is not None else None
     unit_rows.append({'number':u.number,'position':pos,'ability':u.ability,'alive':u.alive})
    players.append({'name':p.name,'color':p.color,'profile':profile_name,'points':p.points,'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track,'units':unit_rows,'respawn_zone':[u.number for u in p.respawn_zone if u.position is None]})
-  return {'phase':('COMPLETE' if (g.game_over or finished) else g.phase),'round_index':g.round_index,'players':players,'execution_order':[p.name for p in execution_order],'execution_current':execution_current,'board':{'cells':[list(x) for x in sorted(g.board.cells)],'scoring':{f'{q},{r}':c for (q,r),c in g.board.scoring_colors.items()},'barrels':[f'{q},{r}' for q,r in g.board.barrels],'walls':[[list(a),list(b)] for a,b in sorted(g.board.walls)],'perimeter_walls':[[list(cell),int(edge_index)] for cell,edge_index in getattr(g.board,'perimeter_walls',[])],'starting_spaces':{color:[list(pos) for pos in sorted(positions)] for color,positions in g.board.starting_spaces.items()}},'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in g.events[-40:]],'visual':(visual if visual and time.time()<visual.get('expires',0) else None),'execution_card':getattr(self,'execution_card',None),'plan_display':getattr(self,'plan_display',None),'bid_slots':([{'number':s.number,'capacity':s.capacity,'card_names':list(s.cards),'owner':s.bidder or 'Open','bid':s.bid_value} for s in sorted(g.bid_slots.values(),key=lambda x:x.number)] if getattr(g,'bid_slots',None) else []),'auto_execute':auto_execute,'prompt':prompt,'game_over':g.game_over or finished,'error':err,'seed':self.seed,'log_path':self.log_path,'stage':self.stage,'finished':finished}
+  return {'phase':('COMPLETE' if (g.game_over or finished) else g.phase),'round_index':g.round_index,'players':players,'execution_order':[p.name for p in execution_order],'execution_current':execution_current,'board':{'cells':[list(x) for x in sorted(g.board.cells)],'scoring':{f'{q},{r}':c for (q,r),c in g.board.scoring_colors.items()},'barrels':[f'{q},{r}' for q,r in g.board.barrels],'walls':[[list(a),list(b)] for a,b in sorted(g.board.walls)],'perimeter_walls':[[list(cell),int(edge_index)] for cell,edge_index in getattr(g.board,'perimeter_walls',[])],'starting_spaces':{color:[list(pos) for pos in sorted(positions)] for color,positions in g.board.starting_spaces.items()}},'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in g.events[-40:]],'visual':(visual if visual and time.time()<visual.get('expires',0) else None),'execution_card':getattr(self,'execution_card',None),'plan_display':getattr(self,'plan_display',None),'bid_slots':([{'number':s.number,'capacity':s.capacity,'card_names':list(s.cards),'owner':s.bidder or 'Open','bid':s.bid_value} for s in sorted(g.bid_slots.values(),key=lambda x:x.number)] if getattr(g,'bid_slots',None) else []),'auto_execute':auto_execute,'prompt':prompt,'game_over':g.game_over or finished,'error':err,'seed':self.seed,'log_path':self.log_path,'stage':self.stage,'finished':finished,'planning_metrics':planning_metrics}
  def submit(self,answer):
   with self.cv:
    if not self.prompt: return False,'No decision is currently waiting.'
@@ -761,6 +761,16 @@ def human_grenade(game,unit):
  pos=tuple(map(int,ans['position']))
  if pos not in positions:raise ValueError('Grenade location is out of range.')
  return pos
+
+def record_ai_planning_metric(generation, round_number, player, planner_kind, started):
+ elapsed = time.perf_counter() - started
+ metric = {'round':int(round_number),'player':player.name,'color':player.color,'planner':planner_kind,'seconds':round(elapsed,4)}
+ with B.cv:
+  if generation == B.generation:
+   B.planning_metrics.append(metric)
+   B.planning_metrics = B.planning_metrics[-48:]
+ print('[Paint Arena][PERF] AI_PLAN ' + json.dumps(metric, separators=(',',':')), flush=True)
+ return elapsed
 
 def game_worker(config,seed,generation):
  def ensure_current():
@@ -1068,8 +1078,14 @@ def game_worker(config,seed,generation):
     if player.name in human_names:human_plan(game,player)
     elif player.name in hard_names:
      agent=external_agents[player.name]
-     game.plan(player.name,agent.plan_actions_for_player(game,player))
-    else:h._ai_plan(game,player,easy_profiles[player.name])
+     plan_started=time.perf_counter()
+     planned_actions=agent.plan_actions_for_player(game,player)
+     record_ai_planning_metric(generation,game.round_index,player,'external_'+str(getattr(agent,'personality','ledger')),plan_started)
+     game.plan(player.name,planned_actions)
+    else:
+     plan_started=time.perf_counter()
+     h._ai_plan(game,player,easy_profiles[player.name])
+     record_ai_planning_metric(generation,game.round_index,player,'calibrated_v2.8',plan_started)
     for pp in players:
      for uu in pp.units: uu.position=planning_positions[(pp.name,uu.number)]
    with B.cv:
@@ -1195,6 +1211,8 @@ class Handler(BaseHTTPRequestHandler):
      B.execution_card=None
      B.plan_display=None
      B.current_action_player=None
+     B.planning_metrics=[]
+     B.planning_round_started=None
      B.stage='STARTING_WORKER'
      B.seed=int(payload.get('seed',20261204))
      B.auto_execute=bool(payload.get('auto_execute',True))

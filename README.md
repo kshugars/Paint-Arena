@@ -1,4 +1,4 @@
-# Paint Arena v2.2.56
+# Paint Arena v2.2.57
 
 Upload the contents of this ZIP to the GitHub repository root.
 
@@ -10,4 +10,4 @@ python paint_arena_web_ui_v1.py
 
 The in-app **Game instructions** viewer contains book pages 1–13.
 
-See `RELEASE_NOTES_V2_2_56.md` for the visual and UI changes.
+This release adds AI planning-time diagnostics without changing AI version 2.8, beam 4, or game rules. See `RELEASE_NOTES_V2_2_57.md` for details.
