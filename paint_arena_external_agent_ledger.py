@@ -689,7 +689,7 @@ def _predict_spawn(w, occ):
     return ghost.position if ok else None
 
 
-def _evaluate(w, seq, trace=False):
+def _evaluate(w, seq, trace=False, profile=None):
     pos = dict(w.start_pos)
     ab = dict(w.start_ab)
     w.cur_ab_for_eval = ab
@@ -712,6 +712,7 @@ def _evaluate(w, seq, trace=False):
         return got
 
     for idx, (card, un) in enumerate(seq):
+        action_t0 = time.perf_counter() if profile is not None else None
         info = {"idx": idx, "card": card, "unit": un}
         val = 0.0
         if un in ready:
@@ -803,7 +804,15 @@ def _evaluate(w, seq, trace=False):
         total += val
         info["value"] = round(val, 3)
         steps.append(info)
+        if profile is not None:
+            elapsed = time.perf_counter() - action_t0
+            bucket = profile.setdefault("action_types", {}).setdefault(card, {"calls": 0, "seconds": 0.0, "max_seconds": 0.0})
+            bucket["calls"] += 1
+            bucket["seconds"] += elapsed
+            bucket["max_seconds"] = max(bucket["max_seconds"], elapsed)
 
+    if profile is not None:
+        profile["final_board_scoring_calls"] = profile.get("final_board_scoring_calls", 0) + len(pos)
     for un, p in pos.items():
         if p is not None:
             total += _cell_value(w, p, ab.get(un)) + 0.45
@@ -828,16 +837,23 @@ def _search(w, avail, k, units, rng, cfg, diagnostics=None):
     eval_seconds = 0.0
     eval_max_seconds = 0.0
     cache_hits = 0
+    eval_durations = []
+    eval_action_profile = {}
+    slowest_candidates = []
 
     def ev(seq):
         nonlocal eval_seconds, eval_max_seconds, cache_hits
         key = tuple(seq)
         if key not in cache:
             et0 = time.perf_counter()
-            cache[key] = _evaluate(w, seq)
+            cache[key] = _evaluate(w, seq, profile=eval_action_profile)
             elapsed = time.perf_counter() - et0
             eval_seconds += elapsed
             eval_max_seconds = max(eval_max_seconds, elapsed)
+            eval_durations.append(elapsed)
+            slowest_candidates.append((elapsed, tuple(seq)))
+            slowest_candidates.sort(key=lambda item: item[0], reverse=True)
+            del slowest_candidates[5:]
         else:
             cache_hits += 1
         return cache[key]
@@ -893,9 +909,33 @@ def _search(w, avail, k, units, rng, cfg, diagnostics=None):
         if best_val is None or cur_v > best_val:
             best_seq, best_val = list(cur), cur_v
     if diagnostics is not None:
+        ordered = sorted(eval_durations)
+        def percentile(q):
+            if not ordered:
+                return 0.0
+            return round(ordered[min(len(ordered)-1, int((len(ordered)-1)*q))], 6)
+        action_summary = {
+            card: {"calls": data["calls"], "seconds": round(data["seconds"], 6),
+                   "avg_seconds": round(data["seconds"] / max(1, data["calls"]), 6),
+                   "max_seconds": round(data["max_seconds"], 6)}
+            for card, data in sorted(eval_action_profile.get("action_types", {}).items(),
+                                     key=lambda item: item[1]["seconds"], reverse=True)
+        }
         diagnostics.update(candidate_unique=len(cache), candidate_cache_hits=cache_hits,
                            candidate_eval_seconds=round(eval_seconds, 6),
-                           candidate_eval_max_seconds=round(eval_max_seconds, 6))
+                           candidate_eval_max_seconds=round(eval_max_seconds, 6),
+                           candidate_eval_p50_seconds=percentile(0.50),
+                           candidate_eval_p90_seconds=percentile(0.90),
+                           candidate_eval_p95_seconds=percentile(0.95),
+                           candidate_eval_under_1ms=sum(x < .001 for x in ordered),
+                           candidate_eval_1_to_10ms=sum(.001 <= x < .010 for x in ordered),
+                           candidate_eval_10_to_50ms=sum(.010 <= x < .050 for x in ordered),
+                           candidate_eval_over_50ms=sum(x >= .050 for x in ordered),
+                           candidate_eval_action_types=action_summary,
+                           candidate_eval_slowest_sequences=[
+                               {"seconds": round(elapsed, 6),
+                                "actions": [f"{card}@u{unit}" for card, unit in seq]}
+                               for elapsed, seq in slowest_candidates])
     return best_seq, best_val
 
 
@@ -931,6 +971,8 @@ def plan_actions_for_player(game, player, profile=None):
         stage_t = time.perf_counter()
         w = _build_world(game, player, ctx)
         diag["world_seconds"] = round(time.perf_counter() - stage_t, 6)
+        diag["units_in_plan"] = len(player.units)
+        diag["actions_in_plan"] = k
         avail = Counter(sim.PLAYER_ACTION_DECK)
         avail.update(c.upper() for c in game.bid_cards.get(player.name, []))
         units = [u.number for u in player.units]

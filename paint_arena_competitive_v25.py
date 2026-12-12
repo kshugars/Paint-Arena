@@ -145,27 +145,78 @@ def _best_targets(game,p,u,card):
                                -x[2].number, x[1].color),reverse=True)
     return enemies
 
+def _cached_grenade_target_effect(board, token, target):
+    """Return exact (dice, wall_blocked, behind_cover) geometry for one ray.
+
+    Candidate scoring revisits the same token/target pairs many times. Cache
+    the combined result so repeated evaluations avoid rebuilding geometry
+    signatures, wall-ray checks, hex lines, and cover scans. Board edits to
+    cells, walls, or barrels invalidate the cache before the next lookup.
+    """
+    geometry = (frozenset(board.walls), frozenset(board.cells),
+                frozenset(board.barrels))
+    if getattr(board, "_pa_grenade_effect_geometry", None) != geometry:
+        board._pa_grenade_effect_geometry = geometry
+        board._pa_grenade_effect_cache = {}
+    cache = board._pa_grenade_effect_cache
+    key = (token, target)
+    effect = cache.get(key)
+    if effect is None:
+        dice = sim.grenade_dice_for_target(token, target)
+        if dice is None:
+            effect = (None, False, False)
+        elif board.grenade_wall_blocks(token, target):
+            effect = (dice, True, False)
+        else:
+            # behind_cover(hex_line(token, target)) delegates to cover_between
+            # using only the line endpoints, so this is exactly equivalent.
+            effect = (dice, False,
+                      board.cover_between(token, target) is not None)
+        cache[key] = effect
+    return effect
+
+
 def _best_grenade_token(game,p,u,profile):
+    board = game.board
+    geometry = (frozenset(board.walls), frozenset(board.cells),
+                frozenset(board.barrels),
+                tuple(sorted((color, frozenset(spaces))
+                             for color, spaces in board.starting_spaces.items())))
+    if getattr(board, "_pa_best_grenade_geometry", None) != geometry:
+        board._pa_best_grenade_geometry = geometry
+        board._pa_best_grenade_cache = {}
+    state = tuple(
+        (owner.name, tuple((unit.number, unit.position, unit.ability, unit.alive)
+                           for unit in owner.units))
+        for owner in game.players
+    )
+    cache_key = (p.name, p.color, u.number, u.position,
+                 profile.combat_weight, state)
+    best_cache = board._pa_best_grenade_cache
+    if cache_key in best_cache:
+        return best_cache[cache_key]
+
     best=None
-    for token in game.board.cells:
+    for token in board.cells:
         if sim.hex_distance(u.position,token)>4: continue
         score=0.0
         for owner in game.players:
             for victim in owner.living_units():
                 if victim.position is None: continue
-                dice=sim.grenade_dice_for_target(token,victim.position)
-                if dice is None or game.board.grenade_wall_blocks(token,victim.position): continue
-                cover=game.board.behind_cover(sim.hex_line(token,victim.position))
-                miss=0.5 if cover else 1/6
+                dice, blocked, cover = _cached_grenade_target_effect(
+                    board, token, victim.position)
+                if dice is None or blocked: continue
                 success_per_die=0.5 if cover else 5.0/6.0
                 chance=success_per_die**dice
                 weight=1.0 if owner.name!=p.name else -1.65
                 if owner.name!=p.name and victim.ability: weight+=0.2
                 score+=weight*chance
         score*=profile.combat_weight
-        key=(score, ai._player_frame_key(game.board,p,token))
+        key=(score, ai._player_frame_key(board,p,token))
         if best is None or key>best[0]: best=(key,token)
-    return (best[0][0],best[1]) if best else None
+    result=(best[0][0],best[1]) if best else None
+    best_cache[cache_key] = result
+    return result
 
 def _movement_path(game,p,u,card,profile):
     if u.position is None: return []
@@ -479,18 +530,21 @@ def _opponent_response_risk(game, player, target_unit, profile, depth):
                     if path:
                         origins.append((pos,path,True,move_card))
             best=None
+            # These values are invariant across every candidate firing origin
+            # for this shooter/target pair; compute them once, not per origin.
+            shot_occupied=occupied-{target_unit.position,shooter.position}
+            rates=[2] if any(c=='QUICK_SHOT' for c in hand) else [1]
+            if any(c=='SHOOT' for c in hand): rates.append(1)
+            if combined_cards: rates.append(1)
             for origin,path,moved,move_card in [(x[0],x[1],x[2],None) if len(x)==3 else x for x in origins]:
                 line=game.board.shooting_line(origin,target_unit.position)
-                if line is None or game.board.shot_blocked_by_wall_or_unit(line,occupied-{target_unit.position,shooter.position}):
+                if line is None or game.board.shot_blocked_by_wall_or_unit(line,shot_occupied):
                     continue
                 cover=game.board.behind_cover(line)
                 if target_unit.ability=='SNEAKY' and cover:
                     continue
                 between=max(0,len(line)-2)
                 # Use one-die shot for SHOOT and two-die shot for QUICK_SHOT.
-                rates=[2] if any(c=='QUICK_SHOT' for c in hand) else [1]
-                if any(c=='SHOOT' for c in hand): rates.append(1)
-                if combined_cards: rates.append(1)
                 best_hit=0.0; best_dice=0; best_rate=1
                 for rate in rates:
                     dice=sim.adjusted_shoot_dice(between*rate,accuracy=shooter.ability=='ACCURACY',dodge=target_unit.ability=='DODGE' and not cover)
@@ -561,6 +615,73 @@ def _legal_path_distances(board, start, occupied, targets=None):
             queue.append(nxt)
             remaining.discard(nxt)
     return {h:distances[h] for h in target_set if h in distances}
+
+# Preserve the original implementation as a reference for regression tests.
+_PA_ORIGINAL_LEGAL_PATH_DISTANCES = _legal_path_distances
+
+
+def _pa_indexed_legal_path_distances(board, start, occupied, targets=None):
+    """Exact shortest legal paths using compact indexed BFS state.
+
+    Board topology (cells, barrels, walls) is compiled into integer adjacency
+    once per geometry. Dynamic unit occupancy is still applied on every search.
+    This changes only the BFS representation, not reachability or tie handling.
+    """
+    if start is None:
+        return {}
+    target_set = set(board.scoring_colors) if targets is None else set(targets)
+    if not target_set:
+        return {}
+    if not (target_set - {start}):
+        return {start: 0}
+
+    geometry_key = (frozenset(board.cells), frozenset(board.barrels), frozenset(board.walls))
+    compiled = getattr(board, "_pa_path_index_cache", None)
+    if compiled is None or compiled[0] != geometry_key:
+        cells = tuple(sorted(board.cells))
+        index = {cell: i for i, cell in enumerate(cells)}
+        adjacency = tuple(
+            tuple(index[nxt] for nxt in sim.neighbors(cell)
+                  if nxt in index and nxt not in board.barrels
+                  and sim.edge_key(cell, nxt) not in board.walls)
+            for cell in cells
+        )
+        compiled = (geometry_key, cells, index, adjacency)
+        board._pa_path_index_cache = compiled
+
+    _, cells, index, adjacency = compiled
+    start_index = index.get(start)
+    if start_index is None:
+        return {}
+    blocked_indices = {index[cell] for cell in (set(occupied) - {start}) if cell in index}
+    target_indices = {index[cell] for cell in target_set if cell in index}
+    if not target_indices:
+        return {}
+
+    # The supported Paint Arena boards are smaller than 255 cells, so one byte
+    # per distance is sufficient. Fall back safely for any larger custom board.
+    if len(cells) >= 255:
+        return _PA_ORIGINAL_LEGAL_PATH_DISTANCES(board, start, occupied, target_set)
+    distances = bytearray([255]) * len(cells)
+    distances[start_index] = 0
+    queue = [start_index]
+    head = 0
+    remaining = target_indices - {start_index}
+    while head < len(queue) and remaining:
+        current = queue[head]
+        head += 1
+        next_distance = distances[current] + 1
+        for nxt in adjacency[current]:
+            if nxt in blocked_indices or distances[nxt] != 255:
+                continue
+            distances[nxt] = next_distance
+            queue.append(nxt)
+            remaining.discard(nxt)
+    return {cells[i]: distances[i] for i in target_indices if distances[i] != 255}
+
+
+# Keep the function name used by the existing cache wrapper and evaluator.
+_legal_path_distances = _pa_indexed_legal_path_distances
 
 def _cached_legal_path_distances(game, start, occupied, targets=None):
     cache=getattr(game,'_v24_path_cache',None)
@@ -929,6 +1050,7 @@ def make_competitive_plan(game,p,profile):
 
 _BID_SCORE_CACHE={}
 _BID_BASELINE_CACHE={}
+_BID_GREEDY_CACHE={}
 def _cached_bid_score(game,player,profile,card,unit):
     key=(id(game),player.name,game.round_index,card,unit.number)
     if key not in _BID_SCORE_CACHE:
@@ -964,19 +1086,28 @@ def _greedy_plan_value_for_cards(game, player, profile, cards):
     return total
 
 
+def _cached_greedy_plan_value_for_cards(game, player, profile, cards):
+    # Card order does not affect this value-only greedy assignment: the final
+    # sort uses utility, card name, and unit number. Preserve multiplicity.
+    key=(id(game),player.name,game.round_index,profile.name,tuple(sorted(cards)))
+    if key not in _BID_GREEDY_CACHE:
+        _BID_GREEDY_CACHE[key]=_greedy_plan_value_for_cards(game,player,profile,cards)
+    return _BID_GREEDY_CACHE[key]
+
+
 def _bid_slot_card_value(game, player, profile, slot):
     personal=list(sim.PLAYER_ACTION_DECK.elements())
     basekey=(id(game),player.name,game.round_index)
     if basekey not in _BID_BASELINE_CACHE:
-        _BID_BASELINE_CACHE[basekey]=_greedy_plan_value_for_cards(game,player,profile,personal)
+        _BID_BASELINE_CACHE[basekey]=_cached_greedy_plan_value_for_cards(game,player,profile,personal)
     baseline=_BID_BASELINE_CACHE[basekey]
-    with_slot=_greedy_plan_value_for_cards(game,player,profile,personal+list(slot.cards))
+    with_slot=_cached_greedy_plan_value_for_cards(game,player,profile,personal+list(slot.cards))
     marginal=max(0.0,with_slot-baseline)
     # Per-card marginal estimates help explain whether one card or a combination
     # is driving the value. These are not independent additive values.
     individual=[]
     for card in slot.cards:
-        value=_greedy_plan_value_for_cards(game,player,profile,personal+[card])-baseline
+        value=_cached_greedy_plan_value_for_cards(game,player,profile,personal+[card])-baseline
         individual.append({'card':card,'marginal_estimate':round(value,4)})
     return marginal,individual
 
@@ -1039,7 +1170,7 @@ run_auction=_run_auction_v25
 _play_game_v24=play_game
 def play_game(colors=('red','blue','yellow','green'),profile_names=None,seed=1):
     BID_LOG_CAPTURE.clear()
-    _BID_SCORE_CACHE.clear(); _BID_BASELINE_CACHE.clear()
+    _BID_SCORE_CACHE.clear(); _BID_BASELINE_CACHE.clear(); _BID_GREEDY_CACHE.clear()
     result=_play_game_v24(colors,profile_names,seed)
     result['bid_decision_log']=list(BID_LOG_CAPTURE)
     return result

@@ -197,6 +197,19 @@ class HexBoard:
     special_rounds: Set[int] = field(default_factory=set)
     recommended_players: Any = None
     symmetry: str = ""
+    # Cache the geometric wall segments used by grenade line-of-sight checks.
+    # The cache key tracks the wall set so edits to mutable board geometry
+    # automatically invalidate the cached segments.
+    _wall_segments_cache_key: Any = field(default=None, init=False, repr=False, compare=False)
+    _wall_segments_cache: Tuple[Any, ...] = field(default_factory=tuple, init=False, repr=False, compare=False)
+    # Cache exact wall-crossing answers for repeated grenade token/target rays.
+    _ray_crosses_wall_cache_key: Any = field(default=None, init=False, repr=False, compare=False)
+    _ray_crosses_wall_cache: Dict[Tuple[Hex, Hex], bool] = field(default_factory=dict, init=False, repr=False, compare=False)
+    # Cache the board-edge ray test by ordered endpoint pair. Grenade candidate
+    # evaluation revisits the same token/target rays many times during beam
+    # search; the board-cell signature invalidates results if cells are edited.
+    _ray_leaves_board_cache_key: Any = field(default=None, init=False, repr=False, compare=False)
+    _ray_leaves_board_cache: Dict[Tuple[Hex, Hex], bool] = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def has_wall_between(self, a: Hex, b: Hex) -> bool:
         if hex_distance(a, b) != 1:
@@ -272,13 +285,47 @@ class HexBoard:
         return (common[0], common[1]) if len(common) == 2 else None
 
     def _ray_crosses_wall(self, start: Hex, end: Hex) -> bool:
+        # Wall geometry is static for normal planning. Computing each wall's
+        # endpoint coordinates for every grenade candidate was a major hot
+        # path, so build the segments once and reuse them.
+        wall_key = frozenset(self.walls)
+        if wall_key != self._wall_segments_cache_key:
+            segments = []
+            for c, d in wall_key:
+                seg = self._shared_edge_segment(c, d)
+                if seg:
+                    segments.append(seg)
+            self._wall_segments_cache = tuple(segments)
+            self._wall_segments_cache_key = wall_key
+
+        # Cache the exact Boolean result as well as the precomputed segments.
+        # Grenade search repeatedly asks about the same ordered rays across
+        # beam candidates; the wall set signature invalidates this cache on edits.
+        if wall_key != self._ray_crosses_wall_cache_key:
+            self._ray_crosses_wall_cache.clear()
+            self._ray_crosses_wall_cache_key = wall_key
+        ray_key = (start, end)
+        if ray_key in self._ray_crosses_wall_cache:
+            return self._ray_crosses_wall_cache[ray_key]
         a, b = self._center(start), self._center(end)
-        for c, d in self.walls:
-            seg = self._shared_edge_segment(c, d)
-            if seg and self._segment_intersects(a, b, *seg): return True
-        return False
+        result = any(self._segment_intersects(a, b, *segment)
+                     for segment in self._wall_segments_cache)
+        self._ray_crosses_wall_cache[ray_key] = result
+        return result
 
     def _ray_leaves_board(self, start: Hex, end: Hex) -> bool:
+        # Grenade evaluation asks the same geometric question repeatedly across
+        # candidate plans. Cache the exact original result for each ordered ray.
+        # Tracking the cell set preserves correctness if a board is reshaped.
+        cells_key = frozenset(self.cells)
+        if cells_key != self._ray_leaves_board_cache_key:
+            self._ray_leaves_board_cache_key = cells_key
+            self._ray_leaves_board_cache.clear()
+        cache_key = (start, end)
+        cached = self._ray_leaves_board_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         # Sample the actual center-to-center segment and cube-round each point.
         a, b = self._center(start), self._center(end)
         distance = math.dist(a, b)
@@ -291,7 +338,10 @@ class HexBoard:
             if dq > dr and dq > ds: rq = -rr-rs
             elif dr > ds: rr = -rq-rs
             else: rs = -rq-rr
-            if (int(rq), int(rr)) not in self.cells: return True
+            if (int(rq), int(rr)) not in self.cells:
+                self._ray_leaves_board_cache[cache_key] = True
+                return True
+        self._ray_leaves_board_cache[cache_key] = False
         return False
 
     def cover_barrel(self, line: List[Hex]) -> Optional[Hex]:

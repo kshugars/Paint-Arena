@@ -174,19 +174,102 @@ def _position_value(profile: AIProfile, board: HexBoard, player: Player,
     return value
 
 
+def _make_position_evaluator(profile: AIProfile, board: HexBoard, player: Player,
+                            players: list[Player], active_colors: set[str],
+                            energy: int):
+    """Build an exact evaluator with per-decision invariants precomputed.
+
+    Enemy units, occupied cells, and active scoring cells do not change while
+    one movement choice is being scored. Hoisting those scans out of the
+    candidate loop avoids repeating identical work without changing values.
+    """
+    round_no = getattr(player, "_ai_round", 1)
+    scoring_values = {
+        2: {"green": 2, "blue": 2, "red": 3},
+        3: {"blue": 3},
+        4: {"green": 3},
+        5: {"red": 3},
+        6: {"blue": 4, "red": 5},
+        7: {"green": 4, "blue": 5},
+        8: {"green": 4, "red": 5},
+    }
+    scoring = [c for c, color in board.scoring_colors.items()
+               if color in active_colors]
+    enemies = [u for _, u in living_enemies(player, players)
+               if u.position is not None]
+    occupied_all = occupied_cells(players) if enemies else set()
+
+    def evaluate(pos: Hex) -> float:
+        value = 0.0
+        color = board.scoring_colors.get(pos)
+        if color in active_colors:
+            value += profile.scoring_weight * (
+                3.0 + scoring_values.get(round_no, {}).get(color, 0) * 0.75)
+        for future_round in range(round_no + 1, min(9, round_no + 3)):
+            future = scoring_values.get(future_round, {})
+            if color in future:
+                value += (profile.scoring_weight * future[color] * 0.42
+                          / (future_round - round_no))
+        if scoring:
+            nearest = min(hex_distance(pos, cell) for cell in scoring)
+            value += profile.scoring_weight * (2.4 - min(nearest, 4)) * 0.55
+        if enemies:
+            distances = [hex_distance(pos, enemy.position) for enemy in enemies]
+            nearest = min(distances)
+            value += profile.combat_weight * max(0.0, 3.5 - nearest) * 0.22
+            value += profile.safety_weight * min(nearest, 5) * 0.18
+            occupied_without_pos = occupied_all.copy()
+            occupied_without_pos.discard(pos)
+            exposed = 0
+            for enemy in enemies:
+                line = board.shooting_line(enemy.position, pos)
+                if line and not board.shot_blocked_by_wall_or_unit(
+                        line, occupied_without_pos):
+                    if not board.behind_cover(line):
+                        exposed += 1
+            value -= profile.safety_weight * 0.42 * exposed
+            cover_sources = 0
+            for enemy in enemies:
+                line = board.shooting_line(enemy.position, pos)
+                if line and len(line) >= 2 and line[-2] in board.barrels:
+                    cover_sources += 1
+            value += profile.safety_weight * 0.85 * cover_sources
+        value += profile.energy_weight * min(energy, 10) * 0.025
+        return value
+
+    return evaluate
+
+
 def _player_frame_key(board: HexBoard, player: Player, pos: Hex):
-    """Rotation-equivariant positional key in the player's home-to-center frame."""
+    """Rotation-equivariant positional key, reusing the player's fixed frame.
+
+    The home-space centroid and orthonormal frame are invariant for a board
+    layout and player color. Cache only those exact basis values; the returned
+    positional projection uses the same arithmetic and ordering as before.
+    The starting-space set is part of the key so edited/custom layouts cannot
+    reuse a stale frame.
+    """
     starts = board.starting_spaces.get(player.color, set())
-    if starts:
-        hq=sum(x for x,_ in starts)/len(starts); hr=sum(y for _,y in starts)/len(starts)
-    else:
-        hq,hr=0.0,0.0
-    fq,fr=-hq,-hr
-    norm=(fq*fq+fr*fr)**0.5
-    if norm < 1e-9:
-        fq,fr,norm=1.0,0.0,1.0
-    fq,fr=fq/norm,fr/norm
-    lq,lr=-fr,fq
+    cache_key = (player.color, frozenset(starts))
+    cache = getattr(board, "_pa_player_frame_basis_cache", None)
+    if cache is None:
+        cache = {}
+        board._pa_player_frame_basis_cache = cache
+    basis = cache.get(cache_key)
+    if basis is None:
+        if starts:
+            hq=sum(x for x,_ in starts)/len(starts); hr=sum(y for _,y in starts)/len(starts)
+        else:
+            hq,hr=0.0,0.0
+        fq,fr=-hq,-hr
+        norm=(fq*fq+fr*fr)**0.5
+        if norm < 1e-9:
+            fq,fr,norm=1.0,0.0,1.0
+        fq,fr=fq/norm,fr/norm
+        lq,lr=-fr,fq
+        basis=(hq,hr,fq,fr,lq,lr)
+        cache[cache_key] = basis
+    hq,hr,fq,fr,lq,lr = basis
     q,r=pos
     return ((q-hq)*fq+(r-hr)*fr, (q-hq)*lq+(r-hr)*lr)
 
@@ -213,10 +296,9 @@ def choose_move(board: HexBoard, player: Player, players: list[Player],
                          neighbor_key=lambda pos: _player_frame_key(board, player, pos))
     max_steps_reachable = max(len(path) for _, path in options)
     options = [(pos, path) for pos, path in options if len(path) == max_steps_reachable]
-    scored = [
-        (_position_value(profile, board, player, players, pos, active_colors, player.energy), path)
-        for pos, path in options
-    ]
+    evaluate_position = _make_position_evaluator(
+        profile, board, player, players, active_colors, player.energy)
+    scored = [(evaluate_position(pos), path) for pos, path in options]
     best=max(x[0] for x in scored)
     tied=[path for score,path in scored if abs(score-best)<1e-10]
     return max(tied, key=lambda path: _player_frame_path_key(board, player, path, unit.position))
@@ -229,6 +311,8 @@ def choose_dive_path(board: HexBoard, player: Player, players: list[Player],
         return []
     start = unit.position
     candidates = []
+    evaluate_position = _make_position_evaluator(
+        profile, board, player, players, active_colors, player.energy)
     for direction in sim.HEX_DIRECTIONS:
         path = []
         current = start
@@ -239,8 +323,7 @@ def choose_dive_path(board: HexBoard, player: Player, players: list[Player],
             path.append(nxt)
             current = nxt
         if path:
-            value = _position_value(profile, board, player, players, current,
-                                    active_colors, player.energy)
+            value = evaluate_position(current)
             candidates.append((value, len(path), path))
     if not candidates:
         return []
@@ -305,10 +388,10 @@ def card_value(card: str, player: Player, players: list[Player],
         if not path:
             return -0.25
         dest = path[-1]
-        before = _position_value(profile, board, player, players, unit.position,
-                                 active_colors, player.energy)
-        after = _position_value(profile, board, player, players, dest,
-                                active_colors, player.energy)
+        evaluate_position = _make_position_evaluator(
+            profile, board, player, players, active_colors, player.energy)
+        before = evaluate_position(unit.position)
+        after = evaluate_position(dest)
         return after - before + (0.25 if card == "STEP" else 0.0)
     if card.startswith("ABILITY_"):
         ability = card.removeprefix("ABILITY_")

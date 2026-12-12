@@ -1,4 +1,4 @@
-PAINT ARENA v2.2.57 — GITHUB UPLOAD
+PAINT ARENA v2.2.65 — GITHUB UPLOAD
 
 1. Extract this ZIP.
 2. Upload all files and folders inside it to the root of the GitHub repository.
@@ -6,4 +6,4 @@ PAINT ARENA v2.2.57 — GITHUB UPLOAD
    python paint_arena_web_ui_v1.py
 
 The in-app instructions viewer serves all thirteen numbered pages from game_assets/manual/.
-AI planning timings will appear in the app's AI planning diagnostics panel and in Render service logs.
+AI planning timings appear in the app's AI planning diagnostics panel and in Render service logs.
