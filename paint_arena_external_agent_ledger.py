@@ -43,6 +43,7 @@ CONFIG = {
 
 LAST_DECISION: dict = {}
 _HISTORY: list = []
+_LAST_PLAN_DIAGNOSTICS = {}
 _STATS = {"bids": 0, "plans": 0, "fallbacks": 0, "plan_seconds": 0.0,
           "last_error": None}
 
@@ -821,14 +822,24 @@ def _valid(seq, avail):
     return not (Counter(c for c, _ in seq) - avail)
 
 
-def _search(w, avail, k, units, rng, cfg):
+def _search(w, avail, k, units, rng, cfg, diagnostics=None):
     vals = _generic_values(w.ctx)
     cache = {}
+    eval_seconds = 0.0
+    eval_max_seconds = 0.0
+    cache_hits = 0
 
     def ev(seq):
+        nonlocal eval_seconds, eval_max_seconds, cache_hits
         key = tuple(seq)
         if key not in cache:
+            et0 = time.perf_counter()
             cache[key] = _evaluate(w, seq)
+            elapsed = time.perf_counter() - et0
+            eval_seconds += elapsed
+            eval_max_seconds = max(eval_max_seconds, elapsed)
+        else:
+            cache_hits += 1
         return cache[key]
 
     pool = list(avail.elements())
@@ -881,6 +892,10 @@ def _search(w, avail, k, units, rng, cfg):
                 best_seq, best_val = list(cur), cur_v
         if best_val is None or cur_v > best_val:
             best_seq, best_val = list(cur), cur_v
+    if diagnostics is not None:
+        diagnostics.update(candidate_unique=len(cache), candidate_cache_hits=cache_hits,
+                           candidate_eval_seconds=round(eval_seconds, 6),
+                           candidate_eval_max_seconds=round(eval_max_seconds, 6))
     return best_seq, best_val
 
 
@@ -902,13 +917,20 @@ def _fallback_plan(game, player):
 
 def plan_actions_for_player(game, player, profile=None):
     cfg = _cfg(profile)
-    t0 = time.time()
+    t0 = time.perf_counter()
+    diag = {}
+    stage_t = time.perf_counter()
     k = game.action_count
     pname = _norm_name(cfg.get("personality", "normal"))
     try:
         pname, params = _setup(game, player, profile, cfg)
+        diag["setup_seconds"] = round(time.perf_counter() - stage_t, 6)
+        stage_t = time.perf_counter()
         ctx = _context(game, player, params)
+        diag["context_seconds"] = round(time.perf_counter() - stage_t, 6)
+        stage_t = time.perf_counter()
         w = _build_world(game, player, ctx)
+        diag["world_seconds"] = round(time.perf_counter() - stage_t, 6)
         avail = Counter(sim.PLAYER_ACTION_DECK)
         avail.update(c.upper() for c in game.bid_cards.get(player.name, []))
         units = [u.number for u in player.units]
@@ -917,8 +939,13 @@ def plan_actions_for_player(game, player, profile=None):
                          tuple((n_, None if p_ is None else tuple(round(v_, 4) + 0.0 for v_ in w.frame(p_)))
                                for n_, p_ in sorted(w.start_pos.items(), key=lambda t: t[0]))))
         rng = random.Random(zlib.crc32(seed_src.encode()))
-        seq, val = _search(w, avail, k, units, rng, cfg)
+        stage_t = time.perf_counter()
+        seq, val = _search(w, avail, k, units, rng, cfg, diag)
+        diag["search_seconds"] = round(time.perf_counter() - stage_t, 6)
+        stage_t = time.perf_counter()
         total, steps, final_pos = _evaluate(w, seq, trace=True)
+        diag["final_evaluation_seconds"] = round(time.perf_counter() - stage_t, 6)
+        stage_t = time.perf_counter()
         plan = []
         for (card, un), st in zip(seq, steps):
             pa = engine.PlannedAction(card, un)
@@ -932,6 +959,7 @@ def plan_actions_for_player(game, player, profile=None):
             if card == "GRENADE" and st.get("token") is not None:
                 pa.grenade_token = st["token"]
             plan.append(pa)
+        diag["plan_assembly_seconds"] = round(time.perf_counter() - stage_t, 6)
         err = None
     except Exception as exc:  # never crash a tournament; fall back to a legal plan
         _STATS["fallbacks"] += 1
@@ -939,7 +967,11 @@ def plan_actions_for_player(game, player, profile=None):
         plan = _fallback_plan(game, player)
         ctx, total, steps, final_pos, err = ({"round": game.round_index + 1, "mode": "fallback"},
                                              0.0, [], {}, repr(exc))
-    dt = time.time() - t0
+    dt = time.perf_counter() - t0
+    diag["total_seconds"] = round(dt, 6)
+    diag["fallback_used"] = bool(err)
+    global _LAST_PLAN_DIAGNOSTICS
+    _LAST_PLAN_DIAGNOSTICS = dict(diag)
     _STATS["plans"] += 1
     _STATS["plan_seconds"] += dt
     _record({"type": "plan", "round": ctx.get("round"), "player": player.name,

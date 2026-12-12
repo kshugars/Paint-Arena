@@ -1,4 +1,4 @@
-"""Local browser UI for Paint Arena human playtest v2.2.57 performance diagnostics. Uses canonical six-board gameplay/artwork geometry."""
+"""Local browser UI for Paint Arena human playtest v2.2.58 detailed performance diagnostics. Uses canonical six-board gameplay/artwork geometry."""
 from __future__ import annotations
 import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os
 from collections import Counter
@@ -654,7 +654,7 @@ function previewGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);wi
 function submitGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);answer({position:[q,r]});}
 let lastRenderedPhase=null;
 function render(s){const previousPhase=lastRenderedPhase;lastRenderedPhase=s.phase;
- const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){if($('executioncardtitle'))$('executioncardtitle').textContent='';$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderExecutionDice(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');const pm=s.planning_metrics||[];$('planningperf').innerHTML=pm.length?pm.slice(-8).reverse().map(m=>`<div><b>Round ${m.round}</b> · ${esc(m.player)} · ${esc(m.planner)}: <b>${Number(m.seconds).toFixed(2)}s</b></div>`).join(''):'<span class="muted">AI planning times will appear here after the first round.</span>'; }
+ const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){if($('executioncardtitle'))$('executioncardtitle').textContent='';$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}state=s;$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderExecutionDice(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');const pm=s.planning_metrics||[];$('planningperf').innerHTML=pm.length?pm.slice(-8).reverse().map(m=>{const d=m.details||{};const detail=Object.keys(d).length?`<div class="muted">${Object.entries(d).map(([k,v])=>`${esc(k.replaceAll('_',' '))}: ${typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(3)):esc(v)}`).join(' · ')}</div>`:'';return `<div><b>Round ${m.round}</b> · ${esc(m.player)} · ${esc(m.planner)}: <b>${Number(m.seconds).toFixed(2)}s</b>${detail}</div>`}).join(''):'<span class="muted">AI planning times will appear here after the first round.</span>'; }
 async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
  async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('State request failed: HTTP '+r.status);let data=await r.json();try{render(data);}catch(e){console.error('Paint Arena UI render error:',e);$('phase').textContent='UI render error';$('prompttitle').textContent='Browser display error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(String(e&&e.stack||e))+'</pre>';}}catch(e){console.error('Paint Arena polling error:',e);$('phase').textContent='Server disconnected';$('prompttitle').textContent='Connection error';$('promptbody').textContent=String(e&&e.message||e);}finally{pollInFlight=false;}}
 setInterval(poll,250);poll();
@@ -762,9 +762,10 @@ def human_grenade(game,unit):
  if pos not in positions:raise ValueError('Grenade location is out of range.')
  return pos
 
-def record_ai_planning_metric(generation, round_number, player, planner_kind, started):
+def record_ai_planning_metric(generation, round_number, player, planner_kind, started, details=None):
  elapsed = time.perf_counter() - started
  metric = {'round':int(round_number),'player':player.name,'color':player.color,'planner':planner_kind,'seconds':round(elapsed,4)}
+ if details: metric['details'] = dict(details)
  with B.cv:
   if generation == B.generation:
    B.planning_metrics.append(metric)
@@ -1080,12 +1081,12 @@ def game_worker(config,seed,generation):
      agent=external_agents[player.name]
      plan_started=time.perf_counter()
      planned_actions=agent.plan_actions_for_player(game,player)
-     record_ai_planning_metric(generation,game.round_index,player,'external_'+str(getattr(agent,'personality','ledger')),plan_started)
+     record_ai_planning_metric(generation,game.round_index,player,'external_'+str(getattr(agent,'personality','ledger')),plan_started,getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{}))
      game.plan(player.name,planned_actions)
     else:
      plan_started=time.perf_counter()
      h._ai_plan(game,player,easy_profiles[player.name])
-     record_ai_planning_metric(generation,game.round_index,player,'calibrated_v2.8',plan_started)
+     record_ai_planning_metric(generation,game.round_index,player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'calibrated planner is a single wrapped call'})
     for pp in players:
      for uu in pp.units: uu.position=planning_positions[(pp.name,uu.number)]
    with B.cv:
