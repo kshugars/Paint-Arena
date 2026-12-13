@@ -51,6 +51,7 @@ class PlannedAction:
  grenade_token:Optional[sim.Hex]=None
  targets:List[Tuple[str,int]]=field(default_factory=list)
  card_source:Optional[str]=None
+ respawn_position:Optional[sim.Hex]=None
 
 @dataclass
 class RoundEvent:
@@ -165,9 +166,9 @@ class PaintArenaGame:
   self.phase="EXECUTION"; self.execution_order=sorted(self.players,key=lambda p:self._slot_for(p.name)); self.action_cursor={p.name:0 for p in self.players}
   self.log("EXECUTION",None,"Execution started; actions resolve in bidding-slot order, one action per player per pass")
 
- def _spawn_if_ready(self,p,u):
+ def _spawn_if_ready(self,p,u,chosen_position=None):
   if u in p.respawn_ready:
-   placed=sim.place_respawned_unit(p,u,self.board,self.occupied())
+   placed=sim.place_respawned_unit(p,u,self.board,self.occupied(),chosen_position=chosen_position)
    self.log("EXECUTION",p.name,"Respawn action consumed; unit placed" if placed else "Respawn action consumed; no starting space available",unit=u.number,placed=placed)
    return True
   return False
@@ -322,7 +323,7 @@ class PaintArenaGame:
 
  def _execute_action(self,p,a):
   u=self._unit(p,a.unit_number)
-  if self._spawn_if_ready(p,u): return
+  if self._spawn_if_ready(p,u,getattr(a,'respawn_position',None)): return
   if not u.alive or u.position is None:
    self.log("EXECUTION",p.name,"Skipped action: unit was eliminated this round",card=a.card,unit=u.number); return
   card=a.card.upper()
@@ -544,6 +545,16 @@ def smoke_tests():
  blocked=sim.Unit("Green",99,None); bp[1].respawn_ready.append(blocked)
  assert not sim.place_respawned_unit(bp[1],blocked,board,set(board.starting_spaces["blue"]))
  assert blocked in bp[1].respawn_ready and blocked.position is None
+ # A respawn consumes its assigned action: place at the selected space, but do
+ # do not also execute the card (REST in this regression test).
+ victim.position=None
+ if victim not in bp[1].respawn_ready: bp[1].respawn_ready.append(victim)
+ chosen=sorted(board.starting_spaces[bp[1].color]-bg.occupied())[0]
+ energy_before_respawn=bp[1].energy
+ bg._execute_action(bp[1],PlannedAction("REST",victim.number,respawn_position=chosen))
+ assert victim.position==chosen and victim not in bp[1].respawn_ready
+ assert bp[1].energy==energy_before_respawn
+ assert bg.events[-1].detail.startswith("Respawn action consumed")
  # Stamina grants one energy for taking a Move action even when blocked.
  stamina=sim.Unit("Blue",99,owner.units[0].position,"STAMINA")
  before=owner.energy

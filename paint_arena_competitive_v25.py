@@ -1017,7 +1017,13 @@ def make_competitive_plan(game,p,profile):
                 if len(beam)>=beam_width: break
         best=beam[0]
         actions=best[1]
-        planned=[engine.PlannedAction(card,unit_no) for card,unit_no in actions]
+        # The state trace is aligned one-for-one with the selected action sequence.
+        # Preserve the exact landing hex chosen by the evaluator; otherwise the
+        # execution engine falls back to the thrower's current position.
+        planned=[]
+        for (card,unit_no),detail in zip(actions,best[8]):
+            grenade_token=detail.get('token') if card=='GRENADE' else None
+            planned.append(engine.PlannedAction(card,unit_no,grenade_token=grenade_token))
         if len(planned)!=game.action_count:
             raise RuntimeError(f'Could only assign {len(planned)} of {game.action_count} actions for {p.name}')
         if diagnostics is not None:

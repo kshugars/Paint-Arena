@@ -1,4 +1,4 @@
-# Paint Arena v2.2.68
+# Paint Arena v2.2.69
 
 Upload the contents of this ZIP to the root of the GitHub repository used by the Render service.
 
@@ -8,4 +8,6 @@ Render start command:
 python paint_arena_web_ui_v1.py
 ```
 
-This release caches exact repeated bid-time greedy valuations for identical card multisets. The cache is scoped by game, player, round, and profile and cleared at game start. It does not change the greedy assignment algorithm or bidding decisions. All previous v2.2.67 and earlier optimizations remain included. See `RELEASE_NOTES_V2_2_68.md`.
+This release fixes AI grenade landing-hex handoff and respawn action consumption, removes Keep's three-player setup option, gives the bid and planning boards enough vertical room for their cards, and applies the supplied symbol artwork to execution feedback, scoring summaries, the team leaderboard, the app background, and header logo.
+
+The v2.2.68 performance optimizations are preserved. See `RELEASE_NOTES_V2_2_69.md` for implementation details and validation.
