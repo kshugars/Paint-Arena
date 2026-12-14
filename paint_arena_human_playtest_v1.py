@@ -239,8 +239,8 @@ def _prompt_human_shot(game, player, unit, dice_rate, excluded=None):
 
 
 def _prompt_grenade(game, unit):
-    candidates = sorted(pos for pos in game.board.cells if SIM.hex_distance(unit.position, pos) <= 4)
-    print(f"\nChoose grenade token for U{unit.number}; range is at most 4 hexes.")
+    candidates = sorted(game.board.grenade_reachable_positions(unit.position))
+    print(f"\nChoose grenade token for U{unit.number}; range is at most 4 walkable spaces.")
     print("Enter q,r, or press Enter to throw at your own position.")
     while True:
         raw = input(f"Grenade token [default {_coord(unit.position)}]: ").strip()
