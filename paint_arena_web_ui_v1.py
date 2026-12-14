@@ -12,12 +12,12 @@ import paint_arena_human_playtest_v1 as h
 import paint_arena_external_agent_ledger as ledger_module
 
 LEDGER_PERSONALITY_LABELS = {
-    'ledger_normal': 'Ledger — Normal (Claude)',
-    'ledger_rusher': 'Ledger — Rusher (Claude)',
-    'ledger_turtle': 'Ledger — Turtle (Claude)',
-    'ledger_banker': 'Ledger — Banker (Claude)',
-    'ledger_zone_holder': 'Ledger — Zone Holder (Claude)',
-    'ledger_demolitionist': 'Ledger — Demolitionist (Claude)',
+    'ledger_normal': 'Normal',
+    'ledger_rusher': 'Rusher',
+    'ledger_turtle': 'Turtle',
+    'ledger_banker': 'Banker',
+    'ledger_zone_holder': 'Zone Holder',
+    'ledger_demolitionist': 'Demolitionist',
 }
 EXTERNAL_AGENT_LABELS = dict(LEDGER_PERSONALITY_LABELS)
 # Legacy benchmark label retained for compatibility with older integration checks: Ledger (Claude).
@@ -34,7 +34,7 @@ class LedgerPersonalityAgent:
         return self.plan_fn(game, player)
 
 HTML=r'''<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paint Arena Playtest</title><link rel="icon" type="image/png" href="/assets/startplayer.png"><link rel="apple-touch-icon" href="/assets/startplayer.png">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paint Arena Playtest</title><link rel="icon" type="image/webp" href="/assets/startplayer.webp"><link rel="apple-touch-icon" href="/assets/startplayer.webp">
 <style>
 :root{--bg:#101018;--panel:#1b1b29;--panel2:#252438;--line:#655b80;--text:#f4f1fa;--muted:#c0bacf;--accent:#f28c28}
 *{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial}header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#151d27;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:14px;max-width:1880px;margin:auto}.maincolumn{display:flex;flex-direction:column;gap:12px;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.boardpanel{min-height:0}.phaseboardpanel{min-width:0;overflow:visible}.phaseboardpanel.hidden{display:none}#planboardpanel{margin-top:190px;padding:18px 18px 28px}#planboardview{width:76%;margin:0 auto;overflow:visible}.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.boardwrap{overflow-anchor:none;scroll-margin-top:8px;background:#111923;border-radius:9px;overflow:hidden;min-height:620px;display:flex;align-items:center;justify-content:center}svg{width:100%;height:auto;max-height:88vh}.hex{fill:#253341;stroke:#506174;stroke-width:1.1}.artwork-board .hex{fill:transparent;stroke:transparent}.artwork-board .hex.scoring-red,.artwork-board .hex.scoring-blue,.artwork-board .hex.scoring-green,.artwork-board .hex.scoring-yellow,.artwork-board .hex.barrel{fill:transparent;stroke:transparent}.hex.scoring-red{fill:#74413f}.hex.scoring-blue{fill:#365b83}.hex.scoring-green{fill:#426c53}.hex.scoring-yellow{fill:#79683b}.hex.barrel{fill:#9b6935;stroke:#e0b16a;stroke-width:2}.hex.wall{stroke:#e5e9ef;stroke-width:3}.wallline{stroke:#e5e9ef;stroke-width:20;stroke-linecap:round;pointer-events:none}.hex.valid{stroke:#f4d17e;stroke-width:3;cursor:pointer;filter:drop-shadow(0 0 5px #f4d17e)}.hex.valid:hover{fill:#8a7445}.artwork-board .hex.valid{fill:#fff0a65c!important;stroke:#ffffff!important;stroke-width:7!important;filter:drop-shadow(0 0 7px #fff0a6);cursor:pointer}.artwork-board .hex.valid:hover{fill:#ffffff!important}.artwork-board .hex.respawn-valid{fill:#00e5ff72!important;stroke:#ffffff!important;stroke-width:8!important;filter:drop-shadow(0 0 8px #00e5ff) drop-shadow(0 0 3px #fff);cursor:pointer}.artwork-board .hex.respawn-valid:hover{fill:#ffffff!important;stroke:#00e5ff!important}.destlabel{font-size:10px;fill:#fff;text-anchor:middle;pointer-events:none;font-weight:700}.unit{stroke:#10151d;stroke-width:2}.unitlabel{font-size:23px;font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}.actionline{stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 7;filter:drop-shadow(0 0 5px #111);pointer-events:none}.actionlabel{font-size:18px;font-weight:900;fill:#fff;stroke:#111;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.actionlabel.misstext,.grenadeoutcome.misstext{fill:#ff3434}.actionlabel.blockedtext,.grenadeoutcome.blockedtext{fill:#3b82f6}.actionlabel.hittext,.grenadeoutcome.hittext{fill:#65e39a}.plan-intro{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.plan-intro span{font-size:12px;color:var(--muted)}.plan-section-title{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 7px}.plan-card-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.plan-card{border:1px solid var(--line);background:#263445;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:5px;font-size:11px}.plan-card span{color:var(--muted)}.plan-card.depleted{opacity:.35}.plan-unit-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plan-unit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px;background:#1d2b3a;color:var(--text);cursor:pointer}.plan-unit span{font-size:10px;color:var(--muted)}.plan-unit.full{opacity:.5}.plan-action-slots{display:flex;flex-direction:column;gap:7px}.plan-action{border:1px solid var(--line);border-radius:9px;padding:9px;background:#1b2836;cursor:pointer}.plan-action.active{border:2px solid #67d8bb;background:#203b3a}.plan-action-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.plan-action-head span{color:var(--muted)}.plan-action-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.plan-action-controls select{min-width:0;width:100%}@media(max-width:620px){.plan-unit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-action-controls{grid-template-columns:1fr}}.current-turn-highlight{vector-effect:non-scaling-stroke}.abilityring{fill:none;stroke-width:14;pointer-events:none;filter:drop-shadow(0 0 3px #111)}.unit-motion{transform-box:fill-box;transform-origin:center}.shot-particle{stroke:#111923;stroke-width:2;filter:drop-shadow(0 0 4px #fff)}.target-marker{pointer-events:none;filter:drop-shadow(0 0 4px #fff)}.shot-candidate-ring{fill:#8b5cf622;stroke:#ffffff;stroke-width:7;stroke-dasharray:12 8;filter:drop-shadow(0 0 5px #8b5cf6);pointer-events:none}.grenadeoutcome{font-size:13px;font-weight:1000;fill:#fff;stroke:#10151d;stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}.side{display:flex;flex-direction:column;gap:12px}.execution-card-panel{text-align:center}.execution-card-stack{display:flex;flex-direction:column;align-items:center;gap:8px}.execution-card-stack img:first-child{width:84px;height:84px;object-fit:contain}.execution-card-stack img:last-child{width:180px;max-width:100%;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 4px 14px #0008}.players{display:grid;grid-template-columns:1fr 1fr;gap:8px}.player{background:var(--panel2);border-radius:8px;padding:9px;border-left:4px solid #888}.player strong{display:block}.player .stats{color:var(--muted);font-size:12px}.player.you{outline:1px solid var(--accent)}h2{font-size:15px;margin:0 0 10px}.prompt{border-color:#8b5cf6;background:#211d31}.prompt h2{color:#f5a34b}.promptbody{display:grid;gap:9px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:4px}label{color:var(--muted);font-size:12px}select,input,button{font:inherit;color:var(--text);background:#191827;border:1px solid #74689b;border-radius:7px;padding:8px}button{cursor:pointer;background:#302b49;border-color:#74689b}button.primary{background:#e77d24;border-color:#ffb15e;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.choice{display:flex;justify-content:space-between;align-items:center;background:#253341;padding:8px;border-radius:7px;gap:8px}.choice button{white-space:nowrap}.cardsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actionrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.log{max-height:210px;overflow:auto;font-size:12px;color:var(--muted)}.log div{padding:4px 0;border-bottom:1px solid #2b3744}.statusline{color:var(--muted)}.pill{padding:3px 7px;border-radius:99px;background:#2b3948;font-size:11px}.instructions{color:var(--muted);font-size:12px;margin-top:8px}.hidden{display:none}.unitlist{display:grid;gap:5px}.unititem{display:flex;justify-content:space-between;padding:6px;background:#253341;border-radius:6px;font-size:12px}
@@ -205,7 +205,7 @@ select,input{background:#fff!important;color:#263342!important;border-color:#cbd
 @media(max-width:650px){.setup-footer{grid-template-columns:1fr 1fr!important}.setup-start-stack{grid-column:1!important}.setup-footer #setupmsg{display:none}.setup-footer .instructions-btn{grid-column:2!important;grid-row:1!important;align-self:end!important}.boardstage{grid-template-columns:minmax(0,1fr) 88px!important}.boardpanel{width:100%!important}}
 
 /* v2.2.69: supplied app artwork, icon-based execution feedback, and card-safe phase boards */
-body{background:#f4f6f8 url('/assets/ui/background.png') center center/cover fixed no-repeat!important}
+body{background:#f4f6f8 url('/assets/ui/background.webp') center center/cover fixed no-repeat!important}
 header{background:rgba(255,255,255,.92)!important;color:#263342!important;border-bottom:1px solid #d8dee6!important;min-height:78px}
 header .app-logo{display:block;height:58px;width:auto;max-width:min(58vw,520px);object-fit:contain}
 header #newgame{background:#e9822b!important;color:#fff!important;border-color:#d66e19!important;font-weight:850;padding:10px 18px}
@@ -240,11 +240,65 @@ header #newgame{background:#e9822b!important;color:#fff!important;border-color:#
  .summary-metric img{width:18px;height:18px}
 }
 
+
+/* v2.2.70 requested setup, phase-board, and presentation refinements */
+.diagnostics-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.diagnostics-head h2{margin:0}.diagnostics-head button{font-size:11px;padding:5px 9px}.first-player-marker{flex:none}
+
+.panel{background:rgba(27,27,41,.70)!important}
+#setup{background:transparent!important;border:0!important;box-shadow:none!important}
+.setup-seat{background:rgba(37,36,56,.70)!important}
+.player{background:rgba(37,36,56,.70)!important}
+.summary-team{background:rgba(255,255,255,.70)!important}
+header{background:rgba(20,24,32,.86) url('/assets/ui/header_background.webp') center/cover no-repeat!important;color:#fff!important;border-bottom:1px solid #ffffff33!important}
+header #newgame{background:#e9822b!important;color:#fff!important}
+.setup-board-panel{padding:12px!important;margin-bottom:14px}
+.setup-board-preview{display:block;width:min(100%,760px);max-height:520px;object-fit:contain;margin:8px auto 2px;border-radius:8px}
+.team-selection-panel{padding:14px!important}
+.setup-seats{position:relative!important;inset:auto!important;display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;pointer-events:auto!important}
+.setup-seat{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;min-height:0!important;grid-template-columns:56px 1fr!important;box-shadow:0 3px 10px #0003}
+.setup-seat .team-banner{width:100%;height:45px;object-fit:contain;grid-row:span 2}
+.setup-seat .field{grid-column:1/-1!important}
+.setup-seat input[type=text],.setup-seat select{width:100%;min-width:0}
+.setup-combination-controls{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;width:100%!important;display:flex;justify-content:center;gap:18px;margin-top:14px}
+.setup-arena{display:none!important}
+#bidboardpanel{min-height:850px!important;padding:14px 18px 300px!important;overflow:visible!important}
+#bidboardpanel.single-layout{min-height:880px!important;padding-bottom:320px!important}
+.bidboardview{width:100%;overflow:visible}
+.bid-order-wrap{width:100%;text-align:center;margin:2px auto 16px}
+.bid-order-title{font-weight:900;font-size:18px;margin-bottom:8px}
+.bid-order-line{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.bid-order-team{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.58;min-width:70px;padding:4px 7px;border-radius:8px}
+.bid-order-team img{width:68px;height:28px;object-fit:contain}
+.bid-order-team span{font-size:11px;font-weight:800}
+.bid-order-team.bidding-now{opacity:1;background:#f28c2833;outline:2px solid #f28c28;box-shadow:0 0 10px #f28c2866}
+#planboardpanel{width:100%!important;min-height:820px!important;padding:185px 18px 185px!important;margin:0!important;overflow:visible!important}
+#planboardview{width:100%!important;margin:0 auto!important;overflow:visible!important}
+.boardstage{position:relative}
+.execution-side-panel{display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0}
+.execution-card-panel{align-self:center!important;margin:0!important;padding:0!important;transform:none!important;text-align:center!important}
+.execution-card-stack{align-items:center!important;gap:5px!important}
+.execution-card-stack img:first-child{width:66px!important;height:66px!important}
+.execution-card-stack img:last-child{width:112px!important;max-width:100%!important}
+.phase-info{font-weight:900;font-size:17px;line-height:1.25;text-align:center;margin:0 0 9px;color:var(--text)}
+.phase-info div:first-child{font-size:19px}
+.board-summary-overlay{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,760px);max-height:88%;overflow:auto;background:rgba(250,251,253,.82);color:#273342;border:2px solid #59677a;border-radius:14px;padding:14px;box-shadow:0 12px 44px #0009}
+.boardpanel{position:relative}
+.summary-team-head img{height:20px!important}
+.player-teamhead img{height:30px!important}
+.player .stats b{display:flex;align-items:center;gap:5px}
+.first-player-marker{width:18px;height:18px;object-fit:contain;vertical-align:middle}
+.vp-score{display:inline-flex;align-items:center;gap:3px;color:#263342;font-weight:950}
+.vp-score img{width:18px;height:18px;object-fit:contain}
+.execution-card-stack{align-items:center!important}
+@media(max-width:850px){.setup-seats{grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-template-columns:repeat(2,minmax(0,1fr))}.setup-seat{width:100%!important}#bidboardpanel{min-height:700px!important;padding-bottom:260px!important}#planboardpanel{min-height:640px!important;padding:110px 8px 110px!important}.execution-card-stack img:last-child{width:84px!important}.execution-card-stack img:first-child{width:52px!important;height:52px!important}}
+@media(max-width:560px){.setup-seats{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:1fr}.setup-combination-controls{flex-direction:column;align-items:center}.bid-order-line{gap:5px}.bid-order-team img{width:50px;height:22px}#planboardpanel{padding-top:80px!important;padding-bottom:80px!important}.board-summary-overlay{width:94%;padding:8px}}
+
 </style></head><body>
-<header><img class="app-logo" src="/assets/ui/logo.png" alt="Paint Arena"><button id="newgame" onclick="newGame()">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
+<header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
 <input id="boardsetup" type="hidden" value="keep">
-<div id="setuparena" class="setup-arena"><div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">KEEP</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button></div><svg id="setuppreview" viewBox="0 0 600 500" role="img" aria-label="Selected board setup preview"></svg><div id="setuprows" class="setup-seats"></div>
+<div class="panel setup-board-panel"><div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">KEEP</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button></div><img id="setupboardpreview" class="setup-board-preview" src="/setup-boards/keep.webp" alt="Keep board preview"></div>
+<div id="teamselectionpanel" class="panel team-selection-panel"><h2>Team selection</h2><div id="setuprows" class="setup-seats"></div>
  <div class="setup-combination-controls">
   <div class="setup-stepper"><button onclick="changePlayerCount(-1)" aria-label="Fewer players">◀</button><strong id="selectedplayercount">2 PLAYERS</strong><button onclick="changePlayerCount(1)" aria-label="More players">▶</button></div>
   <div class="setup-stepper combo-stepper"><button onclick="changeCombination(-1)" aria-label="Previous team combination">◀</button><strong id="selectedcombination"></strong><button onclick="changeCombination(1)" aria-label="Next team combination">▶</button></div>
@@ -252,18 +306,18 @@ header #newgame{background:#e9822b!important;color:#fff!important;border-color:#
 </div>
 <div class="setup-footer"><div class="setup-start-stack"><button class="primary start-game" onclick="startGame()">Start game</button><div class="field seed-field"><label for="seed">Random seed</label><input id="seed" type="number"></div></div><span id="setupmsg" class="muted"></span><button class="instructions-btn" type="button" onclick="openInstructions()">Game instructions</button></div>
 </section>
-<main id="gameui" class="hidden"><div class="maincolumn"><section class="panel boardpanel"><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><div id="executioncardcontent"><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div><div id="executiondice" class="execution-dice" aria-label="Shot dice"></div></div><div id="summarycontent" style="display:none"></div></section></div></section><section class="panel phaseboardpanel hidden" id="bidboardpanel"><div id="bidboardview" class="bidboardview"></div></section><section class="panel phaseboardpanel hidden" id="planboardpanel"><div id="planboardview" class="planboardview"></div></section></div>
+<main id="gameui" class="hidden"><div class="maincolumn"><section class="panel boardpanel"><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><div id="executionsidepanel" class="execution-side-panel"><div id="phaseinfo" class="phase-info"></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><div id="executioncardcontent"><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div><div id="executiondice" class="execution-dice" aria-label="Shot dice"></div></div></section></div></div><div id="summarycontent" class="board-summary-overlay" style="display:none"></div></section><section class="panel phaseboardpanel hidden" id="bidboardpanel"><div id="bidboardview" class="bidboardview"></div></section><section class="panel phaseboardpanel hidden" id="planboardpanel"><div id="planboardview" class="planboardview"></div></section></div>
 <aside class="side"><section class="panel wide"><h2>Execution order</h2><div id="players" class="players"></div></section>
 <section class="panel prompt wide" id="promptpanel"><h2 id="prompttitle">Waiting for game</h2><div id="promptbody" class="promptbody"><span class="muted">The game is starting…</span></div></section>
-<section class="panel wide"><h2>AI planning diagnostics</h2><div id="planningperf" class="log"><span class="muted">AI planning times will appear here after the first round.</span></div></section><section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div><div id="manualviewer" class="manual-viewer hidden" onclick="if(event.target===this)closeInstructions()"><div class="manual-dialog"><div class="manual-head"><strong>Paint Arena Instructions</strong><div class="row"><button onclick="manualMove(-1)">◀</button><span id="manualpagecount">Cover</span><button onclick="manualMove(1)">▶</button><button onclick="closeInstructions()">Close</button></div></div><img id="manualpage" src="/manual/BookPage1.webp" alt="Paint Arena instruction page"></div></div>
+<section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section><section class="panel wide"><div class="diagnostics-head"><h2>AI planning diagnostics</h2><button id="diagnosticstoggle" type="button" onclick="toggleDiagnostics()">Show more</button></div><div id="planningperf" class="log hidden"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div><div id="manualviewer" class="manual-viewer hidden" onclick="if(event.target===this)closeInstructions()"><div class="manual-dialog"><div class="manual-head"><strong>Paint Arena Instructions</strong><div class="row"><button onclick="manualMove(-1)">◀</button><span id="manualpagecount">Cover</span><button onclick="manualMove(1)">▶</button><button onclick="closeInstructions()">Close</button></div></div><img id="manualpage" src="/manual/BookPage1.webp" alt="Paint Arena instruction page"></div></div>
 <script>
 let state=null, renderedPromptSignature=null, pollInFlight=false;
-const manualPages=Array.from({length:13},(_,i)=>'BookPage'+(i+1));let manualIndex=0;
-function showManualPage(){const n=manualPages[manualIndex];$('manualpage').src='/manual/'+n+'.webp';$('manualpagecount').textContent=`Page ${manualIndex+1} of ${manualPages.length}`;}
+const manualPages=['BookCover',...Array.from({length:13},(_,i)=>'BookPage'+(i+1)),'BookPageCards','BookBack'];let manualIndex=0;
+function showManualPage(){const n=manualPages[manualIndex];$('manualpage').src='/manual/'+n+'.webp';$('manualpagecount').textContent=n==='BookCover'?'Cover':n==='BookBack'?'Back cover':n==='BookPageCards'?'Card reference':`Page ${manualIndex} of 13`;}
 function openInstructions(){manualIndex=0;showManualPage();$('manualviewer').classList.remove('hidden');}
 function closeInstructions(){$('manualviewer').classList.add('hidden');}
 function manualMove(d){manualIndex=(manualIndex+d+manualPages.length)%manualPages.length;showManualPage();}
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);let diagnosticsExpanded=false;function toggleDiagnostics(){diagnosticsExpanded=!diagnosticsExpanded;$('planningperf').classList.toggle('hidden',!diagnosticsExpanded);$('diagnosticstoggle').textContent=diagnosticsExpanded?'Show less':'Show more';}
 const colors={blue:'#397ec2',red:'#d4514c',yellow:'#d2b48c',green:'#48a66b',orange:'#8b5a2b',white:'#d7dde4'};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function particlePath(ax,ay,bx,by,index,seed){
@@ -275,7 +329,7 @@ function particlePath(ax,ay,bx,by,index,seed){
  return {mx:(ax+bx)/2+nx*mid,my:(ay+by)/2+ny*mid,ex:bx+nx*end,ey:by+ny*end};
 }
 const allColors=['blue','red','white','orange','yellow','green'];
-const profileLabels={ledger_normal:'Ledger — Normal (Claude)',ledger_rusher:'Ledger — Rusher (Claude)',ledger_turtle:'Ledger — Turtle (Claude)',ledger_banker:'Ledger — Banker (Claude)',ledger_zone_holder:'Ledger — Zone Holder (Claude)',ledger_demolitionist:'Ledger — Demolitionist (Claude)'};
+const profileLabels={ledger_normal:'Normal',ledger_rusher:'Rusher',ledger_turtle:'Turtle',ledger_banker:'Banker',ledger_zone_holder:'Zone Holder',ledger_demolitionist:'Demolitionist'};
 const abilityColors={STAMINA:'#ef4444',ACCURACY:'#22c55e',SNEAKY:'#f97316',SMART:'#3b82f6',FAST:'#eab308',DODGE:'#a855f7'};
 const boardOrder=['keep','bloom','whirl','tree','funnel','spark'];
 const teamLabel={blue:'Blue',red:'Red',white:'White',orange:'Brown',yellow:'Tan',green:'Green'};
@@ -302,7 +356,7 @@ function applyCombination(){
   if(enabled)toggleSeat(idx);
  }
  $('selectedplayercount').textContent=`${selectedPlayerCount} PLAYER${selectedPlayerCount===1?'':'S'}`;
- $('selectedcombination').innerHTML=chosen.map(c=>'<img src="/assets/team_logos/'+(logoName[c]||c)+'.png" alt="'+teamLabel[c]+'" title="'+teamLabel[c]+'">').join('');
+ $('selectedcombination').innerHTML=chosen.map(c=>'<img src="'+teamLogoPath(c)+'" alt="'+teamLabel[c]+'" title="'+teamLabel[c]+'">').join('');
 }
 function updateBoardRecommendation(){
  const b=boardName();$('boardsetup').value=b;
@@ -338,31 +392,12 @@ function profileChoices(selected,difficulty){
 }
 let setupLayoutCache={};
 async function loadSetupPreview(){
- const board=$('boardsetup').value;let data=setupLayoutCache[board];
+ const board=$('boardsetup').value;
+ $('setupboardpreview').src='/setup-boards/'+board+'.webp';
+ let data=setupLayoutCache[board];
  if(!data){let r=await fetch('/api/board-preview?board='+encodeURIComponent(board),{cache:'no-store'});if(!r.ok)return;data=await r.json();setupLayoutCache[board]=data;}
- drawSetupPreview(data);
 }
-function drawSetupPreview(d){
- const svg=$('setuppreview');if(!svg||!d)return;
- const cells=d.cells||[];
- const cellX=c=>Math.sqrt(3)*(c.q+c.r/2);
- const cellY=c=>1.5*c.r;
- const xs=cells.map(cellX),ys=cells.map(cellY);
- const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),scale=Math.min(500/(xmax-xmin+2),400/(ymax-ymin+2));
- const X=x=>300+(x-(xmin+xmax)/2)*scale,Y=y=>250+(y-(ymin+ymax)/2)*scale;
- const starts=d.starting_spaces||{},startAt={};for(const [color,ids] of Object.entries(starts))for(const id of ids){const c=cells.find(x=>x.id===id);if(c){startAt[`${c.q},${c.r}`]=color;}}
- const scoring=d.scoring_spaces||{},scoreAt={};for(const [color,ids] of Object.entries(scoring))for(const id of ids)scoreAt[id]=color;for(const c of cells)if(c.scoring_color)scoreAt[c.id]=c.scoring_color;
- const colorMap={blue:'#1597d4',red:'#e34b45',yellow:'#c9a878',green:'#18a34a',orange:'#8b4b25',white:'#f1f0e8'};
- let out='<rect width="600" height="500" fill="#141d27"/>'; 
- for(const c of cells){let x=X(cellX(c)),y=Y(cellY(c)),team=startAt[`${c.q},${c.r}`],score=scoreAt[c.id],fill=colorMap[team]||({red:'#74413f',blue:'#365b83',green:'#426c53'}[score]||'#253341');out+=`<polygon points="${Array.from({length:6},(_,i)=>`${x+scale*.92*Math.cos(Math.PI/3*i-Math.PI/6)},${y+scale*.92*Math.sin(Math.PI/3*i-Math.PI/6)}`).join(' ')}" fill="${fill}" fill-opacity="${team?'0.92':score?'0.95':'0.7'}" stroke="#657589" stroke-width="1"><title>${c.id}${team?' · start '+team:score?' · scoring '+score:''}</title></polygon>`;if(score){const sx=x+scale*.34,sy=y-scale*.34,sr=Math.max(5,scale*.24),sc={red:'#d4514c',blue:'#397ec2',green:'#48a66b'}[score]||'#6b7280';out+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${sc}" stroke="#fff" stroke-width="1.5"/><text x="${sx}" y="${sy+sr*.34}" text-anchor="middle" font-size="${Math.max(5,sr*.85)}" font-weight="1000" fill="#fff" stroke="#17212d" stroke-width="1" paint-order="stroke">${c.id.replace('H','')}</text>`;}}
- for(const e of d.walls||[]){for(const pair of (e.edge_ids||[])){let a=d.cells.find(c=>c.id===pair[0]),b=d.cells.find(c=>c.id===pair[1]);if(!a||!b)continue;let ax=X(cellX(a)),ay=Y(cellY(a)),bx=X(cellX(b)),by=Y(cellY(b)),mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50-2}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50-2}" stroke="#e6eaf0" stroke-width="12"/>`;}}
- for(const [bi,id] of (d.barrels||[]).entries()){let c=d.cells.find(x=>x.id===id);if(!c)continue;let x=X(cellX(c)),y=Y(cellY(c))-2,sz=scale*1.05;out+=`<image href="/assets/Barrel.png" x="${x-sz/2}" y="${y-sz/2}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet"><title>Barrel ${bi+1} · ${id}</title></image>`;}
- for(const item of d.perimeter_walls||[]){let c=d.cells.find(x=>x.id===(item.cell||item[0]));if(!c)continue;let cx=X(cellX(c)),cy=Y(cellY(c)),edge=Number(item.edge_index??item[1]);let ang=i=>Math.PI/3*i-Math.PI/6;let x1=cx+scale*.92*Math.cos(ang(edge)),y1=cy+scale*.92*Math.sin(ang(edge)),x2=cx+scale*.92*Math.cos(ang((edge+1)%6)),y2=cy+scale*.92*Math.sin(ang((edge+1)%6));out+=`<line x1="${x1}" y1="${y1-2}" x2="${x2}" y2="${y2-2}" stroke="#e6eaf0" stroke-width="12"/>`;}
- svg.innerHTML=out;
- // Position each compact seat card around the board using the centroid of its actual starting spaces.
- let all=Object.entries(starts).map(([color,ids])=>{let ps=ids.map(id=>d.cells.find(c=>c.id===id)) .filter(Boolean);let cx=ps.reduce((a,c)=>a+cellX(c),0)/ps.length,cy=ps.reduce((a,c)=>a+cellY(c),0)/ps.length;let angle=Math.atan2(cy,cx);return {color,angle};});
- for(const seat of all){let el=$('seat-'+seat.color);if(el){el.style.left=(50+Math.cos(seat.angle)*39)+'%';el.style.top=(50+Math.sin(seat.angle)*40)+'%';}}
-}
+
 function buildSetupRows(){
  let root=$('setuprows'),rows='';
  const controls=['human','ai','ai','ai','ai','ai'];
@@ -373,9 +408,9 @@ function buildSetupRows(){
    <div class="seat-switches">
     <label class="switch-label"><input type="checkbox" id="enabled${i}" onchange="toggleSeat(${i})"><span class="switch"></span><small>On</small></label>
     <label class="switch-label"><input type="checkbox" id="control${i}" ${ctl==='ai'?'checked':''} onchange="toggleProfile(${i})"><span class="switch"></span><small>AI</small></label>
-    <label class="switch-label"><input type="checkbox" id="difficulty${i}" onchange="updateSeatProfiles(${i})"><span class="switch"></span><small>Hard</small></label>
+    <label class="switch-label"><input type="checkbox" id="difficulty${i}" checked onchange="updateSeatProfiles(${i})"><span class="switch"></span><small>Normal</small></label>
    </div>
-   <div class="field profile-field" id="profilewrap${i}"><select id="profile${i}">${profileChoices(prof,'easy')}</select></div>
+   <div class="field profile-field" id="profilewrap${i}"><input id="humanname${i}" type="text" value="human" maxlength="24" aria-label="Human player name"><select id="profile${i}" style="display:none">${profileChoices(prof,'hard')}</select></div>
   </div>`;
  }
  root.innerHTML=rows;for(let i=0;i<6;i++)toggleSeat(i);
@@ -386,16 +421,18 @@ function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.va
 function toggleSeat(i){
  let on=$('enabled'+i).checked;
  $('seat-'+allColors[i]).style.opacity=on?'1':'.5';
- $('control'+i).disabled=!on;$('difficulty'+i).disabled=!on||!$('control'+i).checked;
- $('profile'+i).disabled=!on||!$('control'+i).checked;
- $('profilewrap'+i).style.opacity=(!on||!$('control'+i).checked)?'.4':'1';
+ const ai=$('control'+i).checked;
+ $('control'+i).disabled=!on;$('difficulty'+i).disabled=!on||!ai;
+ $('profile'+i).disabled=!on||!ai;$('humanname'+i).disabled=!on||ai;
+ $('profile'+i).style.display=ai?'':'none';$('humanname'+i).style.display=ai?'none':'';
+ $('profilewrap'+i).style.opacity=on?'1':'.45';
 }
-function toggleProfile(i){let ai=$('control'+i).checked,on=$('enabled'+i).checked;$('difficulty'+i).disabled=!ai||!on;$('profile'+i).disabled=!ai||!on;$('profilewrap'+i).style.opacity=ai&&on?'1':'.4';}
+function toggleProfile(i){let ai=$('control'+i).checked,on=$('enabled'+i).checked;$('difficulty'+i).disabled=!ai||!on;$('profile'+i).disabled=!ai||!on;$('humanname'+i).disabled=!on||ai;$('profile'+i).style.display=ai?'':'none';$('humanname'+i).style.display=ai?'none':'';$('profilewrap'+i).style.opacity=on?'1':'.45';}
 async function startGame(){
  let players=[];
  for(let i=0;i<6;i++){
   if(!$('enabled'+i).checked)continue;
-  players.push({color:allColors[i],control:$('control'+i).checked?'ai':'human',difficulty:$('difficulty'+i).checked?'hard':'easy',profile:$('profile'+i).value});
+  players.push({color:allColors[i],control:$('control'+i).checked?'ai':'human',difficulty:$('difficulty'+i).checked?'hard':'easy',profile:$('profile'+i).value,player_name:$('control'+i).checked?'':($('humanname'+i).value.trim()||'human')});
  }
  let n=players.length,colorsUsed=players.map(p=>p.color);
  if(n<2||n>6){$('setupmsg').textContent='Turn on between 2 and 6 players.';return;}
@@ -409,8 +446,8 @@ async function startGame(){
  $('setupmsg').textContent='Starting game…';
  let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:$('boardsetup').value,faster_movement,seed:Number($('seed').value)||20261204,auto_execute:true})});
  let j=await r.json();if(!r.ok){$('setupmsg').textContent=j.error||'Could not start game.';return;}
- $('setup').classList.add('hidden');$('gameui').classList.remove('hidden');
- $('gamesubtitle').textContent=players.map(p=>`${teamLabel[p.color]||p.color} ${p.control==='human'?'Human':((p.profile==='random'?'Random':(profileLabels[p.profile]||p.profile.replace(/^ledger_/,'Ledger — '))))}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · '+(faster_movement?' · Faster movement':'');
+ $('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('newgame').style.display='';
+ $('gamesubtitle').textContent=players.map(p=>`${teamLabel[p.color]||p.color} ${p.control==='human'?'Human':((p.profile==='random'?'Random':(profileLabels[p.profile]||p.profile.replace(/^ledger_/,'').replaceAll('_',' '))))}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · '+(faster_movement?' · Faster movement':'');
  poll();
 }
 buildSetupRows();
@@ -446,7 +483,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
   let idx=same.findIndex(uu=>uu.owner===p.name&&uu.number===u.number);
   let ang=2*Math.PI*idx/Math.max(1,same.length),ox=same.length>1?Math.cos(ang)*scale*.10:0,oy=same.length>1?Math.sin(ang)*scale*.10:0;
   let teamKey=({yellow:'tan',orange:'brown'}[String(p.color).toLowerCase()]||String(p.color).toLowerCase());
-  let unitUrl=`/assets/unit_chits/${teamKey}_${u.number}.png`;
+  let unitUrl=`/assets/unit_chits/${teamKey}_${u.number}.webp`;
   let shotIndex=shotPrompt?shotPrompt.targets.findIndex(t=>t.player===p.name&&t.unit===u.number):-1;
   let unitClick=shotIndex>=0?`chooseShotAt('${esc(p.name)}',${u.number})`:'';
   let clickAttr=unitClick?` onclick="${unitClick}" style="cursor:pointer"`:' pointer-events="none"';
@@ -467,8 +504,8 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  }
  // Temporary action symbols are anchored above the acting unit rather than written as text.
  if(vis && vis.kind==='symbol' && Array.isArray(vis.actor_at) && Array.isArray(vis.symbols)){
-  const [sq,sr]=vis.actor_at,sx=X(Xq(sq,sr)),sy=Y(Yr(sq,sr)),sz=unitSize*.68;
-  const smartSrc='/assets/ui/gain_energy_smart.png',baseSymbols=vis.symbols.filter(src=>src!==smartSrc);
+  const [sq,sr]=vis.actor_at,sx=X(Xq(sq,sr)),sy=Y(Yr(sq,sr)),sz=unitSize*1.36;
+  const smartSrc='/assets/ui/gain_energy_smart.webp',baseSymbols=vis.symbols.filter(src=>src!==smartSrc);
   const shown=baseSymbols.length?baseSymbols:vis.symbols;
   const iconW=sz*.76,spacing=iconW*.62,startX=sx-(shown.length-1)*spacing/2;
   shown.forEach((src,i)=>{const ix=startX+i*spacing;out+=`<image class="action-symbol" href="${src}" x="${ix-iconW/2}" y="${sy-unitSize*1.12}" width="${iconW}" height="${sz*.76}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;});
@@ -492,12 +529,12 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
   if(col<0)continue;
   for(const num of (p.respawn_zone||[])){
    if(num<1||num>5)continue;
-   const cx=respawnRows[num-1][col],cy=respawnY[num-1],url=`/assets/unit_chits/${teamKey}_${num}.png`;
+   const cx=respawnRows[num-1][col],cy=respawnY[num-1],url=`/assets/unit_chits/${teamKey}_${num}.webp`;
    out+=`<image class="respawn-unit-chit" href="${url}" x="${cx-respawnSize/2}" y="${cy-respawnSize/2}" width="${respawnSize}" height="${respawnSize}" preserveAspectRatio="xMidYMid meet" pointer-events="none"><title>${esc(p.name)} · Unit ${num} · Respawn zone</title></image>`;
   }
  }
- if(vis && vis.kind==='grenade' && vis.stage==='result' && vis.to){let [q,r]=vis.to,x=X(Xq(q,r)),y=Y(Yr(q,r)),icon=vis.hit?'/assets/ui/track_kills.png':(vis.blocked?'/assets/dice/barrel2.png':'/assets/dice/miss.png'),sz=unitSize*.62;out+=`<image class="result-symbol" href="${icon}" x="${x-sz/2}" y="${y-unitSize*.98}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;}
- if(vis && vis.kind==='grenade' && ['trails','mark_targets','target','die','result'].includes(vis.stage) && vis.at && Array.isArray(vis.targets)){const [gq,gr]=vis.at,gx=X(Xq(gq,gr)),gy=Y(Yr(gq,gr));for(const t of vis.targets){const [tq,tr]=t.pos,tx=X(Xq(tq,tr)),ty=Y(Yr(tq,tr));out+=`<line class="actionline" x1="${gx}" y1="${gy}" x2="${tx}" y2="${ty}" stroke="#32d46b" marker-end="url(#shotArrow)"/>`;if(vis.stage==='trails'){const cols=['#22d3c5','#ff8a35','#e34ccf'];cols.forEach((color,i)=>{const pp=particlePath(gx,gy,tx,ty,i,`${vis.player}:${vis.unit}:${t.key}`);out+=`<circle class="shot-particle" cx="${gx}" cy="${gy}" r="${Math.max(12,scale*.12)}" fill="${color}"><animate attributeName="cx" values="${gx};${pp.mx};${pp.ex}" keyTimes="0;0.55;1" dur="0.95s" repeatCount="indefinite"/><animate attributeName="cy" values="${gy};${pp.my};${pp.ey}" keyTimes="0;0.55;1" dur="0.95s" repeatCount="indefinite"/></circle>`;});}}}
+ if(vis && vis.kind==='grenade' && vis.stage==='result' && vis.to){let [q,r]=vis.to,x=X(Xq(q,r)),y=Y(Yr(q,r)),icon=vis.hit?'/assets/ui/track_kills.webp':(vis.blocked?'/assets/dice/barrel2.png':'/assets/dice/miss.png'),sz=unitSize*.62;out+=`<image class="result-symbol" href="${icon}" x="${x-sz/2}" y="${y-unitSize*.98}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;}
+ if(vis && vis.kind==='grenade' && ['trails','mark_targets','target','die','result'].includes(vis.stage) && vis.at && Array.isArray(vis.targets)){const [gq,gr]=vis.at,gx=X(Xq(gq,gr)),gy=Y(Yr(gq,gr));for(const t of vis.targets){const [tq,tr]=t.pos,tx=X(Xq(tq,tr)),ty=Y(Yr(tq,tr));out+=`<line class="actionline" x1="${gx}" y1="${gy}" x2="${tx}" y2="${ty}" stroke="#32d46b" marker-end="url(#shotArrow)"/>`;if(vis.stage==='trails'){const cols=['#22d3c5','#ff8a35','#e34ccf'];cols.forEach((color,i)=>{const pp=particlePath(gx,gy,tx,ty,i,`${vis.player}:${vis.unit}:${t.key}`),ux=(tx-gx)/(Math.hypot(tx-gx,ty-gy)||1),uy=(ty-gy)/(Math.hypot(tx-gx,ty-gy)||1),offset=(i-1)*scale*.18,sx0=gx+ux*offset,sy0=gy+uy*offset;out+=`<circle class="shot-particle" cx="${sx0}" cy="${sy0}" r="${Math.max(12,scale*.12)}" fill="${color}"><animate attributeName="cx" values="${sx0};${pp.mx};${pp.ex}" keyTimes="0;0.55;1" dur="0.42s" begin="${i*.06}s" repeatCount="indefinite"/><animate attributeName="cy" values="${sy0};${pp.my};${pp.ey}" keyTimes="0;0.55;1" dur="0.42s" begin="${i*.06}s" repeatCount="indefinite"/></circle>`;});}}}
  if(vis && vis.kind==='grenade' && ['throw','flight'].includes(vis.stage) && vis.from && vis.to){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#32d46b" marker-end="url(#shotArrow)"/>`;}
  if(vis && vis.kind==='grenade' && vis.stage==='flight' && vis.from && vis.to){const [fq,fr]=vis.from,[tq,tr]=vis.to,fx=X(Xq(fq,fr)),fy=Y(Yr(fq,fr)),tx=X(Xq(tq,tr)),ty=Y(Yr(tq,tr)),gs=scale*.45;out+=`<image class="grenade-token" href="/assets/grenade_token.png" x="${fx-gs/2}" y="${fy-gs/2}" width="${gs}" height="${gs}" preserveAspectRatio="xMidYMid meet" pointer-events="none"><animate attributeName="x" from="${fx-gs/2}" to="${tx-gs/2}" dur="0.75s" fill="freeze"/><animate attributeName="y" from="${fy-gs/2}" to="${ty-gs/2}" dur="0.75s" fill="freeze"/></image>`;}else if(vis && vis.kind==='grenade' && ['land','trails','mark_targets','target','die','result'].includes(vis.stage) && (vis.at||vis.to)){const [gq,gr]=vis.at||vis.to,gx=X(Xq(gq,gr)),gy=Y(Yr(gq,gr)),gs=scale*.45;out+=`<image class="grenade-token" href="/assets/grenade_token.png" x="${gx-gs/2}" y="${gy-gs/2}" width="${gs}" height="${gs}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`; }
  // Pending grenade target preview: show the grenade tile on the chosen landing hex before throw.
@@ -507,7 +544,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
  }
  // Temporary action graphics.
  if(vis && vis.kind==='move' && vis.path && vis.path.length){let pts=vis.path.map(pos=>{let [q,r]=pos;return [X(Xq(q,r)),Y(Yr(q,r))];});out+=`<polyline class="actionline" points="${pts.map(p=>p.join(',')).join(' ')}" stroke="#f3d36b" fill="none" marker-end="url(#shotArrow)"/>`;}
- else if(vis && vis.kind==='shot' && ['aim','die','result'].includes(vis.stage) && vis.from && vis.to && vis.from.length===2 && vis.to.length===2){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${vis.stage==='result'?(vis.hit?'#65e39a':'#f07878'):'#ffffff'}" marker-end="url(#shotArrow)"/>`;if(vis.stage==='die'){const particleColors=['#22d3c5','#ff8a35','#e34ccf'];particleColors.forEach((color,i)=>{const pp=particlePath(ax,ay,bx,by,i,vis.target_key||vis.target||`${vis.player}:${vis.unit}`);out+=`<circle class="shot-particle" cx="${ax}" cy="${ay}" r="${Math.max(12,scale*.12)}" fill="${color}"><animate attributeName="cx" values="${ax};${pp.mx};${pp.ex}" keyTimes="0;0.55;1" dur="0.95s" repeatCount="indefinite"/><animate attributeName="cy" values="${ay};${pp.my};${pp.ey}" keyTimes="0;0.55;1" dur="0.95s" repeatCount="indefinite"/></circle>`;});}if(vis.stage==='result'&&vis.to){const icon=vis.hit?'/assets/ui/track_kills.png':(vis.blocked?'/assets/dice/barrel2.png':'/assets/dice/miss.png'),sz=unitSize*.62;out+=`<image class="result-symbol" href="${icon}" x="${bx-sz/2}" y="${by-unitSize*.98}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;}}
+ else if(vis && vis.kind==='shot' && ['aim','die','result'].includes(vis.stage) && vis.from && vis.to && vis.from.length===2 && vis.to.length===2){let a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${vis.stage==='result'?(vis.hit?'#65e39a':'#f07878'):'#ffffff'}" marker-end="url(#shotArrow)"/>`;if(vis.stage==='die'){const particleColors=['#22d3c5','#ff8a35','#e34ccf'];particleColors.forEach((color,i)=>{const pp=particlePath(ax,ay,bx,by,i,vis.target_key||vis.target||`${vis.player}:${vis.unit}`),ux=(bx-ax)/(Math.hypot(bx-ax,by-ay)||1),uy=(by-ay)/(Math.hypot(bx-ax,by-ay)||1),offset=(i-1)*scale*.18,sx0=ax+ux*offset,sy0=ay+uy*offset;out+=`<circle class="shot-particle" cx="${sx0}" cy="${sy0}" r="${Math.max(12,scale*.12)}" fill="${color}"><animate attributeName="cx" values="${sx0};${pp.mx};${pp.ex}" keyTimes="0;0.55;1" dur="0.42s" begin="${i*.06}s" repeatCount="indefinite"/><animate attributeName="cy" values="${sy0};${pp.my};${pp.ey}" keyTimes="0;0.55;1" dur="0.42s" begin="${i*.06}s" repeatCount="indefinite"/></circle>`;});}if(vis.stage==='result'&&vis.to){const icon=vis.hit?'/assets/ui/track_kills.webp':(vis.blocked?'/assets/dice/barrel2.png':'/assets/dice/miss.png'),sz=unitSize*.62;out+=`<image class="result-symbol" href="${icon}" x="${bx-sz/2}" y="${by-unitSize*.98}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;}}
  
  
  
@@ -540,7 +577,7 @@ function renderBoard(s){const svg=$('board');let cells=s.board.cells;const board
    owners.forEach((p,i)=>{
     const offset=(i-(owners.length-1)/2)*8,cxMarker=cx+offset,cy=cfg.y;
     const logoKey=({yellow:'tan',orange:'brown'}[String(p.color).toLowerCase()]||String(p.color).toLowerCase());
-    const logoUrl=`/assets/team_logos/${logoKey}.png`;
+    const logoUrl=teamLogoPath(p.color);
     out+=`<g class="track-player-marker" pointer-events="none"><title>${esc(p.name)} · ${esc(String(p.color).toUpperCase())} · ${label} ${value}</title><image href="${logoUrl}" x="${cxMarker-27}" y="${cy-27}" width="54" height="54" preserveAspectRatio="xMidYMid meet"/></g>`;
    });
   }
@@ -561,25 +598,23 @@ function renderExecutionDice(s){
 }
 function renderPlayers(s){
  let players=(s.players||[]).slice();
- if(Array.isArray(s.execution_order)&&s.execution_order.length){
-  const rank=new Map(s.execution_order.map((name,i)=>[name,i]));
-  players.sort((a,b)=>(rank.get(a.name)??999)-(rank.get(b.name)??999));
- }
- const icon=(file)=>`<img src="/assets/ui/${file}.png" alt="">`;
- $('players').innerHTML=players.map(p=>`<div class="player ${p.name==='You'?'you':''} ${p.name===s.execution_current?'active-turn':''}" style="--team:${colors[p.color]}"><div class="player-teamhead"><img src="/assets/team_banners/${logoName[p.color]||p.color}.webp" alt="${teamLabel[p.color]} team banner"></div><div class="stats"><b>${esc(p.name)}</b> · ${esc(p.profile||'Human')}<div class="metric-row"><span class="metric">${icon('points')} ${p.points} VP</span><span class="metric">${icon('score_red')} ${p.score_red||0}</span><span class="metric">${icon('score_green')} ${p.score_green||0}</span><span class="metric">${icon('score_blue')} ${p.score_blue||0}</span><span class="metric">${icon('track_energy')} ${p.energy}</span><span class="metric">${icon('track_kills')} ${p.kill_track}</span><span class="metric">${icon('track_respawn')} ${p.respawn_track}</span><span class="metric">${icon('track_abilities')} ${p.ability_track}</span></div></div></div>`).join('');
+ if(Array.isArray(s.execution_order)&&s.execution_order.length){const rank=new Map(s.execution_order.map((name,i)=>[name,i]));players.sort((a,b)=>(rank.get(a.name)??999)-(rank.get(b.name)??999));}
+ const icon=(file)=>`<img src="/assets/ui/${file}.webp" alt="">`;
+ $('players').innerHTML=players.map(p=>`<div class="player ${p.name==='You'?'you':''} ${p.name===s.execution_current?'active-turn':''}" style="--team:${colors[p.color]}"><div class="player-teamhead"><img src="/assets/team_banners/${logoName[p.color]||p.color}.webp" alt="${teamLabel[p.color]} team banner"></div><div class="stats"><b>${p.name===s.first_bidder?'<img class="first-player-marker" src="/assets/startplayer.webp" alt="First bidder">':''}${esc(p.display_name||p.profile||'Human')}</b><div class="metric-row"><strong class="vp-score">${icon('points')} ${p.points} VP</strong><span class="metric">${icon('track_energy')} ${p.energy}</span><span class="metric">${icon('track_kills')} ${p.kill_track}</span><span class="metric">${icon('track_respawn')} ${p.respawn_track}</span><span class="metric">${icon('track_abilities')} ${p.ability_track}</span></div></div></div>`).join('');
 }
+
 async function answer(data){let r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)alert(j.error||'Could not submit choice');poll();}
 function field(label,html){return `<div class="field"><label>${label}</label>${html}</div>`}
 function summaryTeamRow(x,gameEnd,winner=false){
  const logo=logoName[x.color]||x.color||'blue',name=teamLabel[x.color]||x.color||'Team',b=x.breakdown||{};
- const metric=(file,value,label)=>`<span class="summary-metric"><img src="/assets/ui/${file}.png" alt="${label}"> ${value||0}</span>`;
+ const metric=(file,value,label)=>Number(value||0)!==0?`<span class="summary-metric"><img src="/assets/ui/${file}.webp" alt="${label}"> ${value}</span>`:'';
  const detail=[metric('score_red',b.red,'Red scoring'),metric('score_green',b.green,'Green scoring'),metric('score_blue',b.blue,'Blue scoring'),metric('track_energy',b.energy,'Energy track'),metric('track_kills',b.kill,'Kill track'),metric('track_respawn',b.respawn,'Respawn track'),metric('track_abilities',b.ability,'Ability track')].join('');
  return `<div class="summary-team"><div class="summary-team-head"><img src="/assets/team_banners/${logo}.webp" alt="${name} team banner">${winner?'<b>🏆</b>':''}<span>${gameEnd?x.points:(x.round_points>=0?'+':'')+x.round_points} VP</span></div><div class="summary-detail">${detail}</div></div>`;
 }
-function renderPrompt(p){let signature=p?JSON.stringify(p):'__no_prompt__';if(signature===renderedPromptSignature)return;renderedPromptSignature=signature;let box=$('promptbody');$('prompttitle').textContent=p?p.title:'Waiting for game';const cardPanel=$('executioncardpanel');if(p&&(p.kind==='round_summary'||p.kind==='game_summary')){box.parentElement.style.display='none';cardPanel.style.display='block';$('executioncardcontent').style.display='none';$('summarycontent').style.display='block';$('summarycontent').innerHTML=`<h2>${p.kind==='round_summary'?'Round summary':'Game summary'}</h2><div class="summary-inline">${p.kind==='round_summary'?`<h3>Round ${p.data.round} scoring</h3>${[...p.data.standings].sort((a,b)=>(b.round_points||0)-(a.round_points||0)).map(x=>summaryTeamRow(x,false)).join('')}`:`<h3>Game complete</h3>${[...p.data.standings].sort((a,b)=>b.points-a.points).map((x,i)=>summaryTeamRow(x,true,i===0)).join('')}<div class="muted">${esc(p.data.result)}</div>`}<button class="primary" onclick="answer({yes:true})">OK</button></div>`;return;}else{$('summarycontent').style.display='none';$('executioncardcontent').style.display='block';box.parentElement.style.display='';if(cardPanel&&p?.kind!=='step'&&p?.kind!=='round_summary'&&p?.kind!=='game_summary'&&state?.phase!=='EXECUTION')cardPanel.style.display='none';}if(!p){box.innerHTML='<span class="muted">Game is processing…</span>';return;}let d=p.data||{};let html='';
+function renderPrompt(p){let signature=p?JSON.stringify(p):'__no_prompt__';if(signature===renderedPromptSignature)return;renderedPromptSignature=signature;let box=$('promptbody');$('prompttitle').textContent=p?p.title:'Waiting for game';const cardPanel=$('executioncardpanel');if(p&&(p.kind==='round_summary'||p.kind==='game_summary')){box.parentElement.style.display='none';cardPanel.style.display='none';$('summarycontent').style.display='block';$('summarycontent').innerHTML=`<h2>${p.kind==='round_summary'?'Round summary':'Game summary'}</h2><div class="summary-inline">${p.kind==='round_summary'?`<h3>Round ${Number(p.data.round||0)+1} scoring</h3>${[...p.data.standings].sort((a,b)=>(b.round_points||0)-(a.round_points||0)).map(x=>summaryTeamRow(x,false)).join('')}`:`<h3>Game complete</h3>${[...p.data.standings].sort((a,b)=>b.points-a.points).map((x,i)=>summaryTeamRow(x,true,i===0)).join('')}<div class="muted">${esc(p.data.result)}</div>`}<button class="primary" onclick="answer({yes:true})">OK</button></div>`;return;}else{$('summarycontent').style.display='none';$('executioncardcontent').style.display=state?.phase==='EXECUTION'?'block':'none';box.parentElement.style.display='';if(cardPanel&&!['BIDDING','PLANNING','EXECUTION'].includes(state?.phase))cardPanel.style.display='none';}if(!p){box.innerHTML='<span class="muted">Game is processing…</span>';return;}let d=p.data||{};let html='';
  if(p.kind==='bid'){html=`<div class="muted">Energy available: ${d.energy}</div>`;}else if(p.kind==='plan'){html=`<div class="plan-intro"><b>Build your action plan</b><span>Click a unit square to choose a unit. Click the card area above or below it to choose an action card. Fill ${d.action_count} slots, then lock in your plan on the planning board.</span></div><div id="planstatus" class="plan-status">Select a unit and card for each active slot.</div>`;}
  else if(p.kind==='respawn'){html=`<div class="muted">Click one of the bright cyan highlighted starting spaces on the board to place Unit ${d.unit}. Occupied spaces are unavailable. You can also use a button below.</div><div class="unitlist">${d.spaces.map((pos,i)=>`<div class="choice"><span>Starting space ${i+1} · (${pos[0]}, ${pos[1]})</span><button class="primary" onclick="answer({position:[${pos[0]},${pos[1]}]})">Respawn here</button></div>`).join('')}</div>`;}
- else if(p.kind==='move'){let maxLen=Math.max(0,...d.paths.map(x=>x.length));let legalPaths=d.paths.map((path,index)=>({path,index})).filter(x=>x.path.length===maxLen);let dests=new Map();legalPaths.forEach(({path,index:i})=>{let key=path.length?path[path.length-1].join(','):'stay';if(!dests.has(key))dests.set(key,{path,index:i,count:0});dests.get(key).count++;});html=`<div class="muted">${esc(d.card)} · Unit ${d.unit} · ${legalPaths.length} maximum-distance paths</div><div class="muted">Click a highlighted destination on the board. You can also choose it here.</div><div class="unitlist">${[...dests.entries()].map(([key,v])=>`<div class="choice"><span>${v.path.length?`(${v.path[v.path.length-1].join(', ')}) · ${v.path.length} step${v.path.length===1?'':'s'}`:'Stay in place'}${v.count>1?` · ${v.count} routes`:''}</span><button onclick="answer({choice:${v.index}})">Choose</button></div>`).join('')}</div>`;}
+ else if(p.kind==='move'){let maxLen=Math.max(0,...d.paths.map(x=>x.length));let legalPaths=d.paths.filter(path=>path.length===maxLen);html=`<div class="muted">${esc(d.card)} · Unit ${d.unit} · ${legalPaths.length} legal maximum-distance path${legalPaths.length===1?'':'s'}</div><div class="muted">Choose a highlighted destination directly on the board.</div>`;}
  else if(p.kind==='shot'){html=`<div class="muted">Click a highlighted enemy unit on the board, or use the target list. Estimated hit chance is shown.</div><div class="unitlist">${d.targets.map((t,i)=>`<div class="choice"><span>${esc(t.player)} U${t.unit} (${t.pos.join(',')}) · ${Math.round(t.chance*100)}%${t.cover?' · cover':''}</span><button onclick="answer({choice:${i}})">Target</button></div>`).join('')}</div>`;}
  else if(p.kind==='grenade'){window.grenadePreview=null;html=field('Target hex',`<select id="grenade" onchange="previewGrenade()">${d.positions.map(x=>`<option value="${x.join(',')}">${x.join(',')}</option>`).join('')}</select>`)+`<button class="primary" onclick="submitGrenade()">Throw grenade</button>`;}
  else if(p.kind==='step'){html=`<div class="muted">The board is paused before this action. Review the current positions, then advance one action at a time.</div><div class="choice"><span><b>${esc(d.player)}</b> · ${esc(d.card)} · Unit ${d.unit}<br>Action ${d.action_number} for this player</span><span class="pill">Next action</span></div><button class="primary" onclick="answer({step:true})">Resolve next action</button>`;}
@@ -602,6 +637,7 @@ function submitBid(){answer({slot:Number($('slot').value),bid:Number($('bid').va
   return layouts[key]||[];
  }
  function teamLogoKey(color){return ({yellow:'tan',orange:'brown'}[String(color||'').toLowerCase()]||String(color||'').toLowerCase());}
+ function teamLogoPath(color){const key=teamLogoKey(color),ext=['blue','red','tan','white'].includes(key)?'webp':'png';return `/assets/team_logos/${key}.${ext}`;}
  function renderBidBoard(s){
   const host=$('bidboardview');if(!host)return;
   const count=s.players.length;
@@ -610,7 +646,7 @@ function submitBid(){answer({slot:Number($('slot').value),bid:Number($('bid').va
   const prompt=s.prompt&&s.prompt.kind==='bid'?s.prompt.data:null;
   const promptSlots=new Map((prompt?.slots||[]).map(x=>[Number(x.number),x]));
   const bidPanel=host.closest('#bidboardpanel');if(bidPanel)bidPanel.classList.toggle('single-layout',selection.length===1);
-  let html=`<div class="bidboards-row ${selection.length===1?'single-layout':''}">`;
+  const currentBidder=s.current_bidder||prompt?.player;let html=`<div class="bid-order-wrap"><div class="bid-order-title">Bid order</div><div class="bid-order-line">${(s.bid_order||[]).map(p=>`<div class="bid-order-team ${p.name===currentBidder?'bidding-now':''}"><img src="/assets/team_banners/${teamLogoKey(p.color)}.webp" alt="${esc(p.display_name||p.name)}"><span>${esc(p.display_name||p.name)}</span></div>`).join('')}</div></div><div class="bidboards-row ${selection.length===1?'single-layout':''}">`;
   let nextSlot=1;
   for(const [boardKey,slotCount] of selection){
    const boardNum=boardKey.startsWith('board1')?1:2;
@@ -624,7 +660,7 @@ function submitBid(){answer({slot:Number($('slot').value),bid:Number($('bid').va
     const pslot=promptSlots.get(slotNo),legal=new Set(pslot?.legal_bids||[]);
     const owner=slot.owner&&slot.owner!=='Open'?slot.owner:null;
     const ownerPlayer=owner&&s.players.find(p=>p.name===owner);
-    const logo=ownerPlayer?`/assets/team_logos/${teamLogoKey(ownerPlayer.color)}.png`:null;
+    const logo=ownerPlayer?teamLogoPath(ownerPlayer.color):null;
     const values=[{v:0,x:center,y:200},...[
       [1,2,3],[5,7,9],[12,15,19],[23,27,32]
     ].flatMap((row,ri)=>row.map((v,ci)=>({v,x:center+(ci-1)*140,y:345+ri*145})))].map((c,ci)=>({...c,x:c.x+bidOffset.x+(slotAdjust[j]?.x||0),y:c.y+bidOffset.y+(slotAdjust[j]?.y||0)}));
@@ -706,8 +742,8 @@ function previewGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);wi
 function submitGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);answer({position:[q,r]});}
 let lastRenderedPhase=null;
 function render(s){const previousPhase=lastRenderedPhase;lastRenderedPhase=s.phase;
- const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){if(s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image){if($('executioncardtitle'))$('executioncardtitle').textContent='';$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;cardPanel.style.display='block';}else cardPanel.style.display='none';}state=s;if($('phase'))$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderExecutionDice(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');const pm=s.planning_metrics||[];$('planningperf').innerHTML=pm.length?pm.slice(-8).reverse().map(m=>{const d=m.details||{};const detail=Object.keys(d).length?`<div class="muted">${Object.entries(d).map(([k,v])=>`${esc(k.replaceAll('_',' '))}: ${typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(3)):esc((typeof v==='object'&&v!==null)?JSON.stringify(v):v)}`).join(' · ')}</div>`:'';return `<div><b>Round ${m.round}</b> · ${esc(m.player)} · ${esc(m.planner)}: <b>${Number(m.seconds).toFixed(2)}s</b>${detail}</div>`}).join(''):'<span class="muted">AI planning times will appear here after the first round.</span>'; }
-async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
+ const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){const hasExecutionCard=s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image;cardPanel.style.display=hasExecutionCard?'block':'none';$('executioncardcontent').style.display=hasExecutionCard?'block':'none';if(hasExecutionCard){if($('executioncardtitle'))$('executioncardtitle').textContent='';$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;}}state=s;if($('phase'))$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const phaseLabel=(s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary'))?'Scoring':({BIDDING:'Bidding',PLANNING:'Planning',EXECUTION:'Execution',SCORING:'Scoring'}[s.phase]||'');const phaseRound=Math.min(8,Number((s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary'))?((s.prompt.data||{}).round??s.round_index??0):(s.round_index||0))+1);$('phaseinfo').innerHTML=phaseLabel?`<div>Round ${phaseRound}</div><div>${phaseLabel}</div>`:'';$('executionsidepanel').style.display=phaseLabel?'flex':'none';const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||(s.phase==='EXECUTION'&&!!s.plan_display);$('board').style.display='block';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);renderBoard(s);renderExecutionDice(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');const pm=s.planning_metrics||[];$('planningperf').innerHTML=pm.length?pm.slice(-8).reverse().map(m=>{const d=m.details||{};const detail=Object.keys(d).length?`<div class="muted">${Object.entries(d).map(([k,v])=>`${esc(k.replaceAll('_',' '))}: ${typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(3)):esc((typeof v==='object'&&v!==null)?JSON.stringify(v):v)}`).join(' · ')}</div>`:'';return `<div><b>Round ${m.round}</b> · ${esc(m.player)} · ${esc(m.planner)}: <b>${Number(m.seconds).toFixed(2)}s</b>${detail}</div>`}).join(''):'<span class="muted">AI planning times will appear here after the first round.</span>'; }
+async function newGame(){let r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('newgame').style.display='none';$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
  async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('State request failed: HTTP '+r.status);let data=await r.json();try{render(data);}catch(e){console.error('Paint Arena UI render error:',e);$('phase').textContent='UI render error';$('prompttitle').textContent='Browser display error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(String(e&&e.stack||e))+'</pre>';}}catch(e){console.error('Paint Arena polling error:',e);$('phase').textContent='Server disconnected';$('prompttitle').textContent='Connection error';$('promptbody').textContent=String(e&&e.message||e);}finally{pollInFlight=false;}}
 setInterval(poll,250);poll();
 </script></body></html>'''
@@ -717,7 +753,7 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.current_action_player=None; self.planning_metrics=[]; self.planning_round_started=None
+  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
@@ -739,7 +775,10 @@ class Bridge:
    execution_current=self.current_action_player or next((p.name for p in execution_order if g.action_cursor.get(p.name,0)<len(g.plans.get(p.name,[]))),None)
   ordered_players=execution_order if execution_order else g.players
   for p in ordered_players:
-   prof=g.ai_profiles.get(p.name);profile_name=prof.name if prof else getattr(g,'agent_labels',{}).get(p.name,'Human')
+   prof=g.ai_profiles.get(p.name);spec=next((x for x in (B.config or {}).get('players',[]) if str(x.get('color','')).lower()==p.color),{})
+   if spec.get('control')=='human': profile_name=(spec.get('player_name') or 'human').strip() or 'human'
+   elif p.name in getattr(g,'external_agent_names',set()): profile_name=str(spec.get('profile','ledger_normal')).removeprefix('ledger_').replace('_',' ').title()
+   else: profile_name=prof.name if prof else 'Human'
    # Eliminated units are sent to the respawn-zone display immediately.
    unit_rows=[]
    for u in p.units:
@@ -747,8 +786,8 @@ class Bridge:
     current_position=frozen if g.phase=='PLANNING' and planning_positions is not None else u.position
     pos=list(current_position) if current_position is not None else None
     unit_rows.append({'number':u.number,'position':pos,'ability':u.ability,'alive':u.alive})
-   players.append({'name':p.name,'color':p.color,'profile':profile_name,'points':p.points,'score_red':p.score_by_source.get('red_scoring_space',0),'score_green':p.score_by_source.get('green_scoring_space',0),'score_blue':p.score_by_source.get('blue_scoring_space',0),'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track,'units':unit_rows,'respawn_zone':[u.number for u in p.respawn_zone if u.position is None]})
-  return {'phase':('COMPLETE' if (g.game_over or finished) else g.phase),'round_index':g.round_index,'players':players,'execution_order':[p.name for p in execution_order],'execution_current':execution_current,'board':{'cells':[list(x) for x in sorted(g.board.cells)],'scoring':{f'{q},{r}':c for (q,r),c in g.board.scoring_colors.items()},'barrels':[f'{q},{r}' for q,r in g.board.barrels],'walls':[[list(a),list(b)] for a,b in sorted(g.board.walls)],'perimeter_walls':[[list(cell),int(edge_index)] for cell,edge_index in getattr(g.board,'perimeter_walls',[])],'starting_spaces':{color:[list(pos) for pos in sorted(positions)] for color,positions in g.board.starting_spaces.items()}},'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in g.events[-40:]],'visual':(visual if visual and time.time()<visual.get('expires',0) else None),'execution_card':getattr(self,'execution_card',None),'plan_display':getattr(self,'plan_display',None),'bid_slots':([{'number':s.number,'capacity':s.capacity,'card_names':list(s.cards),'owner':s.bidder or 'Open','bid':s.bid_value} for s in sorted(g.bid_slots.values(),key=lambda x:x.number)] if getattr(g,'bid_slots',None) else []),'auto_execute':auto_execute,'prompt':prompt,'game_over':g.game_over or finished,'error':err,'seed':self.seed,'log_path':self.log_path,'stage':self.stage,'finished':finished,'planning_metrics':planning_metrics}
+   players.append({'name':p.name,'display_name':profile_name,'color':p.color,'profile':profile_name,'points':p.points,'score_red':p.score_by_source.get('red_scoring_space',0),'score_green':p.score_by_source.get('green_scoring_space',0),'score_blue':p.score_by_source.get('blue_scoring_space',0),'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track,'units':unit_rows,'respawn_zone':[u.number for u in p.respawn_zone if u.position is None]})
+  return {'phase':('COMPLETE' if (g.game_over or finished) else g.phase),'round_index':g.round_index,'players':players,'execution_order':[p.name for p in execution_order],'execution_current':execution_current,'first_bidder':(g.bidding_order()[0].name if getattr(g,'players',None) and hasattr(g,'bidding_order') else None),'current_bidder':self.current_bidder,'bid_order':[{'name':p.name,'display_name':next((x.get('display_name',p.name) for x in players if x.get('name')==p.name),p.name),'color':p.color} for p in (g.bidding_order() if hasattr(g,'bidding_order') else g.players)],'board':{'cells':[list(x) for x in sorted(g.board.cells)],'scoring':{f'{q},{r}':c for (q,r),c in g.board.scoring_colors.items()},'barrels':[f'{q},{r}' for q,r in g.board.barrels],'walls':[[list(a),list(b)] for a,b in sorted(g.board.walls)],'perimeter_walls':[[list(cell),int(edge_index)] for cell,edge_index in getattr(g.board,'perimeter_walls',[])],'starting_spaces':{color:[list(pos) for pos in sorted(positions)] for color,positions in g.board.starting_spaces.items()}},'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in g.events[-40:]],'visual':(visual if visual and time.time()<visual.get('expires',0) else None),'execution_card':getattr(self,'execution_card',None),'plan_display':getattr(self,'plan_display',None),'bid_slots':([{'number':s.number,'capacity':s.capacity,'card_names':list(s.cards),'owner':s.bidder or 'Open','bid':s.bid_value} for s in sorted(g.bid_slots.values(),key=lambda x:x.number)] if getattr(g,'bid_slots',None) else []),'auto_execute':auto_execute,'prompt':prompt,'game_over':g.game_over or finished,'error':err,'seed':self.seed,'log_path':self.log_path,'stage':self.stage,'finished':finished,'planning_metrics':planning_metrics}
  def submit(self,answer):
   with self.cv:
    if not self.prompt: return False,'No decision is currently waiting.'
@@ -875,7 +914,7 @@ def game_worker(config,seed,generation):
    personality=key.removeprefix('ledger_')
    external_agents[name]=LedgerPersonalityAgent(personality)
   set_stage('CREATING_GAME_ENGINE')
-  game=h.ENGINE.PaintArenaGame(board,players,rng=rng)
+  game=h.ENGINE.PaintArenaGame(board,players,first_player_index=rng.randrange(len(players)),rng=rng)
   game.ai_profiles=profiles
   game.faster_movement=faster_movement
   game.external_agent_names=set(hard_names)
@@ -1075,19 +1114,19 @@ def game_worker(config,seed,generation):
      if gained>0:
       symbols=[]
       if unit.ability=='STAMINA':
-       symbols.append('/assets/ui/track_energy.png')
+       symbols.append('/assets/ui/track_energy.webp')
       if action.card.upper()=='STEP':
-       symbols.append('/assets/ui/gain_energy_step.png')
-       if unit.ability=='SMART': symbols.append('/assets/ui/gain_energy_smart.png')
+       symbols.append('/assets/ui/gain_energy_step.webp')
+       if unit.ability=='SMART': symbols.append('/assets/ui/gain_energy_smart.webp')
       if symbols:
        vis={'kind':'symbol','player':player.name,'unit':unit.number,
             'actor_at':list(unit.position) if unit.position is not None else before,'symbols':symbols}
     elif ev.detail=='Energy gained':
      symbols=[]
      card=action.card.upper()
-     if card=='REST': symbols.append('/assets/ui/gain_energy_rest.png')
-     elif card=='THINK': symbols.append('/assets/ui/gain_energy_think.png')
-     if unit.ability=='SMART': symbols.append('/assets/ui/gain_energy_smart.png')
+     if card=='REST': symbols.append('/assets/ui/gain_energy_rest.webp')
+     elif card=='THINK': symbols.append('/assets/ui/gain_energy_think.webp')
+     if unit.ability=='SMART': symbols.append('/assets/ui/gain_energy_smart.webp')
      if symbols:
       vis={'kind':'symbol','player':player.name,'unit':unit.number,
            'actor_at':list(unit.position) if unit.position is not None else before,'symbols':symbols}
@@ -1099,11 +1138,11 @@ def game_worker(config,seed,generation):
     elif ev.detail=='Flag scored':
      vis={'kind':'symbol','player':player.name,'unit':unit.number,
           'actor_at':list(unit.position) if unit.position is not None else before,
-          'symbols':['/assets/ui/gain_points_flag.png']}
+          'symbols':['/assets/ui/gain_points_flag.webp']}
     elif ev.detail.startswith('Respawn action consumed'):
      vis={'kind':'symbol','player':player.name,'unit':unit.number,
           'actor_at':list(unit.position) if unit.position is not None else None,
-          'symbols':['/assets/ui/track_respawn.png']}
+          'symbols':['/assets/ui/track_respawn.webp']}
     elif ev.detail=='Shot resolved':
      vis={'kind':'shot','player':player.name,'unit':unit.number,'stage':'result',
           'from':list(d.get('shooter_position') or before or []),
@@ -1139,6 +1178,7 @@ def game_worker(config,seed,generation):
     if turns>300:raise RuntimeError('Auction exceeded 300 bids.')
     if not queue:queue=[p for p in game.bidding_order() if not any(s.bidder==p.name for s in game.bid_slots.values())]
     player=queue.pop(0)
+    with B.cv: B.current_bidder=player.name; B.cv.notify_all()
     if any(s.bidder==player.name for s in game.bid_slots.values()):continue
     if player.name in human_names:slot_no,bid=human_bid(game,player)
     elif player.name in hard_names:
@@ -1156,7 +1196,7 @@ def game_worker(config,seed,generation):
     if player.name not in human_names: time.sleep(1.0)
     if displaced:queue.append(game.by_name[displaced])
    game.finalize_bidding()
-   with B.cv: B.plan_display=None; B.cv.notify_all()
+   with B.cv: B.current_bidder=None; B.plan_display=None; B.cv.notify_all()
    # Planning is advisory only: preserve the live board positions while each AI
    # evaluates its plan. Some planner implementations may simulate candidate moves.
    planning_positions={(pp.name,uu.number):tuple(uu.position) if uu.position is not None else None for pp in players for uu in pp.units}
@@ -1234,9 +1274,15 @@ class Handler(BaseHTTPRequestHandler):
    if name not in allowed:self._json({'error':'Not found'},404)
    else:
     data=(HERE/'board_artwork'/name).read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=3600');self.end_headers();self.wfile.write(data)
+  elif path.startswith('/setup-boards/'):
+   name=path.rsplit('/',1)[-1]
+   allowed={f'{b}.webp' for b in ('keep','bloom','whirl','tree','funnel','spark')}
+   if name not in allowed:self._json({'error':'Not found'},404)
+   else:
+    data=(HERE/'game_assets'/'setup_boards'/name).read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=86400');self.end_headers();self.wfile.write(data)
   elif path.startswith('/assets/'):
    rel=path[len('/assets/'):]
-   if '..' in rel or not rel.startswith(('team_logos/','team_banners/','unit_chits/','dice/','cards/','tiles/','bidboards/','planning_boards/','no_chits/','ui/')) and rel not in ('grenade_token.png','target_marker.png','Barrel.png','startplayer.png'):
+   if '..' in rel or not rel.startswith(('team_logos/','team_banners/','unit_chits/','dice/','cards/','tiles/','bidboards/','planning_boards/','no_chits/','ui/')) and rel not in ('grenade_token.png','target_marker.png','Barrel.png','startplayer.webp'):
     self._json({'error':'Not found'},404)
    else:
     asset=HERE/'game_assets'/rel
@@ -1245,7 +1291,7 @@ class Handler(BaseHTTPRequestHandler):
      data=asset.read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp' if asset.suffix.lower()=='.webp' else 'image/png');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=3600');self.end_headers();self.wfile.write(data)
   elif path.startswith('/manual/'):
    name=path.rsplit('/',1)[-1]
-   allowed={f'BookPage{i}.webp' for i in range(1,14)}
+   allowed={'BookCover.webp','BookBack.webp','BookPageCards.webp'}|{f'BookPage{i}.webp' for i in range(1,14)}
    if name not in allowed:self._json({'error':'Not found'},404)
    else:
     data=(HERE/'game_assets'/'manual'/name).read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=86400');self.end_headers();self.wfile.write(data)
@@ -1300,6 +1346,7 @@ class Handler(BaseHTTPRequestHandler):
      B.execution_card=None
      B.plan_display=None
      B.current_action_player=None
+     B.current_bidder=None
      B.planning_metrics=[]
      B.planning_round_started=None
      B.stage='STARTING_WORKER'
@@ -1342,6 +1389,7 @@ class Handler(BaseHTTPRequestHandler):
      B.visual=None
      B.execution_card=None
      B.current_action_player=None
+     B.current_bidder=None
      B.stage='IDLE'
      B.worker_active=False
      B.cv.notify_all()

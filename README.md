@@ -1,4 +1,4 @@
-# Paint Arena v2.2.69
+# Paint Arena v2.2.70
 
 Upload the contents of this ZIP to the root of the GitHub repository used by the Render service.
 
@@ -8,6 +8,8 @@ Render start command:
 python paint_arena_web_ui_v1.py
 ```
 
-This release fixes AI grenade landing-hex handoff and respawn action consumption, removes Keep's three-player setup option, gives the bid and planning boards enough vertical room for their cards, and applies the supplied symbol artwork to execution feedback, scoring summaries, the team leaderboard, the app background, and header logo.
+This release updates the setup screen with the six supplied board previews, reorganizes team selection, supports human display names, defaults AI difficulty to Normal, and randomizes the first bidder for each new game. It also updates the header artwork, panel transparency, bidding/planning layouts, execution feedback, phase labels, scoring display, and diagnostics controls.
 
-The v2.2.68 performance optimizations are preserved. See `RELEASE_NOTES_V2_2_69.md` for implementation details and validation.
+The complete manual is included: cover, all thirteen numbered pages, card reference, and back cover. Manual images are losslessly compressed and pixel-identical to the supplied originals. Supplied UI symbols, team logos, and unit chits use lossless WebP where that reduces file size; setup previews and decorative backgrounds use high-quality WebP compression.
+
+See `RELEASE_NOTES_V2_2_70.md` for the change list and validation details.

@@ -1,10 +1,11 @@
-PAINT ARENA v2.2.69 — GITHUB UPLOAD
+PAINT ARENA v2.2.70 — GITHUB UPLOAD
 
 1. Extract this ZIP.
 2. Upload all files and folders inside it to the root of the GitHub repository.
 3. Keep the Render start command:
    python paint_arena_web_ui_v1.py
 
-The app serves the supplied UI artwork from game_assets/ui/.
-The in-app instructions viewer continues to serve all thirteen numbered pages from game_assets/manual/.
-AI planning timings remain available in the diagnostics panel and Render service logs.
+The app serves the supplied setup-board previews from game_assets/setup_boards/.
+The complete instructions viewer includes the cover, thirteen numbered pages, card reference, and back cover from game_assets/manual/.
+The app serves optimized UI artwork, team logos, and unit chits from game_assets/.
+AI planning diagnostics are available below Recent game events; use Show more to expand them.
