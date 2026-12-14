@@ -390,6 +390,46 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 .planboard-canvas>.plan-slot{position:absolute!important}
 .planboard-canvas>.plan-lock-in{position:absolute!important;left:50%!important;bottom:-8%!important;transform:translateX(-50%)!important;z-index:10!important}
 @media(max-width:620px){#planboardview.planboardview{width:100%!important}#bidboardpanel,#planboardpanel{padding:6px!important}}
+
+/* v2.2.77: transparent planning canvas and full bid-card containment */
+#planboardview.planboardview,
+#planboardview .planboard-canvas {
+  background: transparent !important;
+}
+#planboardview.planboardview {
+  overflow: visible !important;
+}
+#planboardview .planboard-canvas {
+  overflow: visible !important;
+}
+/* The bid board artwork is only the upper portion; reserve real layout
+   height below it for the stacked cards positioned beneath the artwork. */
+#bidboardpanel .bid-board,
+#bidboardpanel .bid-board.single {
+  aspect-ratio: 2999 / 2800 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+#bidboardpanel .bid-board-canvas {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 2999 / 1199 !important;
+  overflow: visible !important;
+}
+#bidboardpanel .bid-card-stack {
+  overflow: visible !important;
+  z-index: 5 !important;
+}
+#bidboardpanel .bidboards-row,
+#bidboardpanel #bidboardview {
+  overflow: visible !important;
+}
+
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
