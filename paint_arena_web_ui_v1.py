@@ -512,6 +512,41 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 .team-selection-panel .setup-seat .switch-label{color:#4e5968!important;font-size:9px!important;gap:2px!important;white-space:nowrap!important}
 .team-selection-panel .setup-seat .profile-field input,.team-selection-panel .setup-seat .profile-field select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;background:#fff!important;color:#273142!important;font-size:10px!important;padding:4px!important}
 @media(max-width:620px){.team-selection-panel .setup-seats{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(3,auto)!important}.team-selection-panel .setup-seat .seat-switches{gap:1px!important}.team-selection-panel .setup-seat .switch-label{font-size:8px!important}}
+
+/* v2.2.84: center planning lock-in; crop and align all board previews; enlarge setup labels */
+#planboardview .planboard-canvas>.plan-lock-in{
+  left:50%!important;
+  top:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  margin:0!important;
+}
+.setup-board-panel{
+  aspect-ratio:15.5 / 16!important;
+  position:relative!important;
+  overflow:hidden!important;
+}
+#setupboardpreview.setup-board-preview{
+  position:absolute!important;
+  left:0!important;
+  top:-12.5%!important;
+  width:116.129032%!important;
+  height:112.5%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  flex:none!important;
+  object-fit:fill!important;
+  object-position:left top!important;
+}
+.setup-control-panel>h2{font-size:38px!important;line-height:1.15!important}
+.setup-control-panel .setup-board-nav strong,
+.setup-control-panel #selectedplayercount{
+  font-size:36px!important;
+  line-height:1.15!important;
+  font-weight:400!important;
+}
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
