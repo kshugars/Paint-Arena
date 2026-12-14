@@ -388,7 +388,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 .planboard-canvas{position:absolute!important;left:0!important;top:30%!important;width:100%!important;height:41.322314%!important;overflow:visible!important}
 .planboard-canvas>.plan-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important}
 .planboard-canvas>.plan-slot{position:absolute!important}
-.planboard-canvas>.plan-lock-in{position:absolute!important;left:50%!important;bottom:-8%!important;transform:translateX(-50%)!important;z-index:10!important}
+.planboard-canvas>.plan-lock-in{position:absolute!important;left:50%!important;bottom:-8%!important;right:auto!important;top:auto!important;transform:translateX(-50%)!important;z-index:10!important;width:max-content!important;min-width:0!important;max-width:calc(100% - 12px)!important;padding:6px 12px!important;font-size:13px!important;line-height:1.2!important;font-weight:800!important;white-space:nowrap!important;box-sizing:border-box!important}
 @media(max-width:620px){#planboardview.planboardview{width:100%!important}#bidboardpanel,#planboardpanel{padding:6px!important}}
 
 /* v2.2.77: transparent planning canvas and full bid-card containment */
@@ -432,6 +432,28 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
   overflow: visible !important;
 }
 
+/* v2.2.80: enlarge and center the startup board preview within its panel */
+.setup-board-panel{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  aspect-ratio:1 / 1!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+#setupboardpreview.setup-board-preview{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0 auto!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  flex:1 1 auto!important;
+}
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
