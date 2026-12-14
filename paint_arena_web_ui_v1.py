@@ -763,7 +763,7 @@ function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLAN
  for(const edge of (s.board.walls||[])){let a=edge[0],b=edge[1],ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));let mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;out+=`<line class="wallline wall-outline" style="stroke:#fff;stroke-width:32" x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50-2}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50-2}"/><line class="wallline" style="stroke:${boardAccent}" x1="${mx+nx*scale*.50}" y1="${my+ny*scale*.50-2}" x2="${mx-nx*scale*.50}" y2="${my-ny*scale*.50-2}"/>`;}
   for(const item of (s.board.perimeter_walls||[])){const [q,r]=item[0];let edge=Number(item[1])%6;if(boardKey==='spark')edge=(edge+3)%6;const cx=X(rawXq(q,r)),cy=Y(rawYr(q,r)),ang=i=>Math.PI/3*i;const x1=cx+scale*.99*Math.cos(ang(edge)),y1=cy+scale*.99*Math.sin(ang(edge)),x2=cx+scale*.99*Math.cos(ang((edge+1)%6)),y2=cy+scale*.99*Math.sin(ang((edge+1)%6));out+=`<line class="wallline wall-outline" style="stroke:#fff;stroke-width:32" x1="${x1}" y1="${y1-2}" x2="${x2}" y2="${y2-2}"/><line class="wallline" style="stroke:${boardAccent}" x1="${x1}" y1="${y1-2}" x2="${x2}" y2="${y2-2}"/>`; }
  // Motion paths are drawn before unit tokens so the moving unit/grenade travels above its arrow.
- if(vis&&vis.kind==='move'&&Array.isArray(vis.path)&&vis.path.length>1){const pts=vis.path.map(pos=>[X(Xq(pos[0],pos[1])),Y(Yr(pos[0],pos[1]))]);const moveColors={STEP:'#e000d8',WALK:'#e53935',RUN:'#f2d21b',DIVE:'#f28c28',MOVE_AND_SHOOT:'#8b5cf6',SHOOT_AND_MOVE:'#808000'};const mc=moveColors[String(vis.action_card||'').toUpperCase()]||'#e53935';out+=`<polyline class="actionline move-action-line" points="${pts.map(pt=>pt.join(',')).join(' ')}" stroke="${mc}" fill="none"/>`;}
+ if(vis&&vis.kind==='move'&&Array.isArray(vis.path)&&vis.path.length>1){const pts=vis.path.map(pos=>[X(Xq(pos[0],pos[1])),Y(Yr(pos[0],pos[1]))]);const moveColors={STEP:'#e000d8',WALK:'#e53935',RUN:'#f2d21b',DIVE:'#f28c28',MOVE_AND_SHOOT:'#8b5cf6',SHOOT_AND_MOVE:'#808000'};const mc=moveColors[String(vis.action_card||'').toUpperCase()]||'#e53935';out+=`<polyline class="actionline move-action-line" points="${pts.map(pt=>pt.join(',')).join(' ')}" style="stroke:${mc}!important;stroke-width:11px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" fill="none"/>`;}
  if(vis&&vis.kind==='grenade'&&['throw','flight'].includes(vis.stage)&&vis.from&&vis.to){const a=vis.from,b=vis.to,ax=X(Xq(a[0],a[1])),ay=Y(Yr(a[0],a[1])),bx=X(Xq(b[0],b[1])),by=Y(Yr(b[0],b[1]));out+=`<line class="actionline grenade-ray" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#14532d" marker-end="url(#shotArrow)"/>`;}
  if(vis&&vis.kind==='grenade'&&['trails','mark_targets','target','die','result'].includes(vis.stage)&&vis.at&&Array.isArray(vis.targets)){const [gq,gr]=vis.at,gx=X(Xq(gq,gr)),gy=Y(Yr(gq,gr));for(const t of vis.targets){const [tq,tr]=t.pos,tx=X(Xq(tq,tr)),ty=Y(Yr(tq,tr));out+=`<line class="actionline grenade-ray" x1="${gx}" y1="${gy}" x2="${tx}" y2="${ty}" stroke="#14532d" marker-end="url(#shotArrow)"/>`;}}
  // Live unit tiles are cropped to the finished 1-inch chit (bleed removed).
@@ -791,7 +791,7 @@ function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLAN
    const first=vis.path[0],last=vis.path[vis.path.length-1],atStart=Number(u.position[0])===Number(first[0])&&Number(u.position[1])===Number(first[1]);
    if(atStart){const route=vis.path.map(pos=>{const [pq,pr]=pos;return [X(Xq(pq,pr))-x,Y(Yr(pq,pr))-y];});u.__motionPath=route;animateUnit=true;}
   }
-  const motionPath=animateUnit&&u.__motionPath?u.__motionPath.map((pt,i)=>`${i?'L':'M'}${pt[0]} ${pt[1]}`).join(' '):'';out+=`<g class="unit-motion">${animateUnit?`<animateMotion path="${motionPath}" dur="2s" fill="freeze" calcMode="paced"/>`:''}<image class="unit-chit" href="${unitUrl}" x="${x+ox-unitSize/2}" y="${y+oy-unitSize/2}" width="${unitSize}" height="${unitSize}" preserveAspectRatio="xMidYMid meet"${clickAttr}/>`;
+  const motionPath=animateUnit&&u.__motionPath?u.__motionPath.map((pt,i)=>`${i?'L':'M'}${pt[0]} ${pt[1]}`).join(' '):'';out+=`<g class="unit-motion">${animateUnit?`<animateMotion path="${motionPath}" begin="0s" dur="2s" fill="freeze" calcMode="paced"/>`:''}<image class="unit-chit" href="${unitUrl}" x="${x+ox-unitSize/2}" y="${y+oy-unitSize/2}" width="${unitSize}" height="${unitSize}" preserveAspectRatio="xMidYMid meet"${clickAttr}/>`;
   let ability=String(u.ability||'').toUpperCase(),ring=abilityColors[ability];
   if(ring)out+=`<circle class="abilityring" cx="${x+ox}" cy="${y+oy}" r="${unitSize*.53}" stroke="${ring}" pointer-events="none"/>`;
   if(targetKeys.has(`${p.name}:${u.number}`)){
@@ -1253,7 +1253,7 @@ def game_worker(config,seed,generation):
     full_path=[list(unit.position)]+[list(x) for x in path]
     if len(full_path)>1 and full_path[-1]!=full_path[0]:
      movement_animation_preplayed=True
-     publish_visual({'kind':'move','player':player.name,'unit':unit.number,'path':full_path},2.2)
+     publish_visual({'kind':'move','player':player.name,'unit':unit.number,'path':full_path},2.35)
    return path
   deferred_eliminated_units=[]
   def shoot(this,player,unit,target_name=None,target_no=None,dice_rate=1,excluded=None):
