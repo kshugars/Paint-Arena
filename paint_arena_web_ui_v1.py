@@ -374,6 +374,22 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 #bidboardpanel[style*="display: none"],#planboardpanel[style*="display: none"]{display:none!important}
 @media(max-width:850px){.boardstage{grid-template-columns:minmax(0,1fr) 150px!important}}
 @media(max-width:620px){.boardstage{grid-template-columns:minmax(0,1fr) 112px!important}.execution-card-panel{margin-top:58px!important}}
+/* v2.2.76: size phase panels to the complete visual bounds of their contents */
+#bidboardpanel,#planboardpanel{height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;overflow:visible!important;padding:8px!important;display:block!important}
+#bidboardview,.bidboardview,.bidboards-row{height:auto!important;min-height:0!important;overflow:visible!important}
+.bidboards-row{align-items:flex-start!important}
+.bid-board{position:relative!important;display:block!important;flex:1 1 50%!important;width:50%!important;aspect-ratio:2999 / 1978.35!important;overflow:visible!important}
+.bid-board.single{width:100%!important;flex-basis:100%!important;aspect-ratio:2999 / 1978.35!important}
+.bid-board-canvas{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:auto!important;aspect-ratio:2999 / 1199!important;overflow:visible!important}
+.bid-board-canvas>.board-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important}
+.bid-board-canvas .bid-cell-hit,.bid-board-canvas .bid-card-stack{position:absolute!important}
+#planboardpanel{display:block!important}
+#planboardview.planboardview{position:relative!important;width:66.6667%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:0!important;aspect-ratio:2999 / 2901.58!important;overflow:visible!important;box-sizing:border-box!important}
+.planboard-canvas{position:absolute!important;left:0!important;top:30%!important;width:100%!important;height:41.322314%!important;overflow:visible!important}
+.planboard-canvas>.plan-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important}
+.planboard-canvas>.plan-slot{position:absolute!important}
+.planboard-canvas>.plan-lock-in{position:absolute!important;left:50%!important;bottom:-8%!important;transform:translateX(-50%)!important;z-index:10!important}
+@media(max-width:620px){#planboardview.planboardview{width:100%!important}#bidboardpanel,#planboardpanel{padding:6px!important}}
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
@@ -730,7 +746,7 @@ function submitBid(){answer({slot:Number($('slot').value),bid:Number($('bid').va
    const bidOffset=boardKey.startsWith('board1_')?{x:70,y:-35}:boardKey==='board2_front'?{x:0,y:-140/3}:{x:-70,y:-35};
    const slotAdjust={board1_front:[{x:-84,y:0},{x:-28,y:0},{x:0,y:0}],board2_back:[{x:-28,y:0}],board1_back:[{x:0,y:28},{x:0,y:28}],board2_front:[{x:0,y:28},{x:0,y:28},{x:0,y:28}]}[boardKey]||[];
    const asset=`/assets/bidboards/${boardKey}.webp`;
-   html+=`<div class="bid-board ${selection.length===1?'single':''}"><img class="board-art" src="${asset}" alt="Bid board ${boardNum} ${boardKey.endsWith('back')?'back':'front'}">`;
+   html+=`<div class="bid-board ${selection.length===1?'single':''}"><div class="bid-board-canvas"><img class="board-art" src="${asset}" alt="Bid board ${boardNum} ${boardKey.endsWith('back')?'back':'front'}">`;
    for(let j=0;j<slotCount;j++){
     const slotNo=nextSlot++,center=slotCenters[j],slot=slots.find(x=>Number(x.number)===slotNo)||{number:slotNo,owner:'Open',bid:null,card_names:[]};
     const pslot=promptSlots.get(slotNo),legal=new Set(pslot?.legal_bids||[]);
@@ -753,7 +769,7 @@ function submitBid(){answer({slot:Number($('slot').value),bid:Number($('bid').va
     }else html+=`<span class="empty-slot">Slot ${slotNo}</span>`;
     html+='</div>';
    }
-   html+='</div>';
+   html+='</div></div>';
   }
   html+='</div>';
   host.innerHTML=html;
@@ -779,7 +795,7 @@ function renderPlanBoard(s){
  // unit row and below the bottom unit row, extending beyond the artwork.
  const tileWidth=2999*.138,tileHeight=1199*.31,cardHeight=1199*.48,slotShift=tileWidth/6;
  const topCardY=(ys[0]-tileHeight/2)-(cardHeight/2)-(cardHeight/3),bottomCardY=(ys[1]-bottomUp+tileHeight/2)+(cardHeight/2)+(cardHeight/3);
- let html=`<img class="plan-art" src="/assets/planning_boards/${team}.webp" alt="${team} planning board">`;
+ let html=`<div class="planboard-canvas"><img class="plan-art" src="/assets/planning_boards/${team}.webp" alt="${team} planning board">`;
  for(let i=0;i<8;i++){
   const row=i<4?0:1,col=i%4,x=slotX[col]+slotShift,y=ys[row]-(row?bottomUp:0),active=i<window.planCount,a=window.planAssignments[i]||{};
   const unit=window.planUnits.find(u=>Number(u.number)===Number(a.unit));
@@ -792,6 +808,7 @@ function renderPlanBoard(s){
  }
  const filled=window.planAssignments.slice(0,window.planCount).every(a=>a&&a.card&&a.unit!==null&&a.unit!==undefined);
  if(planningPrompt&&filled)html+=`<button class="primary plan-lock-in" onclick="submitPlan()">Lock in plan</button>`;
+ html+='</div>';
  host.innerHTML=html;host.classList.remove('hidden');
 }
 function openPlanPicker(index,kind){
