@@ -454,6 +454,64 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
   object-position:center center!important;
   flex:1 1 auto!important;
 }
+
+/* v2.2.81: final setup preview and planning lock-button alignment */
+.setup-board-panel{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  position:relative!important;
+}
+#setupboardpreview.setup-board-preview{
+  display:block!important;
+  width:108%!important;
+  height:108%!important;
+  max-width:none!important;
+  max-height:none!important;
+  flex:0 0 108%!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
+}
+#planboardview.planboardview{
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+#planboardview .planboard-canvas>.plan-lock-in{
+  left:50%!important;
+  right:auto!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  transform:translateX(-50%)!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:calc(100% - 12px)!important;
+  display:block!important;
+  text-align:center!important;
+}
+/* v2.2.82: enlarge Game setup controls; keep board names regular weight */
+.setup-control-panel{padding:20px!important}
+.setup-control-panel>h2{font-size:30px!important;line-height:1.2!important;margin-bottom:15px!important}
+.setup-control-panel .setup-board-nav{gap:18px!important;margin:12px 0 18px!important}
+.setup-control-panel .setup-board-nav strong{font-size:30px!important;font-weight:400!important;min-width:165px!important;letter-spacing:.12em!important}
+.setup-control-panel .setup-board-nav button,.setup-control-panel .setup-stepper button{font-size:40px!important;padding:3px 9px!important;line-height:1!important}
+.setup-control-panel .setup-combination-controls{gap:15px!important;margin:22px auto 9px!important}
+.setup-control-panel .setup-stepper{gap:18px!important}
+.setup-control-panel .setup-stepper strong{font-size:19.5px!important;min-height:38px!important;font-weight:600!important}
+.setup-control-panel .combo-stepper strong img{width:54px!important;height:54px!important}
+/* v2.2.83: fit all team controls inside their panel and use white team cards */
+.team-selection-panel{width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:12px!important;overflow:visible!important}
+.team-selection-panel>h2{display:none!important}
+.team-selection-panel .setup-seats{position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(3,auto)!important;grid-auto-flow:row!important;gap:8px!important;pointer-events:auto!important}
+.team-selection-panel .setup-seat{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;overflow:hidden!important;padding:0 0 7px!important;gap:5px!important;background:#fff!important;color:#273142!important;border:1px solid #d9dee6!important;border-top:4px solid var(--team)!important;border-radius:9px!important;box-shadow:0 2px 8px #25324718!important}
+.team-selection-panel .setup-seat .team-banner{display:block!important;width:100%!important;max-width:100%!important;height:42px!important;object-fit:contain!important;margin:0!important;border-radius:6px 6px 0 0!important}
+.team-selection-panel .setup-seat .seat-switches,.team-selection-panel .setup-seat .profile-field{width:calc(100% - 14px)!important;max-width:calc(100% - 14px)!important;min-width:0!important;margin-left:7px!important;margin-right:7px!important}
+.team-selection-panel .setup-seat .seat-switches{display:flex!important;justify-content:space-between!important;gap:3px!important;flex-wrap:nowrap!important}
+.team-selection-panel .setup-seat .switch-label{color:#4e5968!important;font-size:9px!important;gap:2px!important;white-space:nowrap!important}
+.team-selection-panel .setup-seat .profile-field input,.team-selection-panel .setup-seat .profile-field select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;background:#fff!important;color:#273142!important;font-size:10px!important;padding:4px!important}
+@media(max-width:620px){.team-selection-panel .setup-seats{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(3,auto)!important}.team-selection-panel .setup-seat .seat-switches{gap:1px!important}.team-selection-panel .setup-seat .switch-label{font-size:8px!important}}
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
