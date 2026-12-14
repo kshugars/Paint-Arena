@@ -1239,10 +1239,13 @@ def human_shot(game,player,unit,dice_rate,excluded=None):
  t=candidates[int(ans['choice'])][3:5];return t[0].name,t[1].number
 
 def human_grenade(game,unit):
- positions=sorted(pos for pos in game.board.cells if h.SIM.hex_distance(unit.position,pos)<=4)
+ # Use the same walkable-path rule as the simulation engine and AI.
+ # Walls and board edges block travel; barrels and occupied hexes do not.
+ positions=sorted(game.board.grenade_reachable_positions(unit.position))
  ans=B.ask('grenade',f'Place grenade for Unit {unit.number}',{'positions':[list(x) for x in positions]})
  pos=tuple(map(int,ans['position']))
- if pos not in positions:raise ValueError('Grenade location is out of range.')
+ if not game.board.can_place_grenade(unit.position,pos):
+  raise ValueError('Grenade location must be reachable within 4 walkable spaces.')
  return pos
 
 def record_ai_planning_metric(generation, round_number, player, planner_kind, started, details=None):
