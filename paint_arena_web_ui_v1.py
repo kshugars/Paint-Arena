@@ -786,19 +786,31 @@ function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLAN
   let shotIndex=shotPrompt?shotPrompt.targets.findIndex(t=>t.player===p.name&&t.unit===u.number):-1;
   let unitClick=shotIndex>=0?`chooseShotAt('${esc(p.name)}',${u.number})`:'';
   let clickAttr=unitClick?` onclick="${unitClick}" style="cursor:pointer"`:' pointer-events="none"';
-  let moveDx=0,moveDy=0,animateUnit=false;
+  // Use the same explicit SVG coordinate animation as the working shot particles.
+  // The board is only redrawn when its state signature changes, so these 2s
+  // animations are not restarted by the normal 250ms state polling.
+  let animateUnit=false,motionCenters=[],motionKeyTimes='0;1';
   if(vis&&vis.kind==='move'&&vis.player===p.name&&Number(vis.unit)===Number(u.number)&&Array.isArray(vis.path)&&vis.path.length>1){
-   const first=vis.path[0],last=vis.path[vis.path.length-1],atStart=Number(u.position[0])===Number(first[0])&&Number(u.position[1])===Number(first[1]);
-   if(atStart){const route=vis.path.map(pos=>{const [pq,pr]=pos;return [X(Xq(pq,pr))-x,Y(Yr(pq,pr))-y];});u.__motionPath=route;animateUnit=true;}
+   const first=vis.path[0],atStart=Number(u.position[0])===Number(first[0])&&Number(u.position[1])===Number(first[1]);
+   if(atStart){
+    motionCenters=vis.path.map(pos=>[X(Xq(pos[0],pos[1]))+ox,Y(Yr(pos[0],pos[1]))+oy]);
+    const lengths=[0];for(let i=1;i<motionCenters.length;i++)lengths.push(lengths[i-1]+Math.hypot(motionCenters[i][0]-motionCenters[i-1][0],motionCenters[i][1]-motionCenters[i-1][1]));
+    const total=lengths[lengths.length-1]||1;motionKeyTimes=lengths.map(v=>(v/total).toFixed(4)).join(';');animateUnit=true;
+   }
   }
-  const motionPath=animateUnit&&u.__motionPath?u.__motionPath.map((pt,i)=>`${i?'L':'M'}${pt[0]} ${pt[1]}`).join(' '):'';out+=`<g class="unit-motion">${animateUnit?`<animateMotion path="${motionPath}" begin="0s" dur="2s" fill="freeze" calcMode="paced"/>`:''}<image class="unit-chit" href="${unitUrl}" x="${x+ox-unitSize/2}" y="${y+oy-unitSize/2}" width="${unitSize}" height="${unitSize}" preserveAspectRatio="xMidYMid meet"${clickAttr}/>`;
+  const animValues=(axis,offset=0)=>motionCenters.map(pt=>(pt[axis]+offset).toFixed(2)).join(';');
+  const animX=(offset=0)=>animateUnit?`<animate attributeName="x" values="${animValues(0,offset)}" keyTimes="${motionKeyTimes}" dur="2s" fill="freeze"/>`:'';
+  const animY=(offset=0)=>animateUnit?`<animate attributeName="y" values="${animValues(1,offset)}" keyTimes="${motionKeyTimes}" dur="2s" fill="freeze"/>`:'';
+  const animCX=()=>animateUnit?`<animate attributeName="cx" values="${animValues(0)}" keyTimes="${motionKeyTimes}" dur="2s" fill="freeze"/>`:'';
+  const animCY=()=>animateUnit?`<animate attributeName="cy" values="${animValues(1)}" keyTimes="${motionKeyTimes}" dur="2s" fill="freeze"/>`:'';
+  out+=`<g class="unit-motion"><image class="unit-chit" href="${unitUrl}" x="${x+ox-unitSize/2}" y="${y+oy-unitSize/2}" width="${unitSize}" height="${unitSize}" preserveAspectRatio="xMidYMid meet"${clickAttr}>${animX(-unitSize/2)}${animY(-unitSize/2)}</image>`;
   let ability=String(u.ability||'').toUpperCase(),ring=abilityColors[ability];
-  if(ring)out+=`<circle class="abilityring" cx="${x+ox}" cy="${y+oy}" r="${unitSize*.53}" stroke="${ring}" pointer-events="none"/>`;
+  if(ring)out+=`<circle class="abilityring" cx="${x+ox}" cy="${y+oy}" r="${unitSize*.53}" stroke="${ring}" pointer-events="none">${animCX()}${animCY()}</circle>`;
   if(targetKeys.has(`${p.name}:${u.number}`)){
    let targetSize=unitSize*.47;
-   out+=`<image class="target-marker" href="/assets/target_marker.png" x="${x+ox-targetSize/2}" y="${y+oy-targetSize/2}" width="${targetSize}" height="${targetSize}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
+   out+=`<image class="target-marker" href="/assets/target_marker.png" x="${x+ox-targetSize/2}" y="${y+oy-targetSize/2}" width="${targetSize}" height="${targetSize}" preserveAspectRatio="xMidYMid meet" pointer-events="none">${animX(-targetSize/2)}${animY(-targetSize/2)}</image>`;
   }
-  if(shotIndex>=0)out+=`<circle class="shot-candidate-ring" cx="${x+ox}" cy="${y+oy}" r="${unitSize*.60}" pointer-events="none"/>`;
+  if(shotIndex>=0)out+=`<circle class="shot-candidate-ring" cx="${x+ox}" cy="${y+oy}" r="${unitSize*.60}" pointer-events="none">${animCX()}${animCY()}</circle>`;
   out+=`</g>`;
  }
  // Temporary action symbols are anchored above the acting unit rather than written as text.
