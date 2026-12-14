@@ -547,6 +547,25 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
   line-height:1.15!important;
   font-weight:400!important;
 }
+
+/* v2.2.85: segmented team controls and evenly distributed setup selectors */
+.team-selection-panel .setup-seat{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:0 0 10px!important;background:#fff!important;color:#273142!important}
+.team-selection-panel .setup-seat .team-banner{flex:0 0 auto!important;height:42px!important}
+.team-selection-panel .setup-seat .seat-control-group,.team-selection-panel .setup-seat .profile-field{width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;margin:0 8px!important;min-width:0!important}
+.seat-control-group{display:flex;flex-direction:column;gap:3px;min-width:0}
+.seat-control-label{font-size:9px;font-weight:750;letter-spacing:.07em;color:#667181;line-height:1.2}
+.segmented-control{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;background:#eef1f5;border:1px solid #d9dee6;border-radius:7px;min-width:0}
+.segmented-control.three-way{grid-template-columns:repeat(3,minmax(0,1fr))}
+.segment-option{min-width:0;padding:5px 3px!important;border:1px solid transparent!important;border-radius:5px!important;background:transparent!important;color:#536071!important;font-size:10px!important;font-weight:600!important;line-height:1.2!important;white-space:nowrap!important;box-shadow:none!important}
+.segment-option.active{background:#159d9b!important;border-color:#159d9b!important;color:#fff!important;box-shadow:0 1px 3px #172b351c!important}
+.segment-option:disabled,.segment-option.unavailable{background:#e3e6eb!important;border-color:#d8dce3!important;color:#a0a7b1!important;opacity:1!important;cursor:not-allowed!important}
+.team-selection-panel .setup-seat .profile-field select,.team-selection-panel .setup-seat .profile-field input{font-size:10px!important;padding:5px 6px!important}
+.setup-control-panel .setup-combination-controls{display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important;gap:22px!important;width:100%!important;margin:22px auto 9px!important}
+.setup-control-panel .setup-board-nav{display:flex!important;justify-content:space-between!important;align-items:center!important;width:100%!important;gap:10px!important;margin:0!important}
+.setup-control-panel .setup-stepper{display:flex!important;justify-content:space-between!important;align-items:center!important;width:100%!important;gap:10px!important;padding:0!important;margin:0!important}
+.setup-control-panel .setup-board-nav strong,.setup-control-panel .setup-stepper strong{flex:1 1 auto!important;text-align:center!important}
+@media(max-width:620px){.team-selection-panel .setup-seat .segment-option{font-size:9px!important;padding:5px 1px!important}.setup-control-panel .setup-combination-controls{gap:14px!important}}
+
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
@@ -652,10 +671,30 @@ function buildSetupRows(){
   let color=allColors[i],ctl=controls[i],prof='random',logo=logoName[color]||color;
   rows+=`<div class="setup-seat" id="seat-${color}" style="--team:${colors[color]}">
    <img class="team-banner" src="/assets/team_banners/${logo}.webp" alt="${teamLabel[color]} team banner">
-   <div class="seat-switches">
-    <label class="switch-label"><small>Off</small><input type="checkbox" id="enabled${i}" onchange="toggleSeat(${i})"><span class="switch"></span><small>On</small></label>
-    <label class="switch-label"><small>Human</small><input type="checkbox" id="control${i}" ${ctl==='ai'?'checked':''} onchange="toggleProfile(${i})"><span class="switch"></span><small>AI</small></label>
-    <label class="switch-label"><small>Easy</small><input type="checkbox" id="difficulty${i}" checked onchange="updateSeatProfiles(${i})"><span class="switch"></span><small>Normal</small></label>
+   <div class="seat-control-group">
+    <div class="seat-control-label">TEAM STATUS</div>
+    <div class="segmented-control" role="group" aria-label="Team status">
+     <button type="button" id="enabled-off-${i}" class="segment-option active" onclick="setSeatOption(${i},'enabled',false)">Off</button>
+     <button type="button" id="enabled-on-${i}" class="segment-option" onclick="setSeatOption(${i},'enabled',true)">On</button>
+    </div>
+    <input type="checkbox" id="enabled${i}" hidden onchange="toggleSeat(${i})">
+   </div>
+   <div class="seat-control-group">
+    <div class="seat-control-label">PLAYER TYPE</div>
+    <div class="segmented-control" role="group" aria-label="Player type">
+     <button type="button" id="control-human-${i}" class="segment-option active" onclick="setSeatOption(${i},'control',false)">Human</button>
+     <button type="button" id="control-ai-${i}" class="segment-option" onclick="setSeatOption(${i},'control',true)">AI</button>
+    </div>
+    <input type="checkbox" id="control${i}" ${ctl==='ai'?'checked':''} hidden onchange="toggleProfile(${i})">
+   </div>
+   <div class="seat-control-group difficulty-group" id="difficultywrap${i}">
+    <div class="seat-control-label">AI DIFFICULTY</div>
+    <div class="segmented-control three-way" role="group" aria-label="AI difficulty">
+     <button type="button" id="difficulty-easy-${i}" class="segment-option" onclick="setSeatOption(${i},'difficulty',false)">Easy</button>
+     <button type="button" id="difficulty-normal-${i}" class="segment-option active" onclick="setSeatOption(${i},'difficulty',true)">Normal</button>
+     <button type="button" class="segment-option unavailable" disabled aria-disabled="true" title="Hard AI is not available yet">Hard</button>
+    </div>
+    <input type="checkbox" id="difficulty${i}" checked hidden onchange="updateSeatProfiles(${i})">
    </div>
    <div class="field profile-field" id="profilewrap${i}"><input id="humanname${i}" type="text" value="human" maxlength="24" aria-label="Human player name"><select id="profile${i}" style="display:none">${profileChoices(prof,'hard')}</select></div>
   </div>`;
@@ -665,16 +704,27 @@ function buildSetupRows(){
  updateBoardRecommendation();loadSetupPreview();
 }
 function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,$('difficulty'+i).checked?'hard':'easy');if(![...el.options].some(o=>o.value===old))el.value='random';}
-function toggleSeat(i){
- let on=$('enabled'+i).checked;
- $('seat-'+allColors[i]).style.opacity=on?'1':'.5';
- const ai=$('control'+i).checked;
- $('control'+i).disabled=!on;$('difficulty'+i).disabled=!on||!ai;
+function refreshSeatControls(i){
+ const on=$('enabled'+i).checked,ai=$('control'+i).checked,normal=$('difficulty'+i).checked;
+ $('seat-'+allColors[i]).style.opacity=on?'1':'.55';
+ $('enabled-off-'+i).classList.toggle('active',!on);$('enabled-on-'+i).classList.toggle('active',on);
+ $('control-human-'+i).classList.toggle('active',!ai);$('control-ai-'+i).classList.toggle('active',ai);
+ $('difficulty-easy-'+i).classList.toggle('active',!normal);$('difficulty-normal-'+i).classList.toggle('active',normal);
+ $('control-human-'+i).disabled=!on;$('control-ai-'+i).disabled=!on;
+ $('difficulty-easy-'+i).disabled=!on||!ai;$('difficulty-normal-'+i).disabled=!on||!ai;
+ $('difficultywrap'+i).style.display=ai?'':'none';
  $('profile'+i).disabled=!on||!ai;$('humanname'+i).disabled=!on||ai;
  $('profile'+i).style.display=ai?'':'none';$('humanname'+i).style.display=ai?'none':'';
- $('profilewrap'+i).style.opacity=on?'1':'.45';
+ $('profilewrap'+i).style.display=ai?'':'none';$('profilewrap'+i).style.opacity=on?'1':'.45';
 }
-function toggleProfile(i){let ai=$('control'+i).checked,on=$('enabled'+i).checked;$('difficulty'+i).disabled=!ai||!on;$('profile'+i).disabled=!ai||!on;$('humanname'+i).disabled=!on||ai;$('profile'+i).style.display=ai?'':'none';$('humanname'+i).style.display=ai?'none':'';$('profilewrap'+i).style.opacity=on?'1':'.45';}
+function setSeatOption(i,kind,value){
+ if(kind==='enabled')$('enabled'+i).checked=!!value;
+ else if(kind==='control')$('control'+i).checked=!!value;
+ else if(kind==='difficulty'){$('difficulty'+i).checked=!!value;updateSeatProfiles(i);}
+ if(kind==='control')toggleProfile(i);else toggleSeat(i);
+}
+function toggleSeat(i){refreshSeatControls(i);}
+function toggleProfile(i){refreshSeatControls(i);}
 async function startGame(){
  let players=[];
  for(let i=0;i<6;i++){
