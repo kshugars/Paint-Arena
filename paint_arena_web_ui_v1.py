@@ -218,24 +218,19 @@ header #newgame{background:#e9822b!important;color:#fff!important;border-color:#
 .summary-metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-weight:750}
 .summary-metric img{width:22px;height:22px;object-fit:contain}
 .action-symbol,.action-symbol-overlay,.result-symbol{filter:drop-shadow(0 2px 3px #1118)}
-#bidboardpanel{padding-bottom:155px!important;min-height:0!important}
-#bidboardpanel.single-layout{padding-bottom:275px!important}
+/* Phase panels size to their actual contents; no spacer padding or fixed-height tricks. */
+#bidboardpanel{height:auto!important;min-height:0!important;padding:8px 12px!important;box-sizing:border-box!important}
+#bidboardpanel.single-layout{padding-bottom:8px!important}
 #bidboardpanel .bidboards-row{align-items:flex-start}
-#planboardpanel{padding-top:0!important;padding-bottom:0!important;min-height:0!important}
-#planboardview{width:100%!important;margin:150px auto 110px!important;overflow:visible}
+#planboardpanel{height:auto!important;min-height:0!important;padding:8px!important;display:block!important;box-sizing:border-box!important}
+#planboardview{width:100%!important;margin:0 auto!important;overflow:visible}
 @media(max-width:950px){
  header .app-logo{height:48px}
- #bidboardpanel{padding-bottom:145px!important}
- #bidboardpanel.single-layout{padding-bottom:245px!important}
- #planboardview{margin:145px auto 105px!important}
 }
 @media(max-width:650px){
  header{min-height:64px;padding:8px 10px!important}
  header .app-logo{height:40px;max-width:58vw}
  header #newgame{font-size:12px;padding:8px 10px}
- #planboardview{margin:90px auto 65px!important}
- #bidboardpanel{padding-bottom:115px!important}
- #bidboardpanel.single-layout{padding-bottom:205px!important}
  .summary-detail{gap:5px}
  .summary-metric img{width:18px;height:18px}
 }
@@ -365,19 +360,20 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 #planboardpanel{margin-top:0!important}
 @media(max-width:700px){.setup-top-row{grid-template-columns:minmax(0,1fr)!important}.setup-board-preview{max-height:420px!important}.setup-seat{width:94%!important}}
 
-/* v2.2.74 layout and animation corrections */
+/* v2.2.75: content-driven phase panel sizing */
 .boardstage{grid-template-columns:minmax(0,1fr) 210px!important;align-items:stretch!important}
 .boardpanel{position:relative!important}
 .execution-side-panel{min-height:100%;align-items:center!important;justify-content:flex-start!important;padding-top:0!important}
 .execution-card-panel{margin-top:82px!important;transform:none!important}
 .board-summary-overlay.summary-side-content{position:static!important;display:block!important;transform:none!important;left:auto!important;top:auto!important;width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;margin-top:10px!important;padding:10px!important;box-shadow:none!important;background:rgba(255,255,255,.82)!important;border:1px solid #d9dee6!important;border-radius:9px!important}
-#bidboardpanel{height:2450px!important;min-height:2450px!important;display:block!important;padding:14px 18px!important;overflow:visible!important}
+#bidboardpanel{height:auto!important;min-height:0!important;display:block!important;padding:8px 12px!important;overflow:visible!important;box-sizing:border-box!important}
 #bidboardpanel .bidboards-row{align-items:flex-start!important;justify-content:flex-start!important;margin-top:0!important;padding-top:0!important}
 #bidboardpanel .bidboardview{margin-top:0!important;padding-top:0!important}
-#planboardpanel{height:680px!important;min-height:680px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#planboardpanel{height:auto!important;min-height:0!important;display:block!important;padding:8px!important;box-sizing:border-box!important}
+#planboardview{margin:0 auto!important}
 #bidboardpanel[style*="display: none"],#planboardpanel[style*="display: none"]{display:none!important}
-@media(max-width:850px){.boardstage{grid-template-columns:minmax(0,1fr) 150px!important}#bidboardpanel{height:1900px!important;min-height:1900px!important}}
-@media(max-width:620px){.boardstage{grid-template-columns:minmax(0,1fr) 112px!important}.execution-card-panel{margin-top:58px!important}.execution-card-stack img:last-child{width:88px!important}#bidboardpanel{height:1300px!important;min-height:1300px!important}}
+@media(max-width:850px){.boardstage{grid-template-columns:minmax(0,1fr) 150px!important}}
+@media(max-width:620px){.boardstage{grid-template-columns:minmax(0,1fr) 112px!important}.execution-card-panel{margin-top:58px!important}}
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
