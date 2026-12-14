@@ -29,7 +29,7 @@ Confirmed user clarifications:
 """
 
 from dataclasses import dataclass, field
-from collections import Counter
+from collections import Counter, deque
 from typing import Dict, List, Optional, Tuple, Set, Iterable, Any
 import random
 import json
@@ -368,8 +368,33 @@ class HexBoard:
         """True when the geometric center-to-center ray crosses a wall or leaves the board."""
         return self._ray_crosses_wall(token, target) or self._ray_leaves_board(token, target)
 
+    def grenade_reachable_positions(self, origin: Hex, max_steps: int = GRENADE_MAX_PLACEMENT_DISTANCE) -> Set[Hex]:
+        """Return spaces reachable by a grenade along walkable board edges.
+
+        Walls block travel between adjacent hexes and the board boundary
+        cannot be crossed. Barrels do not block grenade travel.
+        """
+        if origin not in self.cells:
+            return set()
+        distances = {origin: 0}
+        queue = deque([origin])
+        while queue:
+            current = queue.popleft()
+            distance = distances[current]
+            if distance >= max_steps:
+                continue
+            for direction in HEX_DIRECTIONS:
+                nxt = hex_add(current, direction)
+                if nxt not in self.cells or nxt in distances:
+                    continue
+                if self.has_wall_between(current, nxt):
+                    continue
+                distances[nxt] = distance + 1
+                queue.append(nxt)
+        return set(distances)
+
     def can_place_grenade(self, origin: Hex, token: Hex) -> bool:
-        return token in self.cells and hex_distance(origin, token) <= GRENADE_MAX_PLACEMENT_DISTANCE
+        return token in self.grenade_reachable_positions(origin)
 
 @dataclass
 class ActionOutcome:
@@ -613,6 +638,19 @@ def run_smoke_tests():
     assert not board.can_step((1,0),(2,0), set())
     assert board.can_place_grenade((0,0),(4,0))
     assert not board.can_place_grenade((0,0),(5,0))
+    # Grenade range follows walkable edges: walls block, routes may go around,
+    # board edges cannot be crossed, and barrels remain traversable.
+    blocked_lane = HexBoard(cells={(q,0) for q in range(6)},
+                            walls={edge_key((1,0),(2,0))})
+    assert not blocked_lane.can_place_grenade((0,0),(4,0))
+    detour_board = HexBoard(
+        cells={(0,0),(1,0),(2,0),(0,1),(1,1),(2,1)},
+        walls={edge_key((0,0),(1,0))}
+    )
+    assert detour_board.can_place_grenade((0,0),(2,0))
+    barrel_lane = HexBoard(cells={(q,0) for q in range(6)}, barrels={(2,0)})
+    assert barrel_lane.can_place_grenade((0,0),(4,0))
+    assert not blocked_lane.can_place_grenade((0,0),(5,0))
     # Arbitrary-direction grenade lines are now checked, not silently ignored.
     diagonal_line = hex_line((0,0),(2,-1))
     assert diagonal_line[0] == (0,0) and diagonal_line[-1] == (2,-1)
