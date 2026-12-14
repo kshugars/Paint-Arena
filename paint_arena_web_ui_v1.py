@@ -374,7 +374,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 #bidboardpanel[style*="display: none"],#planboardpanel[style*="display: none"]{display:none!important}
 @media(max-width:850px){.boardstage{grid-template-columns:minmax(0,1fr) 150px!important}}
 @media(max-width:620px){.boardstage{grid-template-columns:minmax(0,1fr) 112px!important}.execution-card-panel{margin-top:58px!important}}
-/* v2.2.76: size phase panels to the complete visual bounds of their contents */
+/* v2.2.89: movement starts from the published path origin regardless of engine position; v2.2.76: size phase panels to the complete visual bounds of their contents */
 #bidboardpanel,#planboardpanel{height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;overflow:visible!important;padding:8px!important;display:block!important}
 #bidboardview,.bidboardview,.bidboards-row{height:auto!important;min-height:0!important;overflow:visible!important}
 .bidboards-row{align-items:flex-start!important}
@@ -776,8 +776,10 @@ function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLAN
  
  if(vis&&vis.kind==='grenade'&&vis.show_targets&&vis.target)targetKeys.add(String(vis.target));
  for(const p of s.players)for(const u of p.units){
-  if(!u.position)continue;
-  let [q,r]=u.position,x=X(Xq(q,r)),y=Y(Yr(q,r));
+  const movingThisUnit=!!(vis&&vis.kind==='move'&&vis.player===p.name&&Number(vis.unit)===Number(u.number)&&Array.isArray(vis.path)&&vis.path.length>1);
+  if(!u.position&&!movingThisUnit)continue;
+  const renderPosition=movingThisUnit?vis.path[0]:u.position;
+  let [q,r]=renderPosition,x=X(Xq(q,r)),y=Y(Yr(q,r));
   let same=s.players.flatMap(pp=>pp.units.map(uu=>({...uu,color:pp.color,owner:pp.name}))).filter(uu=>uu.position&&uu.position[0]===q&&uu.position[1]===r);
   let idx=same.findIndex(uu=>uu.owner===p.name&&uu.number===u.number);
   let ang=2*Math.PI*idx/Math.max(1,same.length),ox=same.length>1?Math.cos(ang)*scale*.10:0,oy=same.length>1?Math.sin(ang)*scale*.10:0;
@@ -790,13 +792,10 @@ function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLAN
   // The board is only redrawn when its state signature changes, so these 2s
   // animations are not restarted by the normal 250ms state polling.
   let animateUnit=false,motionCenters=[],motionKeyTimes='0;1';
-  if(vis&&vis.kind==='move'&&vis.player===p.name&&Number(vis.unit)===Number(u.number)&&Array.isArray(vis.path)&&vis.path.length>1){
-   const first=vis.path[0],atStart=Number(u.position[0])===Number(first[0])&&Number(u.position[1])===Number(first[1]);
-   if(atStart){
-    motionCenters=vis.path.map(pos=>[X(Xq(pos[0],pos[1]))+ox,Y(Yr(pos[0],pos[1]))+oy]);
-    const lengths=[0];for(let i=1;i<motionCenters.length;i++)lengths.push(lengths[i-1]+Math.hypot(motionCenters[i][0]-motionCenters[i-1][0],motionCenters[i][1]-motionCenters[i-1][1]));
-    const total=lengths[lengths.length-1]||1;motionKeyTimes=lengths.map(v=>(v/total).toFixed(4)).join(';');animateUnit=true;
-   }
+  if(movingThisUnit){
+   motionCenters=vis.path.map(pos=>[X(Xq(pos[0],pos[1]))+ox,Y(Yr(pos[0],pos[1]))+oy]);
+   const lengths=[0];for(let i=1;i<motionCenters.length;i++)lengths.push(lengths[i-1]+Math.hypot(motionCenters[i][0]-motionCenters[i-1][0],motionCenters[i][1]-motionCenters[i-1][1]));
+   const total=lengths[lengths.length-1]||1;motionKeyTimes=lengths.map(v=>(v/total).toFixed(4)).join(';');animateUnit=true;
   }
   const animValues=(axis,offset=0)=>motionCenters.map(pt=>(pt[axis]+offset).toFixed(2)).join(';');
   const animX=(offset=0)=>animateUnit?`<animate attributeName="x" values="${animValues(0,offset)}" keyTimes="${motionKeyTimes}" dur="2s" fill="freeze"/>`:'';
@@ -1265,7 +1264,7 @@ def game_worker(config,seed,generation):
     full_path=[list(unit.position)]+[list(x) for x in path]
     if len(full_path)>1 and full_path[-1]!=full_path[0]:
      movement_animation_preplayed=True
-     publish_visual({'kind':'move','player':player.name,'unit':unit.number,'path':full_path},2.35)
+     publish_visual({'kind':'move','player':player.name,'unit':unit.number,'path':full_path},2.25)
    return path
   deferred_eliminated_units=[]
   def shoot(this,player,unit,target_name=None,target_no=None,dice_rate=1,excluded=None):
