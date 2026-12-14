@@ -1,4 +1,4 @@
-"""Local browser UI for Paint Arena v2.2.91 movement animation diagnostics. Uses canonical six-board gameplay/artwork geometry."""
+"""Local browser UI for Paint Arena v2.2.92 JavaScript-timed movement animation. Uses canonical six-board gameplay/artwork geometry."""
 from __future__ import annotations
 import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os
 from collections import Counter
@@ -788,19 +788,14 @@ function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLAN
   let shotIndex=shotPrompt?shotPrompt.targets.findIndex(t=>t.player===p.name&&t.unit===u.number):-1;
   let unitClick=shotIndex>=0?`chooseShotAt('${esc(p.name)}',${u.number})`:'';
   let clickAttr=unitClick?` onclick="${unitClick}" style="cursor:pointer"`:' pointer-events="none"';
-  // Animate the complete unit group with one SVG translation. This moves the
-  // chit, ability ring, and target marker together along the path.
-  let animateUnit=false,motionCenters=[],motionKeyTimes='0;1',motionTranslations='0 0';
+  // Start movement from a JavaScript clock when the SVG is inserted.
+  // SMIL's document timeline may already be hundreds of seconds old.
+  let motionData='';
   if(movingThisUnit){
-   motionCenters=vis.path.map(pos=>[X(Xq(pos[0],pos[1]))+ox,Y(Yr(pos[0],pos[1]))+oy]);
-   const lengths=[0];for(let i=1;i<motionCenters.length;i++)lengths.push(lengths[i-1]+Math.hypot(motionCenters[i][0]-motionCenters[i-1][0],motionCenters[i][1]-motionCenters[i-1][1]));
-   const total=lengths[lengths.length-1]||1;
-   motionKeyTimes=lengths.map(v=>(v/total).toFixed(4)).join(';');
-   const sx=motionCenters[0][0],sy=motionCenters[0][1];
-   motionTranslations=motionCenters.map(pt=>`${(pt[0]-sx).toFixed(2)} ${(pt[1]-sy).toFixed(2)}`).join(';');
-   animateUnit=true;
+   const motionCenters=vis.path.map(pos=>[X(Xq(pos[0],pos[1]))+ox,Y(Yr(pos[0],pos[1]))+oy]);
+   motionData=` data-motion-points="${motionCenters.map(pt=>pt.map(v=>v.toFixed(2)).join(',')).join(';')}"`;
   }
-  out+=`<g class="unit-motion"${animateUnit?`><animateTransform attributeName="transform" type="translate" values="${motionTranslations}" keyTimes="${motionKeyTimes}" dur="2s" calcMode="linear" fill="freeze"/>`: '>'}<image class="unit-chit" href="${unitUrl}" x="${x+ox-unitSize/2}" y="${y+oy-unitSize/2}" width="${unitSize}" height="${unitSize}" preserveAspectRatio="xMidYMid meet"${clickAttr}/>`;
+  out+=`<g class="unit-motion"${motionData}><image class="unit-chit" href="${unitUrl}" x="${x+ox-unitSize/2}" y="${y+oy-unitSize/2}" width="${unitSize}" height="${unitSize}" preserveAspectRatio="xMidYMid meet"${clickAttr}/>`;
   let ability=String(u.ability||'').toUpperCase(),ring=abilityColors[ability];
   if(ring)out+=`<circle class="abilityring" cx="${x+ox}" cy="${y+oy}" r="${unitSize*.53}" stroke="${ring}" pointer-events="none"/>`;
   if(targetKeys.has(`${p.name}:${u.number}`)){
@@ -896,7 +891,35 @@ function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLAN
  const [turnX,turnY]=turnNodes[turnIndex];
  out+=`<rect x="${turnX-58}" y="${turnY-58}" width="116" height="116" rx="9" fill="none" stroke="#fff" stroke-width="16" pointer-events="none"/><rect class="current-turn-highlight" x="${turnX-54}" y="${turnY-54}" width="108" height="108" rx="7" fill="none" stroke="${boardAccent}" stroke-width="6" pointer-events="none"/>`;
  const renderKey=JSON.stringify({phase:s.phase,round:s.round_index,players:s.players.map(p=>[p.name,p.units.map(u=>[u.number,(s.visual&&s.visual.kind==='move'&&s.visual.player===p.name&&Number(s.visual.unit)===Number(u.number)&&Array.isArray(s.visual.path)&&s.visual.path.length?s.visual.path[0]:u.position),u.ability]),p.respawn_zone]),board:s.board,visual:s.visual,prompt:s.prompt});
- if(svg.dataset.renderKey!==renderKey){svg.innerHTML=out;svg.dataset.renderKey=renderKey;}
+ if(svg.dataset.renderKey!==renderKey){svg.innerHTML=out;svg.dataset.renderKey=renderKey;startMovementAnimation(svg);}
+}
+let movementRafId=0,movementAnimationKey='';
+function startMovementAnimation(svg){
+ if(movementRafId)cancelAnimationFrame(movementRafId);
+ movementRafId=0;movementAnimationKey='';
+ const group=svg?.querySelector('.unit-motion[data-motion-points]');
+ if(!group)return;
+ const raw=group.getAttribute('data-motion-points')||'';
+ const points=raw.split(';').map(part=>part.split(',').map(Number)).filter(pt=>pt.length===2&&pt.every(Number.isFinite));
+ if(points.length<2)return;
+ const key=raw;movementAnimationKey=key;
+ const lengths=[0];
+ for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+ const total=lengths[lengths.length-1]||1,duration=2000,start=performance.now();
+ group.setAttribute('transform','translate(0 0)');
+ function frame(now){
+  if(movementAnimationKey!==key||!group.isConnected)return;
+  const progress=Math.max(0,Math.min(1,(now-start)/duration)),distance=progress*total;
+  let segment=1;
+  while(segment<lengths.length-1&&lengths[segment]<distance)segment++;
+  const before=lengths[segment-1],span=lengths[segment]-before||1,t=Math.max(0,Math.min(1,(distance-before)/span));
+  const x=points[segment-1][0]+(points[segment][0]-points[segment-1][0])*t-points[0][0];
+  const y=points[segment-1][1]+(points[segment][1]-points[segment-1][1])*t-points[0][1];
+  group.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+  if(progress<1)movementRafId=requestAnimationFrame(frame);
+  else{movementRafId=0;group.setAttribute('transform',`translate(${(points[points.length-1][0]-points[0][0]).toFixed(2)} ${(points[points.length-1][1]-points[0][1]).toFixed(2)})`);}
+ }
+ movementRafId=requestAnimationFrame(frame);
 }
 function updateMovementDiagnostics(s){
  const box=$('movementdebug');if(!box)return;
@@ -904,13 +927,13 @@ function updateMovementDiagnostics(s){
  if(!v||v.kind!=='move'){box.classList.remove('active');return;}
  box.classList.add('active');
  const svg=$('board');
- const anims=svg?Array.from(svg.querySelectorAll('.unit-motion animateTransform')):[];
+ const movingGroup=svg?.querySelector('.unit-motion[data-motion-points]');
  const matches=(s.players||[]).flatMap(p=>(p.units||[]).map(u=>({p,u}))).filter(x=>x.p.name===v.player&&Number(x.u.number)===Number(v.unit));
- let transform='unavailable',bbox='unavailable',animInfo='none';
- if(anims.length){const a=anims[0],g=a.parentElement;try{const m=g.getCTM();transform=m?`matrix(${[m.a,m.b,m.c,m.d,m.e,m.f].map(n=>Number(n).toFixed(1)).join(', ')})`:'null';}catch(e){transform='error: '+String(e)}try{const b=g.getBBox();bbox=`${b.x.toFixed(1)},${b.y.toFixed(1)} ${b.width.toFixed(1)}x${b.height.toFixed(1)}`;}catch(e){bbox='error: '+String(e)}animInfo=`count=${anims.length}; values=${a.getAttribute('values')}; dur=${a.getAttribute('dur')}; keyTimes=${a.getAttribute('keyTimes')}; svgTime=${svg.getCurrentTime().toFixed(2)}s`;}
+ let transform='unavailable',bbox='unavailable',animInfo='no active JavaScript movement group';
+ if(movingGroup){const g=movingGroup;try{const m=g.getCTM();transform=m?`matrix(${[m.a,m.b,m.c,m.d,m.e,m.f].map(n=>Number(n).toFixed(1)).join(', ')})`:'null';}catch(e){transform='error: '+String(e)}try{const b=g.getBBox();bbox=`${b.x.toFixed(1)},${b.y.toFixed(1)} ${b.width.toFixed(1)}x${b.height.toFixed(1)}`;}catch(e){bbox='error: '+String(e)}animInfo=`requestAnimationFrame; points=${g.getAttribute('data-motion-points')}; transform=${g.getAttribute('transform')||'(initial)'}`;}
  const path=Array.isArray(v.path)?v.path.map(p=>p.join(',')).join(' → '):'missing';
  const unit=matches.length?JSON.stringify(matches.map(x=>({position:x.u.position,alive:x.u.alive}))):'NO MATCHING UNIT';
- const info=`PAINT ARENA MOVEMENT DIAGNOSTICS\nvisual: ${JSON.stringify({kind:v.kind,player:v.player,unit:v.unit,action_card:v.action_card})}\npath: ${path}\nmatching unit state: ${unit}\nSVG animateTransform: ${animInfo}\nunit group CTM: ${transform}\nunit group bbox: ${bbox}\nboard renderKey: ${svg?.dataset?.renderKey?'present':'missing'}\nIf this panel never appears during a move, the browser is not receiving visual.kind="move".`;
+ const info=`PAINT ARENA MOVEMENT DIAGNOSTICS\nvisual: ${JSON.stringify({kind:v.kind,player:v.player,unit:v.unit,action_card:v.action_card})}\npath: ${path}\nmatching unit state: ${unit}\nJavaScript movement: ${animInfo}\nunit group CTM: ${transform}\nunit group bbox: ${bbox}\nboard renderKey: ${svg?.dataset?.renderKey?'present':'missing'}\nIf this panel never appears during a move, the browser is not receiving visual.kind="move".`;
  box.textContent=info;
 }
 function renderExecutionDice(s){
