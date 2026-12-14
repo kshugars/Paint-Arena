@@ -402,11 +402,13 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 #planboardview .planboard-canvas {
   overflow: visible !important;
 }
-/* The bid board artwork is only the upper portion; reserve real layout
-   height below it for the stacked cards positioned beneath the artwork. */
+/* The bid board artwork is only the upper portion. Reserve enough layout
+   height for the complete three-card overlapping stack. The stack starts
+   at 78% of the 1199-unit artwork; its cards are 22% of board width and
+   overlap by 55% of each card width. */
 #bidboardpanel .bid-board,
 #bidboardpanel .bid-board.single {
-  aspect-ratio: 2999 / 2800 !important;
+  aspect-ratio: 2999 / 3360 !important;
   height: auto !important;
   min-height: 0 !important;
   overflow: visible !important;
