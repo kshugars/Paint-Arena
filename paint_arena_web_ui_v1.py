@@ -748,7 +748,7 @@ async function startGame(){
  poll();
 }
 buildSetupRows();
-function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLANNING'||s.prompt?.kind==='plan')vis=null;const actionCardColors={STEP:'#e000d8',WALK:'#e53935',RUN:'#f2d21b',DIVE:'#f28c28',MOVE_AND_SHOOT:'#8b5cf6',SHOOT_AND_MOVE:'#808000',SHOOT:'#16a34a',QUICK_SHOT:'#0d9488',GRENADE:'#14532d'};const shotCard=String(vis?.action_card||s.execution_card?.action_card||'SHOOT').toUpperCase().replaceAll(' ','_');const actionLineColor=actionCardColors[shotCard]||'#16a34a';let cells=s.board.cells;const boardKey=($('boardsetup')?.value||'keep').toLowerCase();const board1=['spark','funnel','tree'].includes(boardKey);const artworkUrl=board1?'/artwork/board1.webp':'/artwork/board2.webp';
+function renderBoard(s){const svg=$('board');let vis=s.visual;if(s.phase==='PLANNING'||s.prompt?.kind==='plan')vis=null;const actionCardColors={STEP:'#e000d8',WALK:'#e53935',RUN:'#f2d21b',DIVE:'#f28c28',MOVE_AND_SHOOT:'#8b5cf6',SHOOT_AND_MOVE:'#808000',SHOOT:'#16a34a',QUICK_SHOT:'#0d9488',GRENADE:'#14532d'};const shotCard=String(vis?.action_card||s.execution_card?.action_card||'SHOOT').toUpperCase().trim().replace(/[\\s-]+/g,'_');const actionLineColor=String(vis?.action_color||s.execution_card?.action_color||actionCardColors[shotCard]||'#16a34a');let cells=s.board.cells;const boardKey=($('boardsetup')?.value||'keep').toLowerCase();const board1=['spark','funnel','tree'].includes(boardKey);const artworkUrl=board1?'/artwork/board1.webp':'/artwork/board2.webp';
  // Board artwork is 2048x2048. This affine mapping is fitted to the numbered
  // 115-space hex-center coordinates supplied with the board artwork.
  const scale=83.7;
@@ -1372,7 +1372,7 @@ def game_worker(config,seed,generation):
     target_obj.position=target_position_before
     deferred_eliminated_units.append(target_obj)
    if shot:
-    d=shot.data or {}; base={'kind':'shot','player':player.name,'unit':unit.number,'from':list(d.get('shooter_position') or []),'to':list(d.get('target_position') or []),'target':d.get('target'),'target_key':f'{target_name}:{target_no}'}
+    d=shot.data or {}; base={'kind':'shot','player':player.name,'unit':unit.number,'from':list(d.get('shooter_position') or []),'to':list(d.get('target_position') or []),'target':d.get('target'),'target_key':f'{target_name}:{target_no}','action_card':(active_action_card or {}).get('action_card','SHOOT'),'action_color':(active_action_card or {}).get('action_color','#16a34a')}
     faces=list(d.get('faces') or [])
     dice_results=[]
     for die_index,face in enumerate(faces,1):
@@ -1394,7 +1394,8 @@ def game_worker(config,seed,generation):
    card_source=getattr(action,'card_source','hand') or 'hand'
    if card_source=='bid': card_asset=f'/assets/cards/bid_{card_name.lower()}.webp'
    else: card_asset=f'/assets/cards/hand_{team_key}_{card_name.lower()}.webp'
-   active_action_card={'card_image':card_asset,'unit_tile_image':f'/assets/tiles/{team_key}_{unit.number}.webp','action_card':card_name,
+   action_color={'STEP':'#e000d8','WALK':'#e53935','RUN':'#f2d21b','DIVE':'#f28c28','MOVE_AND_SHOOT':'#8b5cf6','SHOOT_AND_MOVE':'#808000','SHOOT':'#16a34a','QUICK_SHOT':'#0d9488','GRENADE':'#14532d'}.get(card_name,'#16a34a')
+   active_action_card={'card_image':card_asset,'unit_tile_image':f'/assets/tiles/{team_key}_{unit.number}.webp','action_card':card_name,'action_color':action_color,
                        'card_label':f'{player.color.title()} · {card_name.replace("_"," ")}' + (' · Bid card' if card_source=='bid' else ' · Hand card')}
    with B.cv:
     B.execution_card=dict(active_action_card,player=player.name,unit=unit.number); B.cv.notify_all()
