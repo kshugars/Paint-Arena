@@ -1937,7 +1937,7 @@ def game_worker(config,seed,generation,bridge=None):
    if vis and not grenade_event:
     vis['expires']=time.time()+2.5
     with B.cv: B.visual=vis; B.cv.notify_all()
-   time.sleep(0.5 if movement_animation_preplayed and not vis else (2.0 if vis and vis.get('kind')=='symbol' else 2.5))
+   if not B.batch_mode: time.sleep(0.5 if movement_animation_preplayed and not vis else (2.0 if vis and vis.get('kind')=='symbol' else 2.5))
    for eliminated_unit in deferred_eliminated_units:
     eliminated_unit.position=None
    deferred_eliminated_units.clear()
@@ -1976,7 +1976,7 @@ def game_worker(config,seed,generation,bridge=None):
      if choice is None:raise RuntimeError(f'{player.name} cannot afford any available slot.')
     slot_no,bid=choice
     displaced=game.bid_slots[slot_no].bidder;game.place_bid(player.name,slot_no,bid)
-    if player.name not in human_names: time.sleep(1.0)
+    if player.name not in human_names and not B.batch_mode: time.sleep(1.0)
     if displaced:queue.append(game.by_name[displaced])
    B.phase_timings.append({'round':game.round_index,'phase':'BIDDING','seconds':round(time.perf_counter()-phase_started,4)})
    game.finalize_bidding()
