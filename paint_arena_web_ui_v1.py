@@ -1318,6 +1318,7 @@ def human_bid(game,player):
  legal=sorted({v for s in game.bid_slots.values() for v in h.ENGINE.BID_VALUES if v>(s.bid_value if s.bidder else -1) and v<=player.energy})
  if not legal: raise RuntimeError('No legal bid available for human player')
  ans=B.ask('bid','Place your bid',{'slots':slots,'legal_bids':legal,'energy':player.energy,'player':player.name,'color':player.color})
+ if ans.get('_takeover'): return None
  slot,bid=int(ans['slot']),int(ans['bid']);s=game.bid_slots[slot];floor=s.bid_value if s.bidder else -1
  if bid not in h.ENGINE.BID_VALUES or bid<=floor or bid>player.energy:raise ValueError('That bid is not legal. Refresh and try again.')
  return slot,bid
@@ -1717,18 +1718,20 @@ def game_worker(config,seed,generation,bridge=None):
     player=queue.pop(0)
     with B.cv: B.current_bidder=player.name; B.cv.notify_all()
     if any(s.bidder==player.name for s in game.bid_slots.values()):continue
-    if player.name in human_names:slot_no,bid=human_bid(game,player)
-    elif player.name in hard_names:
+    choice=None
+    if player.name in human_names:
+     human_choice=human_bid(game,player)
+     if human_choice is not None: choice=human_choice
+    if choice is None and player.name in hard_names:
      agent=external_agents[player.name]
      choice=agent.choose_bid_for_player(game,player)
      if choice is None:
       if any(s.bidder==player.name for s in game.bid_slots.values()): continue
       raise RuntimeError(f'{player.name} ({game.agent_labels[player.name]}) returned no bid while not holding a slot.')
-     slot_no,bid=choice
-    else:
+    elif choice is None:
      choice=h.CALIBRATED.choose_bid_for_player(game,player,easy_profiles[player.name])
      if choice is None:raise RuntimeError(f'{player.name} cannot afford any available slot.')
-     slot_no,bid=choice
+    slot_no,bid=choice
     displaced=game.bid_slots[slot_no].bidder;game.place_bid(player.name,slot_no,bid)
     if player.name not in human_names: time.sleep(1.0)
     if displaced:queue.append(game.by_name[displaced])
@@ -2015,12 +2018,14 @@ class Handler(BaseHTTPRequestHandler):
        self._json({'error':'That player is still online. Wait until the connection is marked Offline.'},409);return
      if bridge.game and bridge.game.phase=='PLANNING':
       self._json({'error':'Wait until planning is complete before changing team control.'},409);return
-     if (bridge.prompt and bridge.prompt.get('owner')==player.name) or player.name in bridge.plan_requests or bridge.current_action_player==player.name or bridge.current_bidder==player.name:
+     pending_bid=bool(control=='ai' and bridge.current_bidder==player.name and bridge.prompt and bridge.prompt.get('kind')=='bid' and bridge.prompt.get('owner')==player.name)
+     if ((bridge.prompt and bridge.prompt.get('owner')==player.name and not pending_bid) or player.name in bridge.plan_requests or bridge.current_action_player==player.name or (bridge.current_bidder==player.name and not pending_bid)):
       self._json({'error':'Wait until this team finishes its current decision or action, then try again.'},409);return
      if not bridge.control_update:
       self._json({'error':'The game worker is not ready for control changes yet.'},409);return
      try:bridge.control_update(player.name,control)
      except Exception as exc:self._json({'error':str(exc)},400);return
+     if pending_bid: bridge.answer={'_takeover':True}
      bridge.cv.notify_all()
     B.touch(game_id);self._json({'ok':True,'control':control});return
    if route=='/api/name':
