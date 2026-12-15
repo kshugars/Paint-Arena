@@ -13,7 +13,7 @@ import paint_arena_human_playtest_v1 as h
 import paint_arena_external_agent_ledger as ledger_module
 
 LEDGER_PERSONALITY_LABELS = {
-    'ledger_normal': 'Normal',
+    'ledger_normal': 'Baseline',
     'ledger_rusher': 'Rusher',
     'ledger_turtle': 'Turtle',
     'ledger_banker': 'Banker',
@@ -569,7 +569,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 
 .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;flex:1 1 480px;flex-wrap:wrap}.header-button,.room-code-badge{display:inline-flex;align-items:center;justify-content:center;background:#e9822b!important;border:1px solid #d66e19!important;color:#fff!important;border-radius:7px;padding:10px 18px!important;font-weight:850!important;white-space:nowrap;text-decoration:none}.header-button:hover{background:#d9731d!important}.room-code-badge{letter-spacing:1.5px;cursor:default}header{flex-wrap:wrap;row-gap:8px}header #newgame{background:#e9822b!important;color:#fff!important;border:1px solid #d66e19!important;border-radius:7px;font-weight:850;padding:10px 18px} @media(max-width:700px){header{padding:10px 12px;gap:8px}header .app-logo{max-width:100%;width:auto;height:48px;max-height:48px}header .header-actions{flex:1 1 100%;justify-content:flex-start;gap:7px}header .header-button,header #newgame,header .room-code-badge{font-size:12px!important;padding:8px 10px!important}}\n.history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.history-heading h2{margin:0}.history-heading p{margin:4px 0 0}.history-overview{display:grid;gap:12px;margin:14px 0 18px}.history-overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.history-overview-stat,.history-overview-card{background:rgba(255,255,255,.72);border:1px solid #d9dee6;border-radius:9px;padding:11px;color:#273342}.history-overview-stat small{display:block;color:#657184;font-size:11px}.history-overview-stat strong{display:block;font-size:20px;margin-top:3px}.history-overview-breakdowns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.history-overview-card h3{font-size:13px;margin:0 0 8px}.history-overview-row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid #e3e7ed;font-size:12px}.history-overview-row strong{font-variant-numeric:tabular-nums}@media(max-width:700px){.history-overview-metrics{grid-template-columns:1fr 1fr}.history-overview-breakdowns{grid-template-columns:1fr}}
 .history-layout{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.5fr);gap:14px;margin-top:14px}.history-row{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);cursor:pointer}.history-row.selected{border-color:var(--accent)}.history-row strong,.history-row small{display:block}.history-row small{margin-top:3px;color:var(--muted)}.history-detail{padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere}.history-detail h3{margin:0 0 10px}.history-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.history-stat{padding:9px;background:var(--panel);border-radius:7px}.history-stat strong{display:block;font-size:17px}.history-detail h4{margin:16px 0 6px}.history-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:var(--panel);padding:10px;border-radius:7px;font-size:12px}.history-table{width:100%;border-collapse:collapse}.history-table th,.history-table td{text-align:left;padding:7px;border-bottom:1px solid var(--line);vertical-align:top}@media(max-width:760px){.history-layout{grid-template-columns:1fr}}
-.batch-config{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:16px 0}.batch-config label{display:grid;gap:5px}.batch-config select[multiple]{min-height:116px}.batch-note{font-size:12px}.batch-progress{height:12px;border-radius:8px;background:var(--panel2);overflow:hidden;margin:12px 0}.batch-progress>div{height:100%;background:var(--accent);width:0;transition:width .2s}.batch-results-table{width:100%;border-collapse:collapse;margin-top:10px}.batch-results-table th,.batch-results-table td{text-align:left;padding:7px;border-bottom:1px solid var(--line)}
+.batch-config{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:16px 0}.batch-config label{display:grid;gap:5px}.batch-config select[multiple]{min-height:116px}.batch-note{font-size:12px}.batch-profile-choices{display:grid;gap:5px;max-height:240px;overflow:auto;padding:7px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}.batch-profile-choice{display:flex!important;align-items:center;gap:8px;padding:7px 9px;border:1px solid #665b80;border-radius:6px;background:#211e30;color:var(--text)!important;cursor:pointer}.batch-profile-choice:has(input:checked){background:#23423e;border-color:#55c7a6;box-shadow:inset 0 0 0 1px #55c7a6}.batch-profile-choice input{width:17px;height:17px;accent-color:#55c7a6;margin:0}.batch-profile-choice span{font-size:12px;color:var(--text)}.batch-progress{height:12px;border-radius:8px;background:var(--panel2);overflow:hidden;margin:12px 0}.batch-progress>div{height:100%;background:var(--accent);width:0;transition:width .2s}.batch-results-table{width:100%;border-collapse:collapse;margin-top:10px}.batch-results-table th,.batch-results-table td{text-align:left;padding:7px;border-bottom:1px solid var(--line)}
 .setup-tools{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.setup-tools summary{cursor:pointer;color:var(--muted);font-weight:700;user-select:none}.setup-tools summary:hover{color:var(--text)}.setup-tools-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.setup-tools-actions button{min-width:145px}@media(max-width:600px){.setup-tools-actions{display:grid;grid-template-columns:1fr}.setup-tools-actions button{width:100%}}\n</style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><div class="header-actions"><button class="header-button" type="button" onclick="openInstructions()">Instructions</button><button id="joingame" class="header-button" type="button" onclick="joinGame()">Join Game</button><span id="roomcodebadge" class="room-code-badge" style="display:none"></span><button id="newgame" class="header-button" onclick="newGame()" style="display:none">New Game</button></div></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
@@ -587,10 +587,10 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
   <label>Boards (select multiple)<br><select id="batchboards" multiple size="6"><option value="keep" selected>Keep</option><option value="bloom" selected>Bloom</option><option value="whirl" selected>Whirl</option><option value="tree" selected>Tree</option><option value="funnel" selected>Funnel</option><option value="spark" selected>Spark</option></select></label>
   <label>Player counts (select multiple)<br><select id="batchcounts" multiple size="5"><option value="2" selected>2 players</option><option value="3" selected>3 players</option><option value="4">4 players</option><option value="5">5 players</option><option value="6">6 players</option></select></label>
   <label>Team colors (select multiple)<br><select id="batchcolors" multiple size="6"><option value="blue" selected>Blue</option><option value="red" selected>Red</option><option value="orange" selected>Orange</option><option value="yellow" selected>Yellow</option><option value="green" selected>Green</option><option value="white" selected>White</option></select></label>
-  <label>AI difficulty<br><select id="batchdifficulty" onchange="updateBatchProfiles()"><option value="hard" selected>Hard</option><option value="easy">Easy</option></select></label>
-  <label>AI personalities (select at least 2)<br><select id="batchprofile" multiple size="7"></select></label>
+  <label>AI difficulty<br><select id="batchdifficulty" onchange="updateBatchProfiles()"><option value="medium" selected>Medium</option><option value="easy">Easy</option></select></label>
+  <label class="batch-personality-field">AI personalities (select at least 2)<div id="batchprofilechoices" class="batch-profile-choices" aria-label="AI personalities"></div><select id="batchprofile" multiple size="7" hidden></select></label>
  </div>
- <p class="muted batch-note">Tournament mode: each game pits different selected personalities against one another. The runner cycles through board and team combinations, rotates seating, and balances personality combinations. Select at least as many personalities as the largest player count.</p>
+ <p class="muted batch-note">Tournament mode: Easy and Medium AI personalities compete against one another. Each game pits different selected personalities against one another. The runner cycles through board and team combinations, rotates seating, and balances personality combinations. Select at least as many personalities as the largest player count.</p>
  <div class="row" style="margin:12px 0"><button id="batchstart" class="primary" onclick="startBatchSimulations()">Start batch</button><button id="batchstop" onclick="stopBatchSimulations()" disabled>Stop batch</button><span id="batchmessage" class="muted"></span></div>
  <div id="batchresults" class="history-overview"><p class="muted">No batch has been run in this session.</p></div>
 </section>
@@ -614,8 +614,9 @@ async function selectJoinTeam(index){const team=pendingJoinTeams[index];if(!team
 async function confirmHostName(){const playerName=$('hostplayername').value.trim();if(!playerName){$('hostplayername').focus();alert('Enter your name first.');return;}const r=await fetch(apiPath('/api/name'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player_name:playerName})});const j=await r.json();if(!r.ok){alert(j.error||'Could not save your name.');return;}saveGameSession();$('hostroommodal').classList.add('hidden');poll();}
 async function joinGame(){const code=(prompt('Enter the six-character room code:')||'').trim().toUpperCase();if(!code)return;let rr=await fetch('/api/room?code='+encodeURIComponent(code),{cache:'no-store'});let room=await rr.json();if(!rr.ok){alert(room.error||'Room not found.');return;}pendingJoinTeams=room.available_teams||[];if(!pendingJoinTeams.length){alert('There are no unclaimed human teams in this room.');return;}pendingJoinRoomCode=code;$('joinplayername').value='';$('jointeamchoices').innerHTML=pendingJoinTeams.map((t,i)=>`<button class=\"header-button\" style=\"min-height:54px\" onclick=\"selectJoinTeam(${i})\">${esc(t.label)}</button>`).join('');$('jointeammodal').classList.remove('hidden');}
 let historyGames=[];let selectedHistoryGame='';
-function updateBatchProfiles(){const d=$('batchdifficulty').value,p=$('batchprofile');if(!p)return;const previous=batchSelected('batchprofile');p.innerHTML=profileChoices('',d);if(p.options.length&&p.options[0].value==='random')p.options[0].remove();[...p.options].forEach(o=>{o.selected=previous.includes(o.value);});if(![...p.selectedOptions].length)[...p.options].forEach(o=>o.selected=true);}
-function batchSelected(id){return [...$(id).selectedOptions].map(o=>o.value);}
+function updateBatchProfiles(){const d=$('batchdifficulty').value,p=$('batchprofile'),root=$('batchprofilechoices');if(!p||!root)return;const previous=batchSelected('batchprofile');p.innerHTML=profileChoices('',d);if(p.options.length&&p.options[0].value==='random')p.options[0].remove();if(!previous.length)[...p.options].forEach(o=>o.selected=true);else [...p.options].forEach(o=>{o.selected=previous.includes(o.value);});root.innerHTML=[...p.options].map(o=>'<label class="batch-profile-choice"><input type="checkbox" value="'+esc(o.value)+'" '+(o.selected?'checked':'')+' onchange="syncBatchProfiles()"><span>'+esc(o.textContent)+'</span></label>').join('');}
+function syncBatchProfiles(){const p=$('batchprofile');if(!p)return;const selected=new Set([...$('batchprofilechoices').querySelectorAll('input:checked')].map(x=>x.value));[...p.options].forEach(o=>{o.selected=selected.has(o.value);});}
+function batchSelected(id){if(id==='batchprofile')return [...$('batchprofilechoices').querySelectorAll('input:checked')].map(x=>x.value);return [...$(id).selectedOptions].map(o=>o.value);}
 function openBatchSimulations(){if(activeGameId){alert('Finish or leave the current game before opening batch simulations.');return;}$('setup').classList.add('hidden');$('batchpage').classList.remove('hidden');updateBatchProfiles();refreshBatchStatus();}
 function closeBatchSimulations(){$('batchpage').classList.add('hidden');$('setup').classList.remove('hidden');}
 async function startBatchSimulations(){
@@ -823,7 +824,7 @@ function particlePath(ax,ay,bx,by,index,seed){
  return {mx:(ax+bx)/2+nx*mid,my:(ay+by)/2+ny*mid,ex:bx+nx*end,ey:by+ny*end};
 }
 const allColors=['blue','red','white','orange','yellow','green'];
-const profileLabels={ledger_normal:'Normal',ledger_rusher:'Rusher',ledger_turtle:'Turtle',ledger_banker:'Banker',ledger_zone_holder:'Zone Holder',ledger_demolitionist:'Demolitionist'};
+const profileLabels={ledger_normal:'Baseline',ledger_rusher:'Rusher',ledger_turtle:'Turtle',ledger_banker:'Banker',ledger_zone_holder:'Zone Holder',ledger_demolitionist:'Demolitionist'};
 const abilityColors={STAMINA:'#ef4444',ACCURACY:'#22c55e',SNEAKY:'#f97316',SMART:'#3b82f6',FAST:'#eab308',DODGE:'#a855f7'};
 const boardOrder=['keep','bloom','whirl','tree','funnel','spark'];
 const teamLabel={blue:'Blue',red:'Red',white:'White',orange:'Brown',yellow:'Tan',green:'Green'};
@@ -876,12 +877,12 @@ const easyProfiles=[
  ['specialist','Specialist'],['defensive','Defensive'],['opportunistic','Opportunistic'],
  ['energy efficient','Energy Efficient']
 ];
-const hardProfiles=[
- ['random','Random'],['ledger_normal','Normal'],['ledger_rusher','Rusher'],['ledger_turtle','Turtle'],
+const mediumProfiles=[
+ ['random','Random'],['ledger_normal','Baseline'],['ledger_rusher','Rusher'],['ledger_turtle','Turtle'],
  ['ledger_banker','Banker'],['ledger_zone_holder','Zone Holder'],['ledger_demolitionist','Demolitionist']
 ];
 function profileChoices(selected,difficulty){
- let list=difficulty==='hard'?hardProfiles:easyProfiles;
+ let list=difficulty==='medium'?mediumProfiles:easyProfiles;
  return list.map(([v,label])=>v==='random'?`<option value="random" ${v===selected?'selected':''}><i>Random</i></option>`:`<option value="${v}" ${v===selected?'selected':''}>${label}</option>`).join('');
 }
 let setupLayoutCache={};
@@ -919,25 +920,24 @@ function buildSetupRows(){
     <div class="seat-control-label">AI DIFFICULTY</div>
     <div class="segmented-control three-way" role="group" aria-label="AI difficulty">
      <button type="button" id="difficulty-easy-${i}" class="segment-option" onclick="setSeatOption(${i},'difficulty',false)">Easy</button>
-     <button type="button" id="difficulty-normal-${i}" class="segment-option active" onclick="setSeatOption(${i},'difficulty',true)">Normal</button>
-     <button type="button" class="segment-option unavailable" disabled aria-disabled="true" title="Hard AI is not available yet">Hard</button>
+     <button type="button" id="difficulty-medium-${i}" class="segment-option active" onclick="setSeatOption(${i},'difficulty',true)">Medium</button>
     </div>
     <input type="checkbox" id="difficulty${i}" checked hidden onchange="updateSeatProfiles(${i})">
    </div>
-   <div class="field profile-field" id="profilewrap${i}"><input id="humanname${i}" type="text" value="human" maxlength="24" aria-label="Human player name"><select id="profile${i}" style="display:none">${profileChoices(prof,'hard')}</select></div>
+   <div class="field profile-field" id="profilewrap${i}"><input id="humanname${i}" type="text" value="human" maxlength="24" aria-label="Human player name"><select id="profile${i}" style="display:none">${profileChoices(prof,'medium')}</select></div>
   </div>`;
  }
  root.innerHTML=rows;for(let i=0;i<6;i++)toggleSeat(i);
  $('seed').value=String(Math.floor(Math.random()*900000000)+100000000);
  updateBoardRecommendation();loadSetupPreview();
 }
-function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,$('difficulty'+i).checked?'hard':'easy');if(![...el.options].some(o=>o.value===old))el.value='random';}
+function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,$('difficulty'+i).checked?'medium':'easy');if(![...el.options].some(o=>o.value===old))el.value='random';}
 function refreshSeatControls(i){
  const on=$('enabled'+i).checked,ai=$('control'+i).checked,normal=$('difficulty'+i).checked;
  $('seat-'+allColors[i]).style.opacity=on?'1':'.55';
  $('enabled-off-'+i).classList.toggle('active',!on);$('enabled-on-'+i).classList.toggle('active',on);
  $('control-human-'+i).classList.toggle('active',!ai);$('control-ai-'+i).classList.toggle('active',ai);
- $('difficulty-easy-'+i).classList.toggle('active',!normal);$('difficulty-normal-'+i).classList.toggle('active',normal);
+ $('difficulty-easy-'+i).classList.toggle('active',!normal);$('difficulty-medium-'+i).classList.toggle('active',normal);
  $('control-human-'+i).disabled=!on;$('control-ai-'+i).disabled=!on;
  $('difficulty-easy-'+i).disabled=!on||!ai;$('difficulty-normal-'+i).disabled=!on||!ai;
  $('difficultywrap'+i).style.display=ai?'':'none';
@@ -1632,7 +1632,7 @@ def game_worker(config,seed,generation,bridge=None):
   specs=config['players']; n=len(specs)
   for spec in specs:
    if spec.get('control')=='ai' and str(spec.get('profile','')).lower()=='random':
-    choices=list(LEDGER_PERSONALITY_LABELS) if str(spec.get('difficulty','easy')).lower()=='hard' else list(h.PROFILES)
+    choices=list(LEDGER_PERSONALITY_LABELS) if str(spec.get('difficulty','easy')).lower()=='medium' else list(h.PROFILES)
     spec['profile']=rng.choice(choices)
   faster_movement=bool(config.get('faster_movement',False))
   if n not in (2,3,4,5,6): raise ValueError('Choose between 2 and 6 players.')
@@ -2088,11 +2088,11 @@ class BatchSimulationManager:
   counts=sorted({int(x) for x in payload.get('player_counts',[]) if str(x).isdigit() and 2<=int(x)<=6})
   colors=[str(x).lower() for x in payload.get('colors',[]) if str(x).lower() in ('blue','red','yellow','green','orange','white')]
   games=max(1,min(500,int(payload.get('games',10))))
-  difficulty=str(payload.get('difficulty','hard')).lower();profiles=[str(x).lower() for x in payload.get('profiles',[]) if str(x).lower()!='random']
+  difficulty=str(payload.get('difficulty','medium')).lower();profiles=[str(x).lower() for x in payload.get('profiles',[]) if str(x).lower()!='random']
   if not boards or not counts:return False,'Choose at least one board and player count.'
   if not colors or len(set(colors))!=len(colors) or any(n>len(colors) for n in counts):return False,'Select enough unique team colors for every selected player count.'
-  if difficulty not in ('easy','hard'):return False,'Invalid AI difficulty.'
-  allowed=set(LEDGER_PERSONALITY_LABELS) if difficulty=='hard' else set(h.PROFILES)
+  if difficulty not in ('easy','medium'):return False,'Invalid AI difficulty. Choose Easy or Medium.'
+  allowed=set(LEDGER_PERSONALITY_LABELS) if difficulty=='medium' else set(h.PROFILES)
   profiles=list(dict.fromkeys(p for p in profiles if p in allowed))
   if len(profiles)<2:return False,'Select at least two AI personalities for a tournament.'
   if any(n>len(profiles) for n in counts):return False,'Select at least as many personalities as the largest player count.'
@@ -2362,7 +2362,7 @@ class Handler(BaseHTTPRequestHandler):
       return
      if len({x.get('color') for x in specs})!=len(specs) or any(
       x.get('control') not in ('human','ai') or x.get('color') not in ('blue','red','yellow','green','orange','white') or
-      (x.get('control')=='ai' and (str(x.get('difficulty','easy')).lower() not in ('easy','hard') or (x.get('profile','').lower()!='random' and x.get('profile','').lower() not in (set(LEDGER_PERSONALITY_LABELS) if str(x.get('difficulty','easy')).lower()=='hard' else set(h.PROFILES)))))
+      (x.get('control')=='ai' and (str(x.get('difficulty','easy')).lower() not in ('easy','medium') or (x.get('profile','').lower()!='random' and x.get('profile','').lower() not in (set(LEDGER_PERSONALITY_LABELS) if str(x.get('difficulty','easy')).lower()=='medium' else set(h.PROFILES)))))
       for x in specs):
       B.remove_session(game_id);self._json({'error':'Invalid player configuration. Check each AI team’s difficulty and personality.'},400)
       return
