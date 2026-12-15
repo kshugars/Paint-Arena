@@ -1193,7 +1193,9 @@ class Bridge:
    self.plan_answers[owner]=answer;self.cv.notify_all();return True,'ok'
  def snapshot(self):
   with self.cv:
-   g=self.game; prompt=self.prompt; err=self.error; finished=self.finished; visual=self.visual; auto_execute=self.auto_execute; planning_positions=self.planning_positions; planning_metrics=list(self.planning_metrics[-48:])
+   g=self.game; prompt=self.prompt; plan_requests=dict(self.plan_requests); err=self.error; finished=self.finished; visual=self.visual; auto_execute=self.auto_execute; planning_positions=self.planning_positions; planning_metrics=list(self.planning_metrics[-48:])
+   if prompt is None and g is not None and g.phase=='PLANNING' and len(plan_requests)==1:
+    prompt=next(iter(plan_requests.values()))
   if g is not None and g.phase=='PLANNING': visual=None
   if g is None:return {'phase':'STARTING','round_index':0,'players':[],'board':{'cells':[],'scoring':{},'barrels':[]},'events':[],'visual':None,'prompt':prompt,'game_over':False,'error':err,'stage':self.stage,'finished':finished,'planning_metrics':list(self.planning_metrics[-48:])}
   players=[]
