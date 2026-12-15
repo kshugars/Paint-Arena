@@ -1341,11 +1341,13 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.control_update=None; self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.seat_last_seen={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.plan_displays={}; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None; self.game_started_at=None; self.game_started_perf=None; self.phase_timings=[]; self.decision_timings=[]; self.card_plays=[]; self.control_history=[]; self.initial_player_controls={}
+  self.cv=threading.Condition(); self.control_update=None; self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.seat_last_seen={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.plan_displays={}; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None; self.game_started_at=None; self.game_started_perf=None; self.phase_timings=[]; self.decision_timings=[]; self.card_plays=[]; self.control_history=[]; self.initial_player_controls={}; self.batch_mode=False
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
    if generation!=self.generation: raise GameCancelled('Game cancelled: a new game was started.')
+   if self.batch_mode:
+    ans={'yes':True};self.decision_timings.append({'round':getattr(self.game,'round_index',0),'phase':getattr(self.game,'phase','UNKNOWN'),'player':None,'decision':kind,'seconds':0.0,'controller_at_prompt':'ai','taken_over':False});return ans
    owner=data.get('player')
    color=data.get('color')
    if not owner and kind in ('move','shot','respawn'):
@@ -1675,7 +1677,7 @@ def game_worker(config,seed,generation,bridge=None):
    with B.cv:
     if generation!=B.generation: raise GameCancelled('Game cancelled: a new game was started.')
     B.visual=vis; B.cv.notify_all()
-   time.sleep(delay)
+   if not B.batch_mode: time.sleep(delay)
    ensure_current()
   def choose_move(this,player,unit,card):
    nonlocal movement_animation_preplayed
@@ -2027,6 +2029,83 @@ def game_worker(config,seed,generation,bridge=None):
     B.cv.notify_all()
   print(f'[Paint Arena] WORKER_EXIT generation={generation}',flush=True)
 
+
+class BatchSimulationManager:
+ def __init__(self):
+  self.lock=threading.RLock();self.thread=None;self.stop_event=threading.Event();self.current_bridge=None
+  self.state={'running':False,'status':'idle','total':0,'completed':0,'failed':0,'wins':{},'ties':0,'games':[],'started_at':None,'finished_at':None,'error':None}
+ def snapshot(self):
+  with self.lock:
+   result=dict(self.state);result['wins']=dict(self.state['wins']);result['games']=list(self.state['games'])
+   return result
+ def start(self,payload):
+  boards=[str(x).lower() for x in payload.get('boards',[]) if str(x).lower() in ('keep','bloom','whirl','tree','funnel','spark')]
+  counts=sorted({int(x) for x in payload.get('player_counts',[]) if str(x).isdigit() and 2<=int(x)<=6})
+  colors=[str(x).lower() for x in payload.get('colors',[]) if str(x).lower() in ('blue','red','yellow','green','orange','white')]
+  games=max(1,min(500,int(payload.get('games',10))))
+  difficulty=str(payload.get('difficulty','hard')).lower();profile=str(payload.get('profile','random')).lower()
+  if not boards or not counts:return False,'Choose at least one board and player count.'
+  if not colors or len(set(colors))!=len(colors) or any(n>len(colors) for n in counts):return False,'Select enough unique team colors for every selected player count.'
+  if difficulty not in ('easy','hard'):return False,'Invalid AI difficulty.'
+  allowed=set(LEDGER_PERSONALITY_LABELS) if difficulty=='hard' else set(h.PROFILES)
+  if profile!='random' and profile not in allowed:return False,'Invalid AI personality for the selected difficulty.'
+  configs=[]
+  for i in range(games):
+   n=counts[i%len(counts)];board=boards[i%len(boards)];offset=i%len(colors)
+   rotated=colors[offset:]+colors[:offset];selected=rotated[:n]
+   players=[{'color':color,'control':'ai','difficulty':difficulty,'profile':profile} for color in selected]
+   configs.append({'board':board,'players':players,'faster_movement':False})
+  with self.lock:
+   if self.state.get('running'):return False,'A batch is already running.'
+   self.stop_event.clear();self.current_bridge=None
+   self.state={'running':True,'status':'starting','total':games,'completed':0,'failed':0,'wins':{},'ties':0,'games':[],'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'finished_at':None,'error':None}
+   self.thread=threading.Thread(target=self._run,args=(configs,),daemon=True,name='PaintArenaBatch');self.thread.start()
+  return True,'Batch started.'
+ def _run(self,configs):
+  try:
+   for index,config in enumerate(configs,1):
+    if self.stop_event.is_set():break
+    seed=random.SystemRandom().randint(100000000,999999999)
+    bridge=Bridge();bridge.batch_mode=True;bridge.generation=1;bridge.started=True;bridge.worker_active=True;bridge.finished=False;bridge.seed=seed;bridge.config=config;bridge.auto_execute=True;bridge.stage='BATCH_STARTING'
+    with self.lock:self.current_bridge=bridge;self.state['status']=f'Game {index} of {len(configs)}'
+    worker=threading.Thread(target=game_worker,args=(config,seed,1,bridge),daemon=True,name=f'PaintArenaBatchGame-{index}')
+    worker.game_generation=1;worker.start()
+    while worker.is_alive():
+     worker.join(0.25)
+     if self.stop_event.is_set():
+      with bridge.cv:bridge.generation+=1;bridge.cv.notify_all()
+    game=bridge.game
+    if bridge.error or not (game and game.game_over):
+     row={'number':index,'board':config['board'],'players':[p['color'] for p in config['players']],'status':'stopped' if self.stop_event.is_set() else 'failed','error':str(bridge.error or 'Game did not complete')[:500]}
+     with self.lock:
+      self.state['games'].append(row)
+      if row['status']=='failed':self.state['failed']+=1
+    else:
+     winner=game.winner();standings=[{'player':p.name,'color':p.color,'points':p.points} for p in game.standings()]
+     row={'number':index,'board':config['board'],'players':[p['color'] for p in config['players']],'status':'complete','winner':winner.color if winner else 'TIE','standings':standings,'rounds':game.round_index}
+     with self.lock:
+      self.state['games'].append(row);self.state['completed']+=1
+      if winner:self.state['wins'][winner.color]=self.state['wins'].get(winner.color,0)+1
+      else:self.state['ties']+=1
+    with self.lock:self.current_bridge=None
+    if self.stop_event.is_set():break
+  except Exception as exc:
+   with self.lock:self.state['error']=f'{type(exc).__name__}: {exc}'
+  finally:
+   with self.lock:
+    self.state['running']=False;self.state['status']='stopped' if self.stop_event.is_set() else 'complete'
+    self.state['finished_at']=datetime.datetime.now(datetime.timezone.utc).isoformat();self.current_bridge=None
+ def stop(self):
+  self.stop_event.set()
+  with self.lock:
+   bridge=self.current_bridge
+   if bridge:
+    with bridge.cv:bridge.generation+=1;bridge.cv.notify_all()
+   if self.state.get('running'):self.state['status']='stopping'
+  return True
+
+BATCH=BatchSimulationManager()
+
 def supabase_upsert_game(payload):
  url=(os.environ.get('SUPABASE_URL') or '').strip().rstrip('/')
  key=(os.environ.get('SUPABASE_SERVICE_ROLE_KEY') or os.environ.get('SUPABASE_SECRET_KEY') or '').strip()
@@ -2108,6 +2187,8 @@ class Handler(BaseHTTPRequestHandler):
    if name not in allowed:self._json({'error':'Not found'},404)
    else:
     data=(HERE/'game_assets'/'manual'/name).read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=86400');self.end_headers();self.wfile.write(data)
+  elif path=='/api/batch/status':
+   self._json(BATCH.snapshot())
   elif path=='/api/history':
    base=(os.environ.get('SUPABASE_URL') or '').strip().rstrip('/')
    key=(os.environ.get('SUPABASE_SERVICE_ROLE_KEY') or os.environ.get('SUPABASE_SECRET_KEY') or '').strip()
@@ -2190,6 +2271,10 @@ class Handler(BaseHTTPRequestHandler):
    payload=json.loads(self.rfile.read(n) or b'{}')
    route=urlparse(self.path).path
    query=parse_qs(urlparse(self.path).query)
+   if route=='/api/batch/start':
+    ok,message=BATCH.start(payload);self._json({'ok':ok,'message':message},200 if ok else 400);return
+   if route=='/api/batch/stop':
+    BATCH.stop();self._json({'ok':True});return
    if route=='/api/start':
     game_id,bridge=B.create_session();B.bind(bridge)
     with B.cv:
