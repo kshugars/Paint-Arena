@@ -1864,6 +1864,13 @@ def supabase_upsert_game(payload):
   with urllib.request.urlopen(request,timeout=15) as response:
    print(f"[Paint Arena] SUPABASE_HISTORY status={response.status} game_id={payload.get('game_id')}",flush=True)
    return 200<=response.status<300
+ except urllib.error.HTTPError as exc:
+  try:
+   detail=exc.read().decode('utf-8','replace')[:1200]
+  except Exception:
+   detail=''
+  print(f"[Paint Arena] SUPABASE_HISTORY_ERROR game_id={payload.get('game_id')} status={exc.code} reason={exc.reason} response={detail}",flush=True)
+  return False
  except Exception as exc:
   print(f"[Paint Arena] SUPABASE_HISTORY_ERROR game_id={payload.get('game_id')} error={type(exc).__name__}: {exc}",flush=True)
   return False
