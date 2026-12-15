@@ -684,7 +684,7 @@ function winnerNameSafe(win){return !!(win&&(win.name||win.display_name));}
 
 function renderAIPerformance(completed,winnerPlayer){
  const minimum=5,overview={},context={},colors={},shared={},sharedGameIds=new Set();
- const labelProfile=value=>{const raw=String(value||'Unknown');if(raw==='random')return 'Random';return raw.replace(/^ledger_/,'').replace(/_/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase());};
+ const labelProfile=value=>{const raw=String(value||'Unknown');if(raw==='random')return 'Random';return raw.replace(/^ledger_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());};
  const add=(obj,key,gameId,won,points)=>{if(!obj[key])obj[key]={games:new Set(),participants:0,wins:0,points:0,pointSamples:0};const v=obj[key];v.games.add(gameId);v.participants++;if(won)v.wins++;if(Number.isFinite(points)){v.points+=points;v.pointSamples++;}};
  completed.forEach(g=>{
   const players=Array.isArray(g.players)?g.players:[],standings=Array.isArray(g.standings)?g.standings:[];
