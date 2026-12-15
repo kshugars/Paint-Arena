@@ -1769,6 +1769,7 @@ class Handler(BaseHTTPRequestHandler):
      if color is None:self._json({'error':'Join this room with its code and a human team before viewing the game.'},403);return
      snap['room_code']=bridge.room_code;snap['seat_color']=color
      prompt=snap.get('prompt')
+     if prompt:snap['prompt']=dict(prompt)
      if prompt and prompt.get('owner'):
       owner_color=next((p.color for p in (bridge.game.players if bridge.game else []) if p.name==prompt['owner']),None)
       if owner_color!=color:snap['prompt']=None
