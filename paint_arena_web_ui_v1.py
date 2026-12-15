@@ -1684,7 +1684,9 @@ def game_worker(config,seed,generation,bridge=None):
    human_plan_threads=[];human_plan_errors=[]
    def run_human_plan(human_player):
     try:human_plan(game,human_player)
-    except Exception as plan_error:human_plan_errors.append(plan_error)
+    except Exception as plan_error:
+     human_plan_errors.append(plan_error)
+     with B.cv:B.error=str(plan_error);B.cv.notify_all()
    for player in players:
     ensure_current()
     if player.name in human_names:
