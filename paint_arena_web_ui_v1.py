@@ -1753,17 +1753,17 @@ class Handler(BaseHTTPRequestHandler):
     with B.cv:
      specs=payload.get('players',[])
      if len(specs) not in (2,3,4,5,6):
-      self._json({'error':'Choose between 2 and 6 players.'},400)
+      B.remove_session(game_id);self._json({'error':'Choose between 2 and 6 players.'},400)
       return
      board_name=payload.get('board','keep').lower()
      if board_name not in ('keep','bloom','whirl','tree','funnel','spark'):
-      self._json({'error':'Choose Keep, Bloom, Whirl, Tree, Funnel, or Spark.'},400)
+      B.remove_session(game_id);self._json({'error':'Choose Keep, Bloom, Whirl, Tree, Funnel, or Spark.'},400)
       return
      if len({x.get('color') for x in specs})!=len(specs) or any(
       x.get('control') not in ('human','ai') or x.get('color') not in ('blue','red','yellow','green','orange','white') or
       (x.get('control')=='ai' and (str(x.get('difficulty','easy')).lower() not in ('easy','hard') or (x.get('profile','').lower()!='random' and x.get('profile','').lower() not in (set(LEDGER_PERSONALITY_LABELS) if str(x.get('difficulty','easy')).lower()=='hard' else set(h.PROFILES)))))
       for x in specs):
-      self._json({'error':'Invalid player configuration. Check each AI team’s difficulty and personality.'},400)
+      B.remove_session(game_id);self._json({'error':'Invalid player configuration. Check each AI team’s difficulty and personality.'},400)
       return
      B.generation+=1
      generation=B.generation
