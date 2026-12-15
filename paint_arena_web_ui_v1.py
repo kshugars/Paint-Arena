@@ -1,6 +1,6 @@
 """Local browser UI for Paint Arena v2.2.95 symbol size refinement. Uses canonical six-board gameplay/artwork geometry."""
 from __future__ import annotations
-import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os, secrets, urllib.request, urllib.error
+import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os, secrets, urllib.request, urllib.error, itertools
 from collections import Counter
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -632,8 +632,9 @@ function renderBatchStatus(d){
  $('batchstart').disabled=!!d.running;$('batchstop').disabled=!d.running;
  $('batchmessage').textContent=d.running?(d.status||'Running'):(d.status==='complete'?'Batch complete':d.status==='stopped'?'Batch stopped':d.status==='idle'?'Ready':d.status||'Ready');
  const wins=Object.entries(d.wins||{}).map(([c,n])=>c.toUpperCase()+': '+n).join(' · ')||'No wins recorded';
+ const averages=Object.entries(d.average_scores||{}).map(([c,n])=>c.toUpperCase()+': '+n).join(' · ')||'No scores yet';
  const rows=(d.games||[]).slice().reverse().map(g=>'<tr><td>'+g.number+'</td><td>'+esc(g.board||'')+'</td><td>'+esc((g.players||[]).join(', '))+'</td><td>'+esc(g.status||'')+'</td><td>'+esc(g.winner||g.error||'')+'</td><td>'+((g.standings||[]).map(p=>esc(p.color+': '+p.points)).join('<br>'))+'</td></tr>').join('');
- $('batchresults').innerHTML='<div class="history-stats"><div class="history-stat"><strong>'+done+' / '+total+'</strong><span>Completed</span></div><div class="history-stat"><strong>'+failed+'</strong><span>Failed</span></div><div class="history-stat"><strong>'+Number(d.ties||0)+'</strong><span>Ties</span></div><div class="history-stat"><strong>'+pct+'%</strong><span>Progress</span></div></div><div class="batch-progress"><div style="width:'+pct+'%"></div></div><p class="muted">Wins by team: '+esc(wins)+'</p><table class="batch-results-table"><thead><tr><th>#</th><th>Board</th><th>Teams</th><th>Status</th><th>Winner / Error</th><th>Final scores</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ $('batchresults').innerHTML='<div class="history-stats"><div class="history-stat"><strong>'+done+' / '+total+'</strong><span>Completed</span></div><div class="history-stat"><strong>'+failed+'</strong><span>Failed</span></div><div class="history-stat"><strong>'+Number(d.ties||0)+'</strong><span>Ties</span></div><div class="history-stat"><strong>'+pct+'%</strong><span>Progress</span></div></div><div class="batch-progress"><div style="width:'+pct+'%"></div></div><p class="muted">Wins by team: '+esc(wins)+'</p><p class="muted">Average final score: '+esc(averages)+'</p><table class="batch-results-table"><thead><tr><th>#</th><th>Board</th><th>Teams</th><th>Status</th><th>Winner / Error</th><th>Final scores</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 function openHistory(){if(activeGameId){alert('Finish or leave the current game before opening history.');return;}$('setup').classList.add('hidden');$('historypage').classList.remove('hidden');loadGameHistory();}
 function closeHistory(){$('historypage').classList.add('hidden');$('setup').classList.remove('hidden');}
@@ -2069,10 +2070,10 @@ def game_worker(config,seed,generation,bridge=None):
 class BatchSimulationManager:
  def __init__(self):
   self.lock=threading.RLock();self.thread=None;self.stop_event=threading.Event();self.current_bridge=None
-  self.state={'running':False,'status':'idle','total':0,'completed':0,'failed':0,'wins':{},'ties':0,'games':[],'started_at':None,'finished_at':None,'error':None}
+  self.state={'running':False,'status':'idle','total':0,'completed':0,'failed':0,'wins':{},'score_totals':{},'score_counts':{},'ties':0,'games':[],'started_at':None,'finished_at':None,'error':None}
  def snapshot(self):
   with self.lock:
-   result=dict(self.state);result['wins']=dict(self.state['wins']);result['games']=list(self.state['games'])
+   result=dict(self.state);result['wins']=dict(self.state['wins']);result['games']=list(self.state['games']);totals=self.state.get('score_totals',{});counts=self.state.get('score_counts',{});result['average_scores']={c:round(totals[c]/counts[c],2) for c in totals if counts.get(c)}
    return result
  def start(self,payload):
   boards=[str(x).lower() for x in payload.get('boards',[]) if str(x).lower() in ('keep','bloom','whirl','tree','funnel','spark')]
@@ -2085,16 +2086,15 @@ class BatchSimulationManager:
   if difficulty not in ('easy','hard'):return False,'Invalid AI difficulty.'
   allowed=set(LEDGER_PERSONALITY_LABELS) if difficulty=='hard' else set(h.PROFILES)
   if profile!='random' and profile not in allowed:return False,'Invalid AI personality for the selected difficulty.'
-  configs=[]
+  combinations={n:list(itertools.combinations(colors,n)) for n in counts};combo_indices={n:0 for n in counts};configs=[]
   for i in range(games):
-   n=counts[i%len(counts)];board=boards[i%len(boards)];offset=i%len(colors)
-   rotated=colors[offset:]+colors[:offset];selected=rotated[:n]
+   n=counts[i%len(counts)];board=boards[i%len(boards)];options=combinations[n];base=list(options[combo_indices[n]%len(options)]);combo_indices[n]+=1;offset=i%len(base);selected=base[offset:]+base[:offset]
    players=[{'color':color,'control':'ai','difficulty':difficulty,'profile':profile} for color in selected]
    configs.append({'board':board,'players':players,'faster_movement':False})
   with self.lock:
    if self.state.get('running'):return False,'A batch is already running.'
    self.stop_event.clear();self.current_bridge=None
-   self.state={'running':True,'status':'starting','total':games,'completed':0,'failed':0,'wins':{},'ties':0,'games':[],'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'finished_at':None,'error':None}
+   self.state={'running':True,'status':'starting','total':games,'completed':0,'failed':0,'wins':{},'score_totals':{},'score_counts':{},'ties':0,'games':[],'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'finished_at':None,'error':None}
    self.thread=threading.Thread(target=self._run,args=(configs,),daemon=True,name='PaintArenaBatch');self.thread.start()
   return True,'Batch started.'
  def _run(self,configs):
@@ -2123,6 +2123,8 @@ class BatchSimulationManager:
       self.state['games'].append(row);self.state['completed']+=1
       if winner:self.state['wins'][winner.color]=self.state['wins'].get(winner.color,0)+1
       else:self.state['ties']+=1
+      for standing in standings:
+       color=standing['color'];self.state['score_totals'][color]=self.state['score_totals'].get(color,0)+standing['points'];self.state['score_counts'][color]=self.state['score_counts'].get(color,0)+1
     with self.lock:self.current_bridge=None
     if self.stop_event.is_set():break
   except Exception as exc:
