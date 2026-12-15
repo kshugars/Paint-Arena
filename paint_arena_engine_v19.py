@@ -21,6 +21,9 @@ BID_VALUES=[0,1,2,3,5,7,9,12,15,19,23,27,32]
 # For an N-player setup, the board is oriented to expose N slots. The first
 # slot awards one card, the final slot three, and intermediate slots two.
 def slot_capacities(player_count:int):
+ # Two-player games use 1 card in slot 1 and 2 cards in slot 2.
+ # With 3+ players, the first slot has 1, middle slots 2, and final slot 3.
+ if player_count==2: return [1,2]
  return [1]+[2]*max(0,player_count-2)+[3]
 ACTION_COUNTS={2:8,3:8,4:7,5:6,6:5}
 # Keep-family round 7 scoring: Blue is 5 VP and Green is 4 VP.
@@ -532,7 +535,7 @@ def smoke_tests():
  bg.place_bid("Blue",1,1); bg.place_bid("Green",1,2)
  assert bg.bid_slots[1].bidder=="Green" and not any(x.bidder=="Blue" for x in bg.bid_slots.values())
  bg.place_bid("Blue",2,0); assert bg.bidding_complete()
- assert [bg.bid_slots[i].capacity for i in (1,2)]==[1,3]
+ assert [bg.bid_slots[i].capacity for i in (1,2)]==[1,2]
  # Elimination removes ability immediately; end-of-round return only makes the
  # unit respawn-ready, and its next assigned action places it on a free start.
  owner=bp[0]; victim=bp[1].units[0]; victim.ability="FAST"; bp[1].ability_track=1
