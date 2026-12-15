@@ -933,13 +933,13 @@ function buildSetupRows(){
 }
 function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,$('difficulty'+i).checked?'medium':'easy');if(![...el.options].some(o=>o.value===old))el.value='random';}
 function refreshSeatControls(i){
- const on=$('enabled'+i).checked,ai=$('control'+i).checked,normal=$('difficulty'+i).checked;
+ const on=$('enabled'+i).checked,ai=$('control'+i).checked,medium=$('difficulty'+i).checked;
  $('seat-'+allColors[i]).style.opacity=on?'1':'.55';
  $('enabled-off-'+i).classList.toggle('active',!on);$('enabled-on-'+i).classList.toggle('active',on);
  $('control-human-'+i).classList.toggle('active',!ai);$('control-ai-'+i).classList.toggle('active',ai);
- $('difficulty-easy-'+i).classList.toggle('active',!normal);$('difficulty-medium-'+i).classList.toggle('active',normal);
+ $('difficulty-easy-'+i).classList.toggle('active',!medium);$('difficulty-medium-'+i).classList.toggle('active',medium);
  $('control-human-'+i).disabled=!on;$('control-ai-'+i).disabled=!on;
- $('difficulty-easy-'+i).disabled=!on||!ai;$('difficulty-normal-'+i).disabled=!on||!ai;
+ $('difficulty-easy-'+i).disabled=!on||!ai;$('difficulty-medium-'+i).disabled=!on||!ai;
  $('difficultywrap'+i).style.display=ai?'':'none';
  $('profile'+i).disabled=!on||!ai;$('humanname'+i).disabled=!on||ai;
  $('profile'+i).style.display=ai?'':'none';$('humanname'+i).style.display=ai?'none':'';
@@ -957,7 +957,7 @@ async function startGame(){
  let players=[];
  for(let i=0;i<6;i++){
   if(!$('enabled'+i).checked)continue;
-  players.push({color:allColors[i],control:$('control'+i).checked?'ai':'human',difficulty:$('difficulty'+i).checked?'hard':'easy',profile:$('profile'+i).value,player_name:$('control'+i).checked?'':($('humanname'+i).value.trim()||'human')});
+  players.push({color:allColors[i],control:$('control'+i).checked?'ai':'human',difficulty:$('difficulty'+i).checked?'medium':'easy',profile:$('profile'+i).value,player_name:$('control'+i).checked?'':($('humanname'+i).value.trim()||'human')});
  }
  let n=players.length,colorsUsed=players.map(p=>p.color);
  if(n<2||n>6){$('setupmsg').textContent='Turn on between 2 and 6 players.';return;}
