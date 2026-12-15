@@ -1,6 +1,6 @@
 """Local browser UI for Paint Arena v2.2.95 symbol size refinement. Uses canonical six-board gameplay/artwork geometry."""
 from __future__ import annotations
-import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os, secrets
+import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os, secrets, urllib.request, urllib.error
 from collections import Counter
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -1167,7 +1167,7 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.control_update=None; self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.seat_last_seen={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.plan_displays={}; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None
+  self.cv=threading.Condition(); self.control_update=None; self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.seat_last_seen={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.plan_displays={}; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None; self.game_started_at=None; self.game_started_perf=None; self.phase_timings=[]; self.decision_timings=[]; self.card_plays=[]; self.control_history=[]
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
@@ -1178,22 +1178,26 @@ class Bridge:
     owner=next((p.name for p in getattr(self.game,'players',[]) if title.startswith(('Choose movement for '+p.name,'Choose a target for '+p.name,'Choose a starting space for '+p.name))),None)
    if not owner and kind=='grenade' and self.current_action_player: owner=self.current_action_player
    if not owner and color: owner=next((p.name for p in getattr(self.game,'players',[]) if p.color==color),None)
-   self.prompt={'kind':kind,'title':title,'data':data,'created':time.time(),'owner':owner}; self.answer=None; self.cv.notify_all()
+   self.prompt={'kind':kind,'title':title,'data':data,'created':time.time(),'owner':owner}; self.answer=None; decision_started=time.perf_counter(); self.cv.notify_all()
    while self.answer is None and self.error is None and generation==self.generation: self.cv.wait()
    if generation!=self.generation: raise GameCancelled('Game cancelled: a new game was started.')
    if self.error: raise RuntimeError(self.error)
-   ans=self.answer; self.answer=None; self.prompt=None; self.cv.notify_all(); return ans
+   ans=self.answer; elapsed=time.perf_counter()-decision_started; self.decision_timings.append({'round':getattr(self.game,'round_index',0),'phase':getattr(self.game,'phase','UNKNOWN'),'player':owner,'decision':kind,'seconds':round(elapsed,4),'controller_at_prompt':self._controller_for(owner),'taken_over':bool(isinstance(ans,dict) and ans.get('_takeover'))}); self.answer=None; self.prompt=None; self.cv.notify_all(); return ans
  def ask_plan(self,title,data):
   owner=data['player']
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
    if generation!=self.generation: raise GameCancelled('Game cancelled: a new game was started.')
-   self.plan_requests[owner]={'kind':'plan','title':title,'data':data,'created':time.time(),'owner':owner}
+   self.plan_requests[owner]={'kind':'plan','title':title,'data':data,'created':time.time(),'owner':owner}; decision_started=time.perf_counter()
    self.cv.notify_all()
    while owner not in self.plan_answers and self.error is None and generation==self.generation:self.cv.wait()
    if generation!=self.generation:raise GameCancelled('Game cancelled: a new game was started.')
    if self.error:raise RuntimeError(self.error)
-   ans=self.plan_answers.pop(owner);self.plan_requests.pop(owner,None);self.cv.notify_all();return ans
+   ans=self.plan_answers.pop(owner);elapsed=time.perf_counter()-decision_started;self.decision_timings.append({'round':getattr(self.game,'round_index',0),'phase':'PLANNING','player':owner,'decision':'plan','seconds':round(elapsed,4),'controller_at_prompt':self._controller_for(owner),'taken_over':bool(isinstance(ans,dict) and ans.get('_takeover'))});self.plan_requests.pop(owner,None);self.cv.notify_all();return ans
+ def _controller_for(self,owner):
+  player=next((p for p in (self.game.players if self.game else []) if p.name==owner),None)
+  spec=next((x for x in (self.config or {}).get('players',[]) if player and str(x.get('color','')).lower()==player.color),None)
+  return (spec or {}).get('control','unknown')
  def submit_plan(self,owner,answer):
   with self.cv:
    if owner not in self.plan_requests:return False,'No planning request is waiting for that team.'
@@ -1401,6 +1405,8 @@ def game_worker(config,seed,generation,bridge=None):
   print(f'[Paint Arena] {stage}',flush=True)
  try:
   set_stage('WORKER_STARTED')
+  with B.cv:
+   B.game_started_at=datetime.datetime.now(datetime.timezone.utc).isoformat();B.game_started_perf=time.perf_counter();B.phase_timings=[];B.decision_timings=[];B.card_plays=[];B.control_history=[]
   rng=random.Random(seed);board_name=config.get('board','keep').lower();layout_file={'keep':'keep_board_setup_v14.json','bloom':'bloom_board_setup_v1.json','whirl':'whirl_board_setup_v1.json','tree':'tree_board_setup_v1.json','funnel':'funnel_board_setup_v1.json','spark':'spark_board_setup_v1.json'}.get(board_name);
   if not layout_file: raise ValueError('Unknown board setup: '+board_name)
   set_stage(f'LOADING_BOARD:{board_name}')
@@ -1455,15 +1461,24 @@ def game_worker(config,seed,generation,bridge=None):
     if profile not in h.PROFILES and profile not in LEDGER_PERSONALITY_LABELS: profile=next(iter(h.PROFILES),None)
     if not profile: raise ValueError('No AI profile is available.')
     human_names.discard(player_name);spec['control']='ai';spec['profile']=profile
+     B.control_history.append({'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'player':player_name,'color':player.color,'control':control})
     if profile in LEDGER_PERSONALITY_LABELS:
      hard_names.add(player_name);hard_profiles[player_name]=profile;external_agents[player_name]=LedgerPersonalityAgent(profile.removeprefix('ledger_'));game.external_agent_names.add(player_name);game.agent_labels[player_name]=LEDGER_PERSONALITY_LABELS[profile];game.agent_versions[player_name]=ledger_module.get_agent_diagnostics().get('version','submitted');game.external_agents=external_agents
     else:
      hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.ai_profiles[player_name]=h.PROFILES[profile];easy_profiles[player_name]=h.PROFILES[profile]
    elif control=='human':
-    spec['control']='human';human_names.add(player_name);hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.external_agents=external_agents
+    spec['control']='human';human_names.add(player_name)
+     B.control_history.append({'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'player':player_name,'color':player.color,'control':control});hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.external_agents=external_agents
    else: raise ValueError('Invalid control mode.')
   with B.cv: B.control_update=update_player_control; B.cv.notify_all()
   game.card_value_log=[];game.plan_diagnostic_log=[]
+   original_plan=game.plan
+   def tracked_plan(player_name,actions):
+    result=original_plan(player_name,actions)
+    for index,planned in enumerate(actions,1):
+     B.card_plays.append({'round':game.round_index,'player':player_name,'action_number':index,'card':str(getattr(planned,'card','')).upper(),'card_source':getattr(planned,'card_source','hand') or 'hand','unit':getattr(planned,'unit_number',None),'status':'planned','planned_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+    return result
+   game.plan=tracked_plan
   game_id=datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'_'+uuid.uuid4().hex[:8]
   game_log_path=str(Path('playtest_logs')/f'PaintArena_{game_id}_{board_name.title()}_{n}P.json')
   with B.cv:
@@ -1550,6 +1565,8 @@ def game_worker(config,seed,generation,bridge=None):
                        'card_label':f'{player.color.title()} · {card_name.replace("_"," ")}' + (' · Bid card' if card_source=='bid' else ' · Hand card')}
    with B.cv:
     B.execution_card=dict(active_action_card,player=player.name,unit=unit.number); B.cv.notify_all()
+    play=next((x for x in B.card_plays if x.get('round')==this.round_index and x.get('player')==player.name and x.get('unit')==unit.number and x.get('card')==card_name and x.get('status')=='planned'),None)
+    if play: play.update({'status':'executed','executed_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
    if not B.auto_execute and player.name in human_names: B.ask('step','Execution paused · review the next action',{'player':player.name,'card':action.card.upper(),'unit':action.unit_number,'action_number':this.action_cursor[player.name]+1,'actions_for_player':len(this.plans[player.name])})
    if player.name in human_names and unit in player.respawn_ready:
     available=sorted(set(this.board.starting_spaces.get(player.color,set()))-this.occupied())
@@ -1719,7 +1736,7 @@ def game_worker(config,seed,generation,bridge=None):
    ensure_current()
    set_stage(f'ROUND_{_+1}_START')
    # Same calibrated v2.8 bidding policy for AI seats; human seats choose interactively.
-   game.begin_bidding();game._v26_profiles=dict(easy_profiles);queue=list(game.bidding_order());turns=0
+   phase_started=time.perf_counter();game.begin_bidding();game._v26_profiles=dict(easy_profiles);queue=list(game.bidding_order());turns=0
    while not game.bidding_complete():
     turns+=1
     if turns>300:raise RuntimeError('Auction exceeded 300 bids.')
@@ -1744,14 +1761,15 @@ def game_worker(config,seed,generation,bridge=None):
     displaced=game.bid_slots[slot_no].bidder;game.place_bid(player.name,slot_no,bid)
     if player.name not in human_names: time.sleep(1.0)
     if displaced:queue.append(game.by_name[displaced])
-   game.finalize_bidding()
+   B.phase_timings.append({'round':game.round_index,'phase':'BIDDING','seconds':round(time.perf_counter()-phase_started,4)})
+    game.finalize_bidding()
    with B.cv: B.current_bidder=None; B.plan_display=None; B.plan_displays.clear(); B.cv.notify_all()
    # Planning is advisory only: preserve the live board positions while each AI
    # evaluates its plan. Some planner implementations may simulate candidate moves.
    planning_positions={(pp.name,uu.number):tuple(uu.position) if uu.position is not None else None for pp in players for uu in pp.units}
    with B.cv:
     B.visual=None; B.planning_positions=planning_positions; B.cv.notify_all()
-   human_plan_threads=[];human_plan_errors=[]
+   phase_started=time.perf_counter();human_plan_threads=[];human_plan_errors=[]
    def run_human_plan(human_player):
     # B uses thread-local session binding; each planning worker must bind the
     # same game bridge or it will accidentally wait on the default session.
@@ -1786,12 +1804,13 @@ def game_worker(config,seed,generation,bridge=None):
      record_ai_planning_metric(generation,game.round_index,player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'calibrated planner is a single wrapped call'})
    for thread in human_plan_threads:thread.join()
    if human_plan_errors:raise human_plan_errors[0]
-   with B.cv:B.plan_requests.clear();B.plan_answers.clear();B.cv.notify_all()
+   with B.cv:B.phase_timings.append({'round':game.round_index,'phase':'PLANNING','seconds':round(time.perf_counter()-phase_started,4)})
+    B.plan_requests.clear();B.plan_answers.clear();B.cv.notify_all()
    for pp in players:
     for uu in pp.units:uu.position=planning_positions[(pp.name,uu.number)]
    with B.cv:
     B.planning_positions=None; B.cv.notify_all()
-   game.start_execution();game.execute_round_actions();before_scores={p.name:p.points for p in players};before_sources={p.name:dict(p.score_by_source) for p in players};game.score_round()
+   phase_started=time.perf_counter();game.start_execution();game.execute_round_actions();B.phase_timings.append({'round':game.round_index,'phase':'EXECUTION','seconds':round(time.perf_counter()-phase_started,4)});phase_started=time.perf_counter();before_scores={p.name:p.points for p in players};before_sources={p.name:dict(p.score_by_source) for p in players};game.score_round();B.phase_timings.append({'round':game.round_index,'phase':'SCORING','seconds':round(time.perf_counter()-phase_started,4)})
    def score_breakdown(player):
     now=player.score_by_source;before=before_sources[player.name]
     delta=lambda key:now.get(key,0)-before.get(key,0)
