@@ -1000,11 +1000,12 @@ function renderExecutionDice(s){
  if(!v||!['shot','grenade'].includes(v.kind)||!['die','result'].includes(v.stage)||!Array.isArray(v.dice_results)){host.innerHTML='';return;}
  host.innerHTML=v.dice_results.map((face,i)=>{const src=face==='NO'?'/assets/dice/miss.png':face==='BLOCKED'?'/assets/dice/barrel2.png':'/assets/dice/blank.png';return `<img src="${src}" alt="Die ${i+1}: ${esc(face)}">`;}).join('');
 }
+async function changeTeamControl(color,control){if(!confirm(control==='ai'?'Take over this offline team with AI?':'Return this team to human control?'))return;try{const r=await fetch(apiPath('/api/control'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({color,control})});const j=await r.json();if(!r.ok)throw Error(j.error||'Could not change team control.');poll();}catch(e){alert(e.message||String(e));}}
 function renderPlayers(s){
  let players=(s.players||[]).slice();
  if(Array.isArray(s.execution_order)&&s.execution_order.length){const rank=new Map(s.execution_order.map((name,i)=>[name,i]));players.sort((a,b)=>(rank.get(a.name)??999)-(rank.get(b.name)??999));}
  const icon=(file)=>`<img src="/assets/ui/${file}.webp" alt="">`;
- $('players').innerHTML=players.map(p=>`<div class="player ${p.name==='You'?'you':''} ${p.name===s.execution_current?'active-turn':''}" style="--team:${colors[p.color]}"><div class="player-teamhead"><img src="/assets/team_banners/${logoName[p.color]||p.color}.webp" alt="${teamLabel[p.color]} team banner"></div><div class="stats"><b>${p.name===s.first_bidder?'<img class="first-player-marker" src="/assets/startplayer.webp" alt="First bidder">':''}${esc(p.display_name||p.profile||'Human')}</b>${p.human?`<span class="connection-status ${p.connected?'online':'offline'}"><i></i>${p.connected?'Online':'Offline'}</span>`:''}<div class="metric-row"><strong class="vp-score">${icon('points')} ${p.points} VP</strong><span class="metric">${icon('track_energy')} ${p.energy}</span><span class="metric">${icon('track_kills')} ${p.kill_track}</span><span class="metric">${icon('track_respawn')} ${p.respawn_track}</span><span class="metric">${icon('track_abilities')} ${p.ability_track}</span></div></div></div>`).join('');
+ $('players').innerHTML=players.map(p=>`<div class="player ${p.name==='You'?'you':''} ${p.name===s.execution_current?'active-turn':''}" style="--team:${colors[p.color]}"><div class="player-teamhead"><img src="/assets/team_banners/${logoName[p.color]||p.color}.webp" alt="${teamLabel[p.color]} team banner"></div><div class="stats"><b>${p.name===s.first_bidder?'<img class="first-player-marker" src="/assets/startplayer.webp" alt="First bidder">':''}${esc(p.display_name||p.profile||'Human')}</b>${p.human?`<span class="connection-status ${p.connected?'online':'offline'}"><i></i>${p.connected?'Online':'Offline'}</span>`:''}${s.is_host&&p.human&&!p.connected?`<button class="small" onclick="changeTeamControl('${p.color}','ai')">Take over</button>`:''}${s.is_host&&p.control_changeable&&!p.human?`<button class="small" onclick="changeTeamControl('${p.color}','human')">Return to human</button>`:''}<div class="metric-row"><strong class="vp-score">${icon('points')} ${p.points} VP</strong><span class="metric">${icon('track_energy')} ${p.energy}</span><span class="metric">${icon('track_kills')} ${p.kill_track}</span><span class="metric">${icon('track_respawn')} ${p.respawn_track}</span><span class="metric">${icon('track_abilities')} ${p.ability_track}</span></div></div></div>`).join('');
 }
 
 async function answer(data){let r=await fetch(apiPath('/api/answer'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)alert(j.message||j.error||'Could not submit choice');poll();}
@@ -1166,7 +1167,7 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.seat_last_seen={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.plan_displays={}; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None
+  self.cv=threading.Condition(); self.control_update=None; self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.seat_last_seen={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.plan_displays={}; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
@@ -1439,6 +1440,23 @@ def game_worker(config,seed,generation,bridge=None):
   game.agent_labels={name:LEDGER_PERSONALITY_LABELS[key] for name,key in hard_profiles.items()}
   game.external_agents=external_agents
   game.agent_versions={name:ledger_module.get_agent_diagnostics().get('version','submitted') for name in hard_profiles}
+  def update_player_control(player_name,control):
+   player=next((p for p in players if p.name==player_name),None)
+   spec=next((x for x in specs if player and str(x.get('color','')).lower()==player.color),None)
+   if player is None or spec is None: raise ValueError('Unknown team.')
+   if control=='ai':
+    profile=spec.get('profile')
+    if profile not in h.PROFILES and profile not in LEDGER_PERSONALITY_LABELS: profile=next(iter(h.PROFILES),None)
+    if not profile: raise ValueError('No AI profile is available.')
+    human_names.discard(player_name);spec['control']='ai';spec['profile']=profile
+    if profile in LEDGER_PERSONALITY_LABELS:
+     hard_names.add(player_name);hard_profiles[player_name]=profile;external_agents[player_name]=LedgerPersonalityAgent(profile.removeprefix('ledger_'));game.external_agent_names.add(player_name);game.agent_labels[player_name]=LEDGER_PERSONALITY_LABELS[profile];game.agent_versions[player_name]=ledger_module.get_agent_diagnostics().get('version','submitted');game.external_agents=external_agents
+    else:
+     hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.ai_profiles[player_name]=h.PROFILES[profile];easy_profiles[player_name]=h.PROFILES[profile]
+   elif control=='human':
+    spec['control']='human';human_names.add(player_name);hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.external_agents=external_agents
+   else: raise ValueError('Invalid control mode.')
+  with B.cv: B.control_update=update_player_control; B.cv.notify_all()
   game.card_value_log=[];game.plan_diagnostic_log=[]
   game_id=datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'_'+uuid.uuid4().hex[:8]
   game_log_path=str(Path('playtest_logs')/f'PaintArena_{game_id}_{board_name.title()}_{n}P.json')
@@ -1860,6 +1878,7 @@ class Handler(BaseHTTPRequestHandler):
       player_spec=next((x for x in (bridge.config or {}).get('players',[]) if str(x.get('color','')).lower()==player_row.get('color')),{})
       if player_spec.get('control')=='human':
        player_row['human']=True
+       player_row['control_changeable']=True
        seen=last_seen.get(player_row.get('color'),0)
        player_row['connected']=bool(seen and now-seen<20)
      own_player=next((p for p in (bridge.game.players if bridge.game else []) if p.color==color),None)
@@ -1975,6 +1994,33 @@ class Handler(BaseHTTPRequestHandler):
     except KeyError as exc:self._json({'error':str(exc)},404)
     except ValueError as exc:self._json({'error':str(exc)},409)
     return
+   if route=='/api/control':
+    game_id=query.get('game_id',[''])[0]
+    try:bridge=B.get_session(game_id)
+    except KeyError as exc:self._json({'error':str(exc)},404);return
+    token=query.get('seat_token',[''])[0]
+    if not bridge.room_code or not bridge.host_token or not secrets.compare_digest(bridge.host_token,token):
+     self._json({'error':'Only the host can change team control.'},403);return
+    color=str(payload.get('color','')).lower();control=str(payload.get('control','')).lower()
+    with bridge.cv:
+     spec=next((x for x in (bridge.config or {}).get('players',[]) if str(x.get('color','')).lower()==color),None)
+     player=next((p for p in (bridge.game.players if bridge.game else []) if p.color==color),None)
+     if not spec or not player or spec.get('control') not in ('human','ai'):
+      self._json({'error':'That team cannot be changed.'},400);return
+     if control not in ('human','ai') or spec.get('control')==control:
+      self._json({'error':'Choose the other control mode.'},400);return
+     if control=='ai':
+      seen=bridge.seat_last_seen.get(color,0)
+      if seen and time.monotonic()-seen<20:
+       self._json({'error':'That player is still online. Wait until the connection is marked Offline.'},409);return
+     if (bridge.prompt and bridge.prompt.get('owner')==player.name) or player.name in bridge.plan_requests or bridge.current_action_player==player.name or bridge.current_bidder==player.name:
+      self._json({'error':'Wait until this team finishes its current decision or planning step, then try again.'},409);return
+     if not bridge.control_update:
+      self._json({'error':'The game worker is not ready for control changes yet.'},409);return
+     try:bridge.control_update(player.name,control)
+     except Exception as exc:self._json({'error':str(exc)},400);return
+     bridge.cv.notify_all()
+    B.touch(game_id);self._json({'ok':True,'control':control});return
    if route=='/api/name':
     game_id=query.get('game_id',[''])[0]
     try:bridge=B.get_session(game_id)
