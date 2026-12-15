@@ -1804,7 +1804,7 @@ class Handler(BaseHTTPRequestHandler):
      return
     self._json({'ok':True,'game_id':game_id})
     return
-   if self.path=='/api/reset':
+   if route=='/api/reset':
     game_id=query.get('game_id',[''])[0]
     try:B.bind(B.get_session(game_id))
     except KeyError as exc:self._json({'error':str(exc)},404);return
@@ -1832,7 +1832,7 @@ class Handler(BaseHTTPRequestHandler):
     if game_id:B.remove_session(game_id)
     self._json({'ok':True})
     return
-   if self.path!='/api/answer':
+   if route!='/api/answer':
     self._json({'error':'Not found'},404)
     return
    game_id=query.get('game_id',[''])[0]
