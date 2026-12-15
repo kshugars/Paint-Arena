@@ -2013,8 +2013,10 @@ class Handler(BaseHTTPRequestHandler):
       seen=bridge.seat_last_seen.get(color,0)
       if seen and time.monotonic()-seen<20:
        self._json({'error':'That player is still online. Wait until the connection is marked Offline.'},409);return
+     if bridge.game and bridge.game.phase=='PLANNING':
+      self._json({'error':'Wait until planning is complete before changing team control.'},409);return
      if (bridge.prompt and bridge.prompt.get('owner')==player.name) or player.name in bridge.plan_requests or bridge.current_action_player==player.name or bridge.current_bidder==player.name:
-      self._json({'error':'Wait until this team finishes its current decision or planning step, then try again.'},409);return
+      self._json({'error':'Wait until this team finishes its current decision or action, then try again.'},409);return
      if not bridge.control_update:
       self._json({'error':'The game worker is not ready for control changes yet.'},409);return
      try:bridge.control_update(player.name,control)
