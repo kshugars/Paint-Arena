@@ -575,7 +575,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 </section>
 <main id="gameui" class="hidden"><div class="maincolumn"><section class="panel boardpanel"><div class="boardstage"><div id="boardwrap" class="boardwrap"><svg id="board" class="artwork-board" viewBox="0 0 2048 2048" role="img" aria-label="Paint Arena board artwork with live game overlay" preserveAspectRatio="xMidYMid meet"></svg></div><div id="executionsidepanel" class="execution-side-panel"><div id="phaseinfo" class="phase-info"></div><section class="execution-card-panel" id="executioncardpanel" style="display:none"><div id="executioncardcontent"><div class="execution-card-stack"><img id="executionunittile" alt="Acting unit tile"><img id="executioncardimage" alt="Action card"></div><div id="executiondice" class="execution-dice" aria-label="Shot dice"></div></div></section><div id="summarycontent" class="board-summary-overlay" style="display:none"></div></div></div></section><section class="panel phaseboardpanel hidden" id="bidboardpanel"><div id="bidboardview" class="bidboardview"></div></section><section class="panel phaseboardpanel hidden" id="planboardpanel"><div id="planboardview" class="planboardview"></div></section></div>
 <aside class="side"><section class="panel wide"><h2>Execution order</h2><div id="players" class="players"></div></section><section class="panel prompt wide" id="promptpanel"><h2 id="prompttitle">Waiting for game</h2><div id="promptbody" class="promptbody"><span class="muted">The game is starting…</span></div></section>
-<section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section><section class="panel wide"><div class="diagnostics-head"><h2>AI planning diagnostics</h2><button id="diagnosticstoggle" type="button" onclick="toggleDiagnostics()">Show more</button></div><div id="planningperf" class="log hidden"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div><div id="jointeammodal" class="plan-picker hidden" onclick="if(event.target===this)closeJoinTeamModal()"><div class="plan-picker-dialog" style="max-width:520px"><div class="plan-picker-head"><h3>Choose your team</h3><button class="header-button" onclick="closeJoinTeamModal()">Cancel</button></div><p class="muted">Select one of the available teams to join this game.</p><div id="jointeamchoices" class="plan-picker-grid"></div></div></div><div id="manualviewer" class="manual-viewer hidden" onclick="if(event.target===this)closeInstructions()"><div class="manual-dialog"><div class="manual-head"><strong>Paint Arena Instructions</strong><div class="row"><button onclick="manualMove(-1)">◀</button><span id="manualpagecount">Cover</span><button onclick="manualMove(1)">▶</button><button onclick="closeInstructions()">Close</button></div></div><img id="manualpage" src="/manual/BookPage1.webp" alt="Paint Arena instruction page"></div></div>
+<section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section><section class="panel wide"><div class="diagnostics-head"><h2>AI planning diagnostics</h2><button id="diagnosticstoggle" type="button" onclick="toggleDiagnostics()">Show more</button></div><div id="planningperf" class="log hidden"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div><div id="jointeammodal" class="plan-picker hidden" onclick="if(event.target===this)closeJoinTeamModal()"><div class="plan-picker-dialog" style="max-width:520px"><div class="plan-picker-head"><h3>Join the game</h3><button class="header-button" onclick="closeJoinTeamModal()">Cancel</button></div><label for="joinplayername">Your name</label><input id="joinplayername" type="text" maxlength="24" placeholder="Enter your name" style="width:100%;margin:8px 0 14px"><p class="muted">Select the team you want to play.</p><div id="jointeamchoices" class="plan-picker-grid"></div></div></div><div id="hostroommodal" class="plan-picker hidden"><div class="plan-picker-dialog" style="max-width:520px"><div class="plan-picker-head"><h3>Game room created</h3></div><p class="muted">Share this room code with the other human players:</p><div id="hostroomcode" style="font-size:28px;font-weight:900;letter-spacing:4px;text-align:center;padding:10px"></div><label for="hostplayername">Your name</label><input id="hostplayername" type="text" maxlength="24" placeholder="Enter your name" style="width:100%;margin:8px 0 14px"><button class="header-button" style="width:100%" onclick="confirmHostName()">Continue</button></div></div><div id="manualviewer" class="manual-viewer hidden" onclick="if(event.target===this)closeInstructions()"><div class="manual-dialog"><div class="manual-head"><strong>Paint Arena Instructions</strong><div class="row"><button onclick="manualMove(-1)">◀</button><span id="manualpagecount">Cover</span><button onclick="manualMove(1)">▶</button><button onclick="closeInstructions()">Close</button></div></div><img id="manualpage" src="/manual/BookPage1.webp" alt="Paint Arena instruction page"></div></div>
 <script>
 let state=null, renderedPromptSignature=null, pollInFlight=false, lastBoardRenderSignature=null;
 let activeGameId='',activeSeatToken='',activeSeatColor='';
@@ -585,8 +585,9 @@ function noteGameActivity(){if(!activeGameId)return;const now=Date.now();if(now-
 function apiPath(path){if(!activeGameId)return path;return path+(path.includes('?')?'&':'?')+'game_id='+encodeURIComponent(activeGameId)+(activeSeatToken?'&seat_token='+encodeURIComponent(activeSeatToken):'');}
 let pendingJoinRoomCode='';let pendingJoinTeams=[];
 function closeJoinTeamModal(){$('jointeammodal').classList.add('hidden');pendingJoinRoomCode='';pendingJoinTeams=[];}
-async function selectJoinTeam(index){const team=pendingJoinTeams[index];if(!team)return;const r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:pendingJoinRoomCode,color:team.color})});const j=await r.json();if(!r.ok){alert(j.error||'Could not join room.');return;}activeGameId=j.game_id;activeSeatToken=j.seat_token;activeSeatColor=j.seat_color;closeJoinTeamModal();$('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('newgame').style.display='none';poll();}
-async function joinGame(){const code=(prompt('Enter the six-character room code:')||'').trim().toUpperCase();if(!code)return;let rr=await fetch('/api/room?code='+encodeURIComponent(code),{cache:'no-store'});let room=await rr.json();if(!rr.ok){alert(room.error||'Room not found.');return;}pendingJoinTeams=room.available_teams||[];if(!pendingJoinTeams.length){alert('There are no unclaimed human teams in this room.');return;}pendingJoinRoomCode=code;$('jointeamchoices').innerHTML=pendingJoinTeams.map((t,i)=>`<button class=\"header-button\" style=\"min-height:54px\" onclick=\"selectJoinTeam(${i})\">${esc(t.label)}</button>`).join('');$('jointeammodal').classList.remove('hidden');}
+async function selectJoinTeam(index){const team=pendingJoinTeams[index];if(!team)return;const playerName=$('joinplayername').value.trim();if(!playerName){$('joinplayername').focus();alert('Enter your name first.');return;}const r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:pendingJoinRoomCode,color:team.color,player_name:playerName})});const j=await r.json();if(!r.ok){alert(j.error||'Could not join room.');return;}activeGameId=j.game_id;activeSeatToken=j.seat_token;activeSeatColor=j.seat_color;closeJoinTeamModal();$('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('newgame').style.display='none';poll();}
+async function confirmHostName(){const playerName=$('hostplayername').value.trim();if(!playerName){$('hostplayername').focus();alert('Enter your name first.');return;}const r=await fetch(apiPath('/api/name'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player_name:playerName})});const j=await r.json();if(!r.ok){alert(j.error||'Could not save your name.');return;}$('hostroommodal').classList.add('hidden');poll();}
+async function joinGame(){const code=(prompt('Enter the six-character room code:')||'').trim().toUpperCase();if(!code)return;let rr=await fetch('/api/room?code='+encodeURIComponent(code),{cache:'no-store'});let room=await rr.json();if(!rr.ok){alert(room.error||'Room not found.');return;}pendingJoinTeams=room.available_teams||[];if(!pendingJoinTeams.length){alert('There are no unclaimed human teams in this room.');return;}pendingJoinRoomCode=code;$('joinplayername').value='';$('jointeamchoices').innerHTML=pendingJoinTeams.map((t,i)=>`<button class=\"header-button\" style=\"min-height:54px\" onclick=\"selectJoinTeam(${i})\">${esc(t.label)}</button>`).join('');$('jointeammodal').classList.remove('hidden');}
 const manualPages=['BookCover',...Array.from({length:13},(_,i)=>'BookPage'+(i+1)),'BookPageCards','BookBack'];let manualIndex=0;
 function showManualPage(){const n=manualPages[manualIndex];$('manualpage').src='/manual/'+n+'.webp';$('manualpagecount').textContent=n==='BookCover'?'Cover':n==='BookBack'?'Back cover':n==='BookPageCards'?'Card reference':`Page ${manualIndex} of 13`;}
 function openInstructions(){manualIndex=0;showManualPage();$('manualviewer').classList.remove('hidden');}
@@ -752,7 +753,7 @@ async function startGame(){
  $('setupmsg').textContent='Starting game…';
  let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:$('boardsetup').value,faster_movement,seed:Number($('seed').value)||20261204,auto_execute:true})});
  let j=await r.json();if(!r.ok){$('setupmsg').textContent=j.error||'Could not start game.';return;}activeGameId=j.game_id||'';activeSeatToken=j.seat_token||'';activeSeatColor=j.seat_color||'';
- if(j.room_code)alert('Share this room code with the other players: '+j.room_code+(j.seat_color?'\nYour team: '+j.seat_color:''));
+ if(j.room_code){$('hostroomcode').textContent=j.room_code;$('hostplayername').value=players.find(p=>p.color===j.seat_color)?.player_name||'';$('hostroommodal').classList.remove('hidden');}
  $('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('newgame').style.display='';
  $('gamesubtitle').textContent=players.map(p=>`${teamLabel[p.color]||p.color} ${p.control==='human'?'Human':((p.profile==='random'?'Random':(profileLabels[p.profile]||p.profile.replace(/^ledger_/,'').replaceAll('_',' '))))}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · '+(faster_movement?' · Faster movement':'');
  poll();
@@ -1835,7 +1836,7 @@ class Handler(BaseHTTPRequestHandler):
    try:
     bridge=B.get_session(game_id);B.bind(bridge);snap=B.snapshot()
     snap['board_name']=(bridge.config or {}).get('board','bloom')
-    snap['is_host']=bool(bridge.host_token and secrets.compare_digest(bridge.host_token,token))
+    snap['is_host']=not bool(bridge.room_code) or bool(bridge.host_token and secrets.compare_digest(bridge.host_token,token))
     if bridge.room_code:
      color=self._seat_color(bridge,token)
      if color is None:self._json({'error':'Join this room with its code and a human team before viewing the game.'},403);return
@@ -1931,17 +1932,37 @@ class Handler(BaseHTTPRequestHandler):
      B.remove_session(game_id);self._json({'error':B.error},500)
      return
     human_colors=[str(x['color']).lower() for x in specs if x.get('control')=='human']
-    room_code,host_color,host_token=B.create_room(game_id,bridge,human_colors)
+    if len(human_colors)>1:
+     room_code,host_color,host_token=B.create_room(game_id,bridge,human_colors)
+    else:
+     room_code=None;host_color=human_colors[0] if human_colors else None;host_token=None
     self._json({'ok':True,'game_id':game_id,'room_code':room_code,'seat_color':host_color,'seat_token':host_token})
     return
    if route=='/api/join':
-    code=str(payload.get('room_code','')).strip().upper();color=str(payload.get('color','')).strip().lower()
+    code=str(payload.get('room_code','')).strip().upper();color=str(payload.get('color','')).strip().lower();player_name=str(payload.get('player_name','')).strip()[:24]
+    if not player_name:self._json({'error':'Enter your name.'},400);return
     try:
      game_id,token=B.join_room(code,color)
+     bridge=B.get_session(game_id)
+     with bridge.cv:
+      for spec in (bridge.config or {}).get('players',[]):
+       if str(spec.get('color','')).lower()==color:spec['player_name']=player_name
      self._json({'ok':True,'game_id':game_id,'seat_token':token,'seat_color':color})
     except KeyError as exc:self._json({'error':str(exc)},404)
     except ValueError as exc:self._json({'error':str(exc)},409)
     return
+   if route=='/api/name':
+    game_id=query.get('game_id',[''])[0]
+    try:bridge=B.get_session(game_id)
+    except KeyError as exc:self._json({'error':str(exc)},404);return
+    if not bridge.room_code or self._seat_color(bridge,query.get('seat_token',[''])[0]) is None:self._json({'error':'Invalid host session.'},403);return
+    player_name=str(payload.get('player_name','')).strip()[:24]
+    if not player_name:self._json({'error':'Enter your name.'},400);return
+    with bridge.cv:
+     host_color=next((c for c,t in bridge.seat_tokens.items() if t and secrets.compare_digest(t,query.get('seat_token',[''])[0])),None)
+     for spec in (bridge.config or {}).get('players',[]):
+      if str(spec.get('color','')).lower()==host_color:spec['player_name']=player_name
+    B.touch(game_id);self._json({'ok':True});return
    if route=='/api/activity':
     game_id=query.get('game_id',[''])[0]
     try:bridge=B.get_session(game_id)
