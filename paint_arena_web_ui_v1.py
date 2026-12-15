@@ -1167,7 +1167,7 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.control_update=None; self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.seat_last_seen={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.plan_displays={}; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None; self.game_started_at=None; self.game_started_perf=None; self.phase_timings=[]; self.decision_timings=[]; self.card_plays=[]; self.control_history=[]
+  self.cv=threading.Condition(); self.control_update=None; self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.seat_last_seen={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.plan_displays={}; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None; self.game_started_at=None; self.game_started_perf=None; self.phase_timings=[]; self.decision_timings=[]; self.card_plays=[]; self.control_history=[]; self.initial_player_controls={}
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
@@ -1435,7 +1435,8 @@ def game_worker(config,seed,generation,bridge=None):
    ordered=sorted(starts,key=lambda pos:((pos[0]-hq)*fq+(pos[1]-hr)*fr,(pos[0]-hq)*lq+(pos[1]-hr)*lr))
    units=[h.SIM.Unit(name,i+1,ordered[i]) for i in range(unit_count)]
    players.append(h.SIM.Player(name,color,energy=5,kill_track=0,respawn_track=32,ability_track=0,units=units))
-  human_names={p.name for p,spec in zip(players,specs) if spec['control']=='human'}
+  B.initial_player_controls={p.name:spec.get('control','ai') for p,spec in zip(players,specs)}
+   human_names={p.name for p,spec in zip(players,specs) if spec['control']=='human'}
   hard_names={p.name for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] in LEDGER_PERSONALITY_LABELS}
   hard_profiles={p.name:spec['profile'] for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] in LEDGER_PERSONALITY_LABELS}
   easy_profiles={p.name:h.PROFILES[spec['profile']] for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] not in LEDGER_PERSONALITY_LABELS}
@@ -1849,10 +1850,38 @@ def game_worker(config,seed,generation,bridge=None):
     B.cv.notify_all()
   print(f'[Paint Arena] WORKER_EXIT generation={generation}',flush=True)
 
+def supabase_upsert_game(payload):
+ url=(os.environ.get('SUPABASE_URL') or '').strip().rstrip('/')
+ key=(os.environ.get('SUPABASE_SERVICE_ROLE_KEY') or os.environ.get('SUPABASE_SECRET_KEY') or '').strip()
+ if not url or not key:
+  print('[Paint Arena] Supabase history not configured; set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Render.',flush=True)
+  return False
+ endpoint=(url if url.endswith('/rest/v1') else url+'/rest/v1')+'/game_history'
+ row={name:payload.get(name) for name in ('game_id','board','player_count','started_at','ended_at','duration_seconds','rounds_completed','status','winner','players','standings','events','final_board_state','phase_timings','decision_timings','card_plays','control_history')}
+ row['game_data']=payload
+ request=urllib.request.Request(endpoint,data=json.dumps(row,default=str).encode('utf-8'),headers={'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},method='POST')
+ try:
+  with urllib.request.urlopen(request,timeout=15) as response:
+   print(f"[Paint Arena] SUPABASE_HISTORY status={response.status} game_id={payload.get('game_id')}",flush=True)
+   return 200<=response.status<300
+ except Exception as exc:
+  print(f"[Paint Arena] SUPABASE_HISTORY_ERROR game_id={payload.get('game_id')} error={type(exc).__name__}: {exc}",flush=True)
+  return False
+
 def save_configured_log(game,seed,path,board_name='unknown',game_id=None):
- payload={'game_id':game_id,'board':board_name,'player_count':len(game.players),'created_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'seed':seed,'ai_version':'2.8','agent_versions':{game.agent_labels[name]:game.agent_versions.get(name,'submitted') for name in getattr(game,'external_agent_names',set())},'players':[{'name':p.name,'color':p.color,'control':'human' if p.name not in game.ai_profiles and p.name not in getattr(game,'external_agent_names',set()) else 'ai','profile':game.ai_profiles[p.name].name if p.name in game.ai_profiles else getattr(game,'agent_labels',{}).get(p.name)} for p in game.players],'rounds_completed':game.round_index,'status':'complete' if game.game_over else 'in_progress','winner':(game.winner().name if game.game_over and game.winner() else ('TIE' if game.game_over else None)),'standings':[{'player':p.name,'color':p.color,'points':p.points,'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track} for p in game.standings()],'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in game.events],
-  'final_board_state':{'players':[{'player':p.name,'color':p.color,'energy':p.energy,'points':p.points,'units':[{'unit':u.number,'alive':u.alive,'position':list(u.position) if u.position is not None else None,'ability':u.ability} for u in p.units]} for p in game.players]}}
- path=Path(path);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(payload,indent=2,default=str),encoding='utf-8');return path
+ started_at=B.game_started_at or datetime.datetime.now(datetime.timezone.utc).isoformat()
+ ended_at=datetime.datetime.now(datetime.timezone.utc).isoformat() if game.game_over else None
+ duration=round(time.perf_counter()-B.game_started_perf,4) if game.game_over and B.game_started_perf is not None else None
+ players=[]
+ for p in game.players:
+  spec=next((x for x in (B.config or {}).get('players',[]) if str(x.get('color','')).lower()==p.color),{})
+  final_control=spec.get('control','ai' if p.name in game.ai_profiles or p.name in getattr(game,'external_agent_names',set()) else 'human')
+  initial_control=B.initial_player_controls.get(p.name,final_control)
+  players.append({'name':p.name,'display_name':spec.get('player_name') or p.name,'color':p.color,'control':initial_control,'initial_control':initial_control,'final_control':final_control,'profile':spec.get('profile') if final_control=='ai' else None})
+ payload={'game_id':game_id,'board':board_name,'player_count':len(game.players),'created_at':started_at,'started_at':started_at,'ended_at':ended_at,'duration_seconds':duration,'seed':seed,'ai_version':'2.8','agent_versions':{game.agent_labels[name]:game.agent_versions.get(name,'submitted') for name in getattr(game,'external_agent_names',set())},'players':players,'rounds_completed':game.round_index,'status':'complete' if game.game_over else 'in_progress','winner':(game.winner().name if game.game_over and game.winner() else ('TIE' if game.game_over else None)),'standings':[{'player':p.name,'color':p.color,'points':p.points,'energy':p.energy,'kill_track':p.kill_track,'respawn_track':p.respawn_track,'ability_track':p.ability_track} for p in game.standings()],'events':[{'phase':e.phase,'player':e.player,'detail':e.detail,'data':e.data} for e in game.events],'phase_timings':list(B.phase_timings),'decision_timings':list(B.decision_timings),'card_plays':list(B.card_plays),'control_history':list(B.control_history),'final_board_state':{'players':[{'player':p.name,'color':p.color,'energy':p.energy,'points':p.points,'units':[{'unit':u.number,'alive':u.alive,'position':list(u.position) if u.position is not None else None,'ability':u.ability} for u in p.units]} for p in game.players]}}
+ path=Path(path);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(payload,indent=2,default=str),encoding='utf-8')
+ if game.game_over: supabase_upsert_game(payload)
+ return path
 
 class Handler(BaseHTTPRequestHandler):
  def _seat_color(self,bridge,token):
