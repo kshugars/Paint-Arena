@@ -579,6 +579,9 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 <script>
 let state=null, renderedPromptSignature=null, pollInFlight=false, lastBoardRenderSignature=null;
 let activeGameId='',activeSeatToken='',activeSeatColor='';
+let lastActivitySent=0;
+function noteGameActivity(){if(!activeGameId)return;const now=Date.now();if(now-lastActivitySent<30000)return;lastActivitySent=now;fetch(apiPath('/api/activity'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',keepalive:true}).catch(()=>{});}
+['pointerdown','keydown','input','change','touchstart'].forEach(type=>document.addEventListener(type,noteGameActivity,{passive:true}));
 function apiPath(path){if(!activeGameId)return path;return path+(path.includes('?')?'&':'?')+'game_id='+encodeURIComponent(activeGameId)+(activeSeatToken?'&seat_token='+encodeURIComponent(activeSeatToken):'');}
 async function joinGame(){const code=(prompt('Enter the six-character room code:')||'').trim().toUpperCase();if(!code)return;let rr=await fetch('/api/room?code='+encodeURIComponent(code),{cache:'no-store'});let room=await rr.json();if(!rr.ok){alert(room.error||'Room not found.');return;}const teams=room.available_teams||[];if(!teams.length){alert('There are no unclaimed human teams in this room.');return;}const choices=teams.map((t,i)=>String(i+1)+'. '+t.label).join('\\n');const pick=prompt('Select an available team by number:\\n'+choices);if(pick===null)return;const index=Number(pick)-1;if(!Number.isInteger(index)||index<0||index>=teams.length){alert('Please enter one of the listed team numbers.');return;}const color=teams[index].color;const r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:code,color})});const j=await r.json();if(!r.ok){alert(j.error||'Could not join room.');return;}activeGameId=j.game_id;activeSeatToken=j.seat_token;activeSeatColor=j.seat_color;$('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('newgame').style.display='none';poll();}
 const manualPages=['BookCover',...Array.from({length:13},(_,i)=>'BookPage'+(i+1)),'BookPageCards','BookBack'];let manualIndex=0;
@@ -1218,6 +1221,7 @@ class BridgeRegistry:
   object.__setattr__(self,'_default',Bridge())
   object.__setattr__(self,'_sessions',{})
   object.__setattr__(self,'_rooms',{})
+  object.__setattr__(self,'_last_activity',{})
   object.__setattr__(self,'_lock',threading.RLock())
  def _current(self):
   return getattr(self._local,'bridge',self._default)
@@ -1226,13 +1230,29 @@ class BridgeRegistry:
  def create_session(self):
   game_id=uuid.uuid4().hex[:16]
   bridge=Bridge()
-  with self._lock:self._sessions[game_id]=bridge
+  with self._lock:
+   self._sessions[game_id]=bridge
+   self._last_activity[game_id]=time.time()
   return game_id,bridge
  def get_session(self,game_id=None):
   if not game_id:return self._default
   with self._lock:bridge=self._sessions.get(str(game_id))
   if bridge is None:raise KeyError('Game session not found. It may have expired or the server may have restarted.')
   return bridge
+ def touch(self,game_id):
+  with self._lock:
+   if str(game_id) in self._sessions:self._last_activity[str(game_id)]=time.time();return True
+   return False
+ def cleanup_expired(self,idle_seconds=3600):
+  now=time.time()
+  with self._lock:expired=[gid for gid,last in self._last_activity.items() if now-last>=idle_seconds]
+  for gid in expired:
+   bridge=self.remove_session(gid)
+   if bridge is not None:
+    with bridge.cv:
+     bridge.generation+=1;bridge.finished=True;bridge.started=False;bridge.worker_active=False;bridge.stage='EXPIRED';bridge.error='This game was closed after 60 minutes without player activity.';bridge.cv.notify_all()
+    print(f'[Paint Arena] CLEANUP_EXPIRED game_id={gid} idle_seconds={idle_seconds}',flush=True)
+  return len(expired)
  def create_room(self,game_id,bridge,human_colors):
   alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   with self._lock:
@@ -1248,6 +1268,7 @@ class BridgeRegistry:
     host_color='spectator';host_token=secrets.token_urlsafe(24);bridge.seat_tokens[host_color]=host_token
    bridge.host_token=host_token
    self._rooms[code]=game_id
+   self._last_activity[game_id]=time.time()
    return code,host_color,host_token
  def join_room(self,code,color):
   with self._lock:
@@ -1256,10 +1277,12 @@ class BridgeRegistry:
    if color not in bridge.seat_tokens:raise ValueError('That team is not configured as a human-controlled seat.')
    if bridge.seat_tokens[color] is not None:raise ValueError('That team has already been claimed.')
    token=secrets.token_urlsafe(24);bridge.seat_tokens[color]=token
+   self._last_activity[game_id]=time.time()
    return game_id,token
  def remove_session(self,game_id):
   with self._lock:
    bridge=self._sessions.pop(str(game_id),None)
+   self._last_activity.pop(str(game_id),None)
    if bridge and bridge.room_code:self._rooms.pop(bridge.room_code,None)
    return bridge
  def __getattr__(self,name):
@@ -1797,6 +1820,7 @@ class Handler(BaseHTTPRequestHandler):
    game_id=B._rooms.get(code);bridge=B.get_session(game_id) if game_id else None
    if bridge is None:self._json({'error':'Room not found.'},404)
    else:
+    B.touch(game_id)
     with bridge.cv:
      available=[{'color':c,'label':{'blue':'Blue','red':'Red','yellow':'Tan','green':'Green','orange':'Brown','white':'White'}.get(c,c.title())} for c,token in bridge.seat_tokens.items() if token is None]
     self._json({'available_teams':available})
@@ -1912,10 +1936,18 @@ class Handler(BaseHTTPRequestHandler):
     except KeyError as exc:self._json({'error':str(exc)},404)
     except ValueError as exc:self._json({'error':str(exc)},409)
     return
+   if route=='/api/activity':
+    game_id=query.get('game_id',[''])[0]
+    try:bridge=B.get_session(game_id)
+    except KeyError as exc:self._json({'error':str(exc)},404);return
+    if bridge.room_code and self._seat_color(bridge,query.get('seat_token',[''])[0]) is None:
+     self._json({'error':'Invalid room seat token.'},403);return
+    B.touch(game_id);self._json({'ok':True});return
    if route=='/api/reset':
     game_id=query.get('game_id',[''])[0]
     try:B.bind(B.get_session(game_id))
     except KeyError as exc:self._json({'error':str(exc)},404);return
+    B.touch(game_id)
     with B.cv:
      B.generation+=1
      B.prompt=None
@@ -1947,6 +1979,7 @@ class Handler(BaseHTTPRequestHandler):
    game_id=query.get('game_id',[''])[0]
    try:B.bind(B.get_session(game_id))
    except KeyError as exc:self._json({'error':str(exc)},404);return
+   B.touch(game_id)
    if B.room_code:
     color=self._seat_color(B,query.get('seat_token',[''])[0])
     if color is None:self._json({'error':'Invalid room seat token.'},403);return
@@ -1963,6 +1996,12 @@ class Handler(BaseHTTPRequestHandler):
   except Exception as e:
    self._json({'error':str(e)},400)
  def log_message(self,*args):pass
+
+def _cleanup_loop():
+ while True:
+  try:B.cleanup_expired(3600)
+  except Exception as exc:print(f'[Paint Arena] CLEANUP_ERROR {type(exc).__name__}: {exc}',flush=True)
+  time.sleep(60)
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=int(os.environ.get('PORT','8765')));args=ap.parse_args()
@@ -1981,6 +2020,8 @@ def main():
   webbrowser.open(url)
  except Exception as e:
   print(f'Browser could not be opened automatically: {e}',flush=True)
+ cleanup_thread=threading.Thread(target=_cleanup_loop,daemon=True,name='PaintArenaSessionCleanup')
+ cleanup_thread.start()
  try:server.serve_forever()
  except KeyboardInterrupt:pass
  finally:server.server_close()
