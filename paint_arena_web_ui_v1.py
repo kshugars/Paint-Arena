@@ -1763,69 +1763,69 @@ def game_worker(config,seed,generation,bridge=None):
     displaced=game.bid_slots[slot_no].bidder;game.place_bid(player.name,slot_no,bid)
     if player.name not in human_names: time.sleep(1.0)
     if displaced:queue.append(game.by_name[displaced])
-    B.phase_timings.append({'round':game.round_index,'phase':'BIDDING','seconds':round(time.perf_counter()-phase_started,4)})
-    game.finalize_bidding()
-    with B.cv: B.current_bidder=None; B.plan_display=None; B.plan_displays.clear(); B.cv.notify_all()
-    # Planning is advisory only: preserve the live board positions while each AI
-    # evaluates its plan. Some planner implementations may simulate candidate moves.
-    planning_positions={(pp.name,uu.number):tuple(uu.position) if uu.position is not None else None for pp in players for uu in pp.units}
-    with B.cv:
-     B.visual=None; B.planning_positions=planning_positions; B.cv.notify_all()
-    phase_started=time.perf_counter();human_plan_threads=[];human_plan_errors=[]
-    def run_human_plan(human_player):
-     # B uses thread-local session binding; each planning worker must bind the
-     # same game bridge or it will accidentally wait on the default session.
-     if bridge is not None:B.bind(bridge)
-     try:
-      submitted=human_plan(game,human_player)
-      if not submitted:
-       if human_player.name in hard_names:
-        agent=external_agents[human_player.name];plan_started=time.perf_counter();planned_actions=agent.plan_actions_for_player(game,human_player);record_ai_planning_metric(generation,game.round_index,human_player,'external_'+str(getattr(agent,'personality','ledger')),plan_started,getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{}));game.plan(human_player.name,planned_actions)
-       else:
-        plan_started=time.perf_counter();h._ai_plan(game,human_player,easy_profiles[human_player.name]);record_ai_planning_metric(generation,game.round_index,human_player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'takeover during planning'})
-     except Exception as plan_error:
-      human_plan_errors.append(plan_error)
-      with B.cv:B.error=str(plan_error);B.cv.notify_all()
-    for player in players:
-     ensure_current()
-     if player.name in human_names:
-      thread=threading.Thread(target=run_human_plan,args=(player,),daemon=True,name='PaintArenaPlan-'+player.color)
-      thread.game_generation=generation;thread.start();human_plan_threads.append(thread)
-    for player in players:
-     ensure_current()
-     if player.name in human_names:continue
-     if player.name in hard_names:
-      agent=external_agents[player.name]
-      plan_started=time.perf_counter()
-      planned_actions=agent.plan_actions_for_player(game,player)
-      record_ai_planning_metric(generation,game.round_index,player,'external_'+str(getattr(agent,'personality','ledger')),plan_started,getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{}))
-      game.plan(player.name,planned_actions)
-     else:
-      plan_started=time.perf_counter()
-      h._ai_plan(game,player,easy_profiles[player.name])
-      record_ai_planning_metric(generation,game.round_index,player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'calibrated planner is a single wrapped call'})
-    for thread in human_plan_threads:thread.join()
-    if human_plan_errors:raise human_plan_errors[0]
-    B.phase_timings.append({'round':game.round_index,'phase':'PLANNING','seconds':round(time.perf_counter()-phase_started,4)})
-    with B.cv:B.plan_requests.clear();B.plan_answers.clear();B.cv.notify_all()
-    for pp in players:
-     for uu in pp.units:uu.position=planning_positions[(pp.name,uu.number)]
-    with B.cv:
-     B.planning_positions=None; B.cv.notify_all()
-    phase_started=time.perf_counter();game.start_execution();game.execute_round_actions();B.phase_timings.append({'round':game.round_index,'phase':'EXECUTION','seconds':round(time.perf_counter()-phase_started,4)});phase_started=time.perf_counter();before_scores={p.name:p.points for p in players};before_sources={p.name:dict(p.score_by_source) for p in players};game.score_round();B.phase_timings.append({'round':game.round_index,'phase':'SCORING','seconds':round(time.perf_counter()-phase_started,4)})
-    def score_breakdown(player):
-     now=player.score_by_source;before=before_sources[player.name]
-     delta=lambda key:now.get(key,0)-before.get(key,0)
-     return {'red':delta('red_scoring_space'),'green':delta('green_scoring_space'),'blue':delta('blue_scoring_space'),'energy':delta('special_energy'),'kill':delta('special_kill'),'respawn':delta('special_respawn'),'ability':delta('special_ability')}
-    with B.cv: B.visual=None; B.cv.notify_all()
-    B.log_path=game_log_path;save_configured_log(game,seed,B.log_path,board_name,game_id);summary=[{'player':p.name,'color':p.color,'round_points':p.points-before_scores[p.name],'points':p.points,'breakdown':score_breakdown(p)} for p in game.standings()];summary_answer=B.ask('round_summary','Round scoring summary',{'round':game.round_index,'standings':summary});
-    if not summary_answer.get('yes',False): break
-    game.score_and_cleanup()
-    if game.game_over:
-     standings=[{'player':p.name,'color':p.color,'points':p.points,'energy':p.energy,'breakdown':{'red':p.score_by_source.get('red_scoring_space',0),'green':p.score_by_source.get('green_scoring_space',0),'blue':p.score_by_source.get('blue_scoring_space',0),'energy':p.score_by_source.get('special_energy',0),'kill':p.score_by_source.get('special_kill',0),'respawn':p.score_by_source.get('special_respawn',0),'ability':p.score_by_source.get('special_ability',0)}} for p in game.standings()]
-     B.ask('game_summary','Game end summary',{'standings':standings,'result':('Winner: '+game.winner().name if game.winner() else 'Tie game')})
-     break
-    # Round summary already provided the continue/stop decision.
+   B.phase_timings.append({'round':game.round_index,'phase':'BIDDING','seconds':round(time.perf_counter()-phase_started,4)})
+   game.finalize_bidding()
+   with B.cv: B.current_bidder=None; B.plan_display=None; B.plan_displays.clear(); B.cv.notify_all()
+   # Planning is advisory only: preserve the live board positions while each AI
+   # evaluates its plan. Some planner implementations may simulate candidate moves.
+   planning_positions={(pp.name,uu.number):tuple(uu.position) if uu.position is not None else None for pp in players for uu in pp.units}
+   with B.cv:
+    B.visual=None; B.planning_positions=planning_positions; B.cv.notify_all()
+   phase_started=time.perf_counter();human_plan_threads=[];human_plan_errors=[]
+   def run_human_plan(human_player):
+    # B uses thread-local session binding; each planning worker must bind the
+    # same game bridge or it will accidentally wait on the default session.
+    if bridge is not None:B.bind(bridge)
+    try:
+     submitted=human_plan(game,human_player)
+     if not submitted:
+      if human_player.name in hard_names:
+       agent=external_agents[human_player.name];plan_started=time.perf_counter();planned_actions=agent.plan_actions_for_player(game,human_player);record_ai_planning_metric(generation,game.round_index,human_player,'external_'+str(getattr(agent,'personality','ledger')),plan_started,getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{}));game.plan(human_player.name,planned_actions)
+      else:
+       plan_started=time.perf_counter();h._ai_plan(game,human_player,easy_profiles[human_player.name]);record_ai_planning_metric(generation,game.round_index,human_player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'takeover during planning'})
+    except Exception as plan_error:
+     human_plan_errors.append(plan_error)
+     with B.cv:B.error=str(plan_error);B.cv.notify_all()
+   for player in players:
+    ensure_current()
+    if player.name in human_names:
+     thread=threading.Thread(target=run_human_plan,args=(player,),daemon=True,name='PaintArenaPlan-'+player.color)
+     thread.game_generation=generation;thread.start();human_plan_threads.append(thread)
+   for player in players:
+    ensure_current()
+    if player.name in human_names:continue
+    if player.name in hard_names:
+     agent=external_agents[player.name]
+     plan_started=time.perf_counter()
+     planned_actions=agent.plan_actions_for_player(game,player)
+     record_ai_planning_metric(generation,game.round_index,player,'external_'+str(getattr(agent,'personality','ledger')),plan_started,getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{}))
+     game.plan(player.name,planned_actions)
+    else:
+     plan_started=time.perf_counter()
+     h._ai_plan(game,player,easy_profiles[player.name])
+     record_ai_planning_metric(generation,game.round_index,player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'calibrated planner is a single wrapped call'})
+   for thread in human_plan_threads:thread.join()
+   if human_plan_errors:raise human_plan_errors[0]
+   B.phase_timings.append({'round':game.round_index,'phase':'PLANNING','seconds':round(time.perf_counter()-phase_started,4)})
+   with B.cv:B.plan_requests.clear();B.plan_answers.clear();B.cv.notify_all()
+   for pp in players:
+    for uu in pp.units:uu.position=planning_positions[(pp.name,uu.number)]
+   with B.cv:
+    B.planning_positions=None; B.cv.notify_all()
+   phase_started=time.perf_counter();game.start_execution();game.execute_round_actions();B.phase_timings.append({'round':game.round_index,'phase':'EXECUTION','seconds':round(time.perf_counter()-phase_started,4)});phase_started=time.perf_counter();before_scores={p.name:p.points for p in players};before_sources={p.name:dict(p.score_by_source) for p in players};game.score_round();B.phase_timings.append({'round':game.round_index,'phase':'SCORING','seconds':round(time.perf_counter()-phase_started,4)})
+   def score_breakdown(player):
+    now=player.score_by_source;before=before_sources[player.name]
+    delta=lambda key:now.get(key,0)-before.get(key,0)
+    return {'red':delta('red_scoring_space'),'green':delta('green_scoring_space'),'blue':delta('blue_scoring_space'),'energy':delta('special_energy'),'kill':delta('special_kill'),'respawn':delta('special_respawn'),'ability':delta('special_ability')}
+   with B.cv: B.visual=None; B.cv.notify_all()
+   B.log_path=game_log_path;save_configured_log(game,seed,B.log_path,board_name,game_id);summary=[{'player':p.name,'color':p.color,'round_points':p.points-before_scores[p.name],'points':p.points,'breakdown':score_breakdown(p)} for p in game.standings()];summary_answer=B.ask('round_summary','Round scoring summary',{'round':game.round_index,'standings':summary});
+   if not summary_answer.get('yes',False): break
+   game.score_and_cleanup()
+   if game.game_over:
+    standings=[{'player':p.name,'color':p.color,'points':p.points,'energy':p.energy,'breakdown':{'red':p.score_by_source.get('red_scoring_space',0),'green':p.score_by_source.get('green_scoring_space',0),'blue':p.score_by_source.get('blue_scoring_space',0),'energy':p.score_by_source.get('special_energy',0),'kill':p.score_by_source.get('special_kill',0),'respawn':p.score_by_source.get('special_respawn',0),'ability':p.score_by_source.get('special_ability',0)}} for p in game.standings()]
+    B.ask('game_summary','Game end summary',{'standings':standings,'result':('Winner: '+game.winner().name if game.winner() else 'Tie game')})
+    break
+   # Round summary already provided the continue/stop decision.
   if game.game_over:save_configured_log(game,seed,B.log_path,board_name,game_id)
  except GameCancelled:
   print(f'[Paint Arena] WORKER_CANCELLED generation={generation}',flush=True)
