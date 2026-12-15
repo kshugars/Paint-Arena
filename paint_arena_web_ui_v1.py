@@ -1859,7 +1859,11 @@ def supabase_upsert_game(payload):
  endpoint=(url if url.endswith('/rest/v1') else url+'/rest/v1')+'/game_history'
  row={name:payload.get(name) for name in ('game_id','board','player_count','started_at','ended_at','duration_seconds','rounds_completed','status','winner','players','standings','events','final_board_state','phase_timings','decision_timings','card_plays','control_history')}
  row['game_data']=payload
- request=urllib.request.Request(endpoint,data=json.dumps(row,default=str).encode('utf-8'),headers={'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},method='POST')
+ headers={'apikey':key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'}
+ # New Supabase sb_secret_* keys are opaque API keys, not JWTs; send them only via apikey.
+ if not key.startswith('sb_secret_'):
+  headers['Authorization']='Bearer '+key
+ request=urllib.request.Request(endpoint,data=json.dumps(row,default=str).encode('utf-8'),headers=headers,method='POST')
  try:
   with urllib.request.urlopen(request,timeout=15) as response:
    print(f"[Paint Arena] SUPABASE_HISTORY status={response.status} game_id={payload.get('game_id')}",flush=True)
