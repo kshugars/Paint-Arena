@@ -633,7 +633,7 @@ async function refreshBatchStatus(){
 function renderBatchStatus(d){
  const done=Number(d.completed||0),failed=Number(d.failed||0),total=Number(d.total||0),pct=total?Math.round((done+failed)/total*100):0;
  $('batchstart').disabled=!!d.running;$('batchstop').disabled=!d.running;
- $('batchmessage').textContent=d.running?(d.status||'Running'):(d.status==='complete'?'Batch complete':d.status==='stopped'?'Batch stopped':d.status==='idle'?'Ready':d.status||'Ready');
+ $('batchmessage').textContent=d.running?(d.status||'Running'):(d.status==='complete'?'Batch complete':d.status==='stopped'?'Batch stopped':d.status==='error'?'Batch error: '+(d.error||'See Render logs for details.'):d.status==='idle'?'Ready':d.status||'Ready');
  const wins=Object.entries(d.wins||{}).map(([c,n])=>c.toUpperCase()+': '+n).join(' · ')||'No wins recorded';
  const averages=Object.entries(d.average_scores||{}).map(([c,n])=>c.toUpperCase()+': '+n).join(' · ')||'No scores yet';
  const personalityRows=Object.entries(d.personality_stats||{}).map(([key,v])=>'<tr><td>'+esc(profileDisplayName(key))+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+v.win_rate+'%</td><td>'+v.average_score+'</td><td>'+v.ties+'</td></tr>').join('');
@@ -2112,7 +2112,7 @@ class BatchSimulationManager:
   with self.lock:
    if self.state.get('running'):return False,'A batch is already running.'
    self.stop_event.clear();self.current_bridge=None
-   self.state={'running':True,'status':'starting','total':games,'completed':0,'failed':0,'wins':{},'score_totals':{},'score_counts':{},'ties':0,'games':[],'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'finished_at':None,'error':None}
+   self.state={'running':True,'status':'starting','total':games,'completed':0,'failed':0,'wins':{},'score_totals':{},'score_counts':{},'personality_stats':{},'head_to_head':{},'context_stats':{},'ties':0,'games':[],'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'finished_at':None,'error':None}
    self.thread=threading.Thread(target=self._run,args=(configs,),daemon=True,name='PaintArenaBatch');self.thread.start()
   return True,'Batch started.'
  def _run(self,configs):
@@ -2167,10 +2167,16 @@ class BatchSimulationManager:
     with self.lock:self.current_bridge=None
     if self.stop_event.is_set():break
   except Exception as exc:
-   with self.lock:self.state['error']=f'{type(exc).__name__}: {exc}'
+   with self.lock:
+    self.state['error']=f'{type(exc).__name__}: {exc}'
+    self.state['status']='error'
+    print(f"[Paint Arena] BATCH_ERROR {self.state['error']}",flush=True)
   finally:
    with self.lock:
-    self.state['running']=False;self.state['status']='stopped' if self.stop_event.is_set() else 'complete'
+    self.state['running']=False
+    if self.stop_event.is_set():self.state['status']='stopped'
+    elif self.state.get('error'):self.state['status']='error'
+    else:self.state['status']='complete'
     self.state['finished_at']=datetime.datetime.now(datetime.timezone.utc).isoformat();self.current_bridge=None
  def stop(self):
   self.stop_event.set()
