@@ -588,9 +588,9 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
   <label>Player counts (select multiple)<br><select id="batchcounts" multiple size="5"><option value="2" selected>2 players</option><option value="3" selected>3 players</option><option value="4">4 players</option><option value="5">5 players</option><option value="6">6 players</option></select></label>
   <label>Team colors (select multiple)<br><select id="batchcolors" multiple size="6"><option value="blue" selected>Blue</option><option value="red" selected>Red</option><option value="orange" selected>Orange</option><option value="yellow" selected>Yellow</option><option value="green" selected>Green</option><option value="white" selected>White</option></select></label>
   <label>AI difficulty<br><select id="batchdifficulty" onchange="updateBatchProfiles()"><option value="hard" selected>Hard</option><option value="easy">Easy</option></select></label>
-  <label>AI personality<br><select id="batchprofile"></select></label>
+  <label>AI personalities (select at least 2)<br><select id="batchprofile" multiple size="7"></select></label>
  </div>
- <p class="muted batch-note">For each game, the runner cycles through the selected boards and player counts, rotates the selected team colors to vary seat order, and uses the selected AI personality (or Random to vary personalities). Select enough colors for the largest player count.</p>
+ <p class="muted batch-note">Tournament mode: each game pits different selected personalities against one another. The runner cycles through board and team combinations, rotates seating, and balances personality combinations. Select at least as many personalities as the largest player count.</p>
  <div class="row" style="margin:12px 0"><button id="batchstart" class="primary" onclick="startBatchSimulations()">Start batch</button><button id="batchstop" onclick="stopBatchSimulations()" disabled>Stop batch</button><span id="batchmessage" class="muted"></span></div>
  <div id="batchresults" class="history-overview"><p class="muted">No batch has been run in this session.</p></div>
 </section>
@@ -614,12 +614,12 @@ async function selectJoinTeam(index){const team=pendingJoinTeams[index];if(!team
 async function confirmHostName(){const playerName=$('hostplayername').value.trim();if(!playerName){$('hostplayername').focus();alert('Enter your name first.');return;}const r=await fetch(apiPath('/api/name'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player_name:playerName})});const j=await r.json();if(!r.ok){alert(j.error||'Could not save your name.');return;}saveGameSession();$('hostroommodal').classList.add('hidden');poll();}
 async function joinGame(){const code=(prompt('Enter the six-character room code:')||'').trim().toUpperCase();if(!code)return;let rr=await fetch('/api/room?code='+encodeURIComponent(code),{cache:'no-store'});let room=await rr.json();if(!rr.ok){alert(room.error||'Room not found.');return;}pendingJoinTeams=room.available_teams||[];if(!pendingJoinTeams.length){alert('There are no unclaimed human teams in this room.');return;}pendingJoinRoomCode=code;$('joinplayername').value='';$('jointeamchoices').innerHTML=pendingJoinTeams.map((t,i)=>`<button class=\"header-button\" style=\"min-height:54px\" onclick=\"selectJoinTeam(${i})\">${esc(t.label)}</button>`).join('');$('jointeammodal').classList.remove('hidden');}
 let historyGames=[];let selectedHistoryGame='';
-function updateBatchProfiles(){const d=$('batchdifficulty').value,p=$('batchprofile');if(p)p.innerHTML=profileChoices('random',d);}
+function updateBatchProfiles(){const d=$('batchdifficulty').value,p=$('batchprofile');if(!p)return;const previous=batchSelected('batchprofile');p.innerHTML=profileChoices('',d);[...p.options].forEach(o=>{o.selected=previous.includes(o.value);});if(![...p.selectedOptions].length)[...p.options].forEach(o=>o.selected=true);}
 function batchSelected(id){return [...$(id).selectedOptions].map(o=>o.value);}
 function openBatchSimulations(){if(activeGameId){alert('Finish or leave the current game before opening batch simulations.');return;}$('setup').classList.add('hidden');$('batchpage').classList.remove('hidden');updateBatchProfiles();refreshBatchStatus();}
 function closeBatchSimulations(){$('batchpage').classList.add('hidden');$('setup').classList.remove('hidden');}
 async function startBatchSimulations(){
- const payload={games:Number($('batchgames').value)||20,boards:batchSelected('batchboards'),player_counts:batchSelected('batchcounts'),colors:batchSelected('batchcolors'),difficulty:$('batchdifficulty').value,profile:$('batchprofile').value};
+ const payload={games:Number($('batchgames').value)||20,boards:batchSelected('batchboards'),player_counts:batchSelected('batchcounts'),colors:batchSelected('batchcolors'),difficulty:$('batchdifficulty').value,profiles:batchSelected('batchprofile')};
  const r=await fetch('/api/batch/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();$('batchmessage').textContent=j.message||'Unable to start batch.';if(r.ok){$('batchstart').disabled=true;$('batchstop').disabled=false;refreshBatchStatus();}
 }
 async function stopBatchSimulations(){await fetch('/api/batch/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});$('batchmessage').textContent='Stopping after the current game step…';}
@@ -633,8 +633,10 @@ function renderBatchStatus(d){
  $('batchmessage').textContent=d.running?(d.status||'Running'):(d.status==='complete'?'Batch complete':d.status==='stopped'?'Batch stopped':d.status==='idle'?'Ready':d.status||'Ready');
  const wins=Object.entries(d.wins||{}).map(([c,n])=>c.toUpperCase()+': '+n).join(' · ')||'No wins recorded';
  const averages=Object.entries(d.average_scores||{}).map(([c,n])=>c.toUpperCase()+': '+n).join(' · ')||'No scores yet';
- const rows=(d.games||[]).slice().reverse().map(g=>'<tr><td>'+g.number+'</td><td>'+esc(g.board||'')+'</td><td>'+esc((g.players||[]).join(', '))+'</td><td>'+esc(g.status||'')+'</td><td>'+esc(g.winner||g.error||'')+'</td><td>'+((g.standings||[]).map(p=>esc(p.color+': '+p.points)).join('<br>'))+'</td></tr>').join('');
- $('batchresults').innerHTML='<div class="history-stats"><div class="history-stat"><strong>'+done+' / '+total+'</strong><span>Completed</span></div><div class="history-stat"><strong>'+failed+'</strong><span>Failed</span></div><div class="history-stat"><strong>'+Number(d.ties||0)+'</strong><span>Ties</span></div><div class="history-stat"><strong>'+pct+'%</strong><span>Progress</span></div></div><div class="batch-progress"><div style="width:'+pct+'%"></div></div><p class="muted">Wins by team: '+esc(wins)+'</p><p class="muted">Average final score: '+esc(averages)+'</p><table class="batch-results-table"><thead><tr><th>#</th><th>Board</th><th>Teams</th><th>Status</th><th>Winner / Error</th><th>Final scores</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ const personalityRows=Object.entries(d.personality_stats||{}).map(([key,v])=>'<tr><td>'+esc(key.replace(/^ledger_/,'').replace(/_/g,' '))+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+v.win_rate+'%</td><td>'+v.average_score+'</td><td>'+v.ties+'</td></tr>').join('');
+ const matchupRows=Object.entries(d.head_to_head||{}).map(([key,v])=>{const pair=key.split('|');return '<tr><td>'+esc((pair[0]||'').replace(/^ledger_/,'').replace(/_/g,' '))+'</td><td>'+esc((pair[1]||'').replace(/^ledger_/,'').replace(/_/g,' '))+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+(v.played?(100*v.wins/v.played).toFixed(1):'0.0')+'%</td></tr>';}).join('');
+ const rows=(d.games||[]).slice().reverse().map(g=>'<tr><td>'+g.number+'</td><td>'+esc(g.board||'')+'</td><td>'+esc((g.players||[]).map(c=>c+' ('+((g.profiles||{})[c]||'')+')').join(', '))+'</td><td>'+esc(g.status||'')+'</td><td>'+esc(g.winner||g.error||'')+'</td><td>'+((g.standings||[]).map(p=>esc(p.color+': '+p.points)).join('<br>'))+'</td></tr>').join('');
+ $('batchresults').innerHTML='<div class="history-stats"><div class="history-stat"><strong>'+done+' / '+total+'</strong><span>Completed</span></div><div class="history-stat"><strong>'+failed+'</strong><span>Failed</span></div><div class="history-stat"><strong>'+Number(d.ties||0)+'</strong><span>Ties</span></div><div class="history-stat"><strong>'+pct+'%</strong><span>Progress</span></div></div><div class="batch-progress"><div style="width:'+pct+'%"></div></div><p class="muted">Wins by team: '+esc(wins)+'</p><p class="muted">Average final score by team: '+esc(averages)+'</p><h3>Personality tournament standings</h3><table class="batch-results-table"><thead><tr><th>Personality</th><th>Games</th><th>Wins</th><th>Win rate</th><th>Avg. score</th><th>Ties</th></tr></thead><tbody>'+personalityRows+'</tbody></table><h3>Head-to-head results</h3><table class="batch-results-table"><thead><tr><th>Personality</th><th>Opponent</th><th>Meetings</th><th>Wins</th><th>Win rate</th></tr></thead><tbody>'+matchupRows+'</tbody></table><h3>Individual games</h3><table class="batch-results-table"><thead><tr><th>#</th><th>Board</th><th>Teams (personality)</th><th>Status</th><th>Winner / Error</th><th>Final scores</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 function openHistory(){if(activeGameId){alert('Finish or leave the current game before opening history.');return;}$('setup').classList.add('hidden');$('historypage').classList.remove('hidden');loadGameHistory();}
 function closeHistory(){$('historypage').classList.add('hidden');$('setup').classList.remove('hidden');}
@@ -2070,26 +2072,37 @@ def game_worker(config,seed,generation,bridge=None):
 class BatchSimulationManager:
  def __init__(self):
   self.lock=threading.RLock();self.thread=None;self.stop_event=threading.Event();self.current_bridge=None
-  self.state={'running':False,'status':'idle','total':0,'completed':0,'failed':0,'wins':{},'score_totals':{},'score_counts':{},'ties':0,'games':[],'started_at':None,'finished_at':None,'error':None}
+  self.state={'running':False,'status':'idle','total':0,'completed':0,'failed':0,'wins':{},'score_totals':{},'score_counts':{},'personality_stats':{},'head_to_head':{},'ties':0,'games':[],'started_at':None,'finished_at':None,'error':None}
  def snapshot(self):
   with self.lock:
    result=dict(self.state);result['wins']=dict(self.state['wins']);result['games']=list(self.state['games']);totals=self.state.get('score_totals',{});counts=self.state.get('score_counts',{});result['average_scores']={c:round(totals[c]/counts[c],2) for c in totals if counts.get(c)}
+   result['personality_stats']={}
+   for key,row in self.state.get('personality_stats',{}).items():
+    played=row.get('played',0);result['personality_stats'][key]={**row,'win_rate':round(100*row.get('wins',0)/played,1) if played else 0,'average_score':round(row.get('points',0)/played,2) if played else 0}
+   result['head_to_head']=dict(self.state.get('head_to_head',{}))
    return result
  def start(self,payload):
   boards=[str(x).lower() for x in payload.get('boards',[]) if str(x).lower() in ('keep','bloom','whirl','tree','funnel','spark')]
   counts=sorted({int(x) for x in payload.get('player_counts',[]) if str(x).isdigit() and 2<=int(x)<=6})
   colors=[str(x).lower() for x in payload.get('colors',[]) if str(x).lower() in ('blue','red','yellow','green','orange','white')]
   games=max(1,min(500,int(payload.get('games',10))))
-  difficulty=str(payload.get('difficulty','hard')).lower();profile=str(payload.get('profile','random')).lower()
+  difficulty=str(payload.get('difficulty','hard')).lower();profiles=[str(x).lower() for x in payload.get('profiles',[]) if str(x).lower()!='random']
   if not boards or not counts:return False,'Choose at least one board and player count.'
   if not colors or len(set(colors))!=len(colors) or any(n>len(colors) for n in counts):return False,'Select enough unique team colors for every selected player count.'
   if difficulty not in ('easy','hard'):return False,'Invalid AI difficulty.'
   allowed=set(LEDGER_PERSONALITY_LABELS) if difficulty=='hard' else set(h.PROFILES)
-  if profile!='random' and profile not in allowed:return False,'Invalid AI personality for the selected difficulty.'
-  combinations={n:list(itertools.combinations(colors,n)) for n in counts};combo_indices={n:0 for n in counts};configs=[]
+  profiles=list(dict.fromkeys(p for p in profiles if p in allowed))
+  if len(profiles)<2:return False,'Select at least two AI personalities for a tournament.'
+  if any(n>len(profiles) for n in counts):return False,'Select at least as many personalities as the largest player count.'
+  color_combinations={n:list(itertools.combinations(colors,n)) for n in counts};profile_combinations={n:list(itertools.combinations(profiles,n)) for n in counts}
+  combo_indices={n:0 for n in counts};profile_indices={n:0 for n in counts};configs=[]
   for i in range(games):
-   n=counts[i%len(counts)];board=boards[i%len(boards)];options=combinations[n];base=list(options[combo_indices[n]%len(options)]);combo_indices[n]+=1;offset=i%len(base);selected=base[offset:]+base[:offset]
-   players=[{'color':color,'control':'ai','difficulty':difficulty,'profile':profile} for color in selected]
+   n=counts[i%len(counts)];board=boards[i%len(boards)]
+   color_options=color_combinations[n];base=list(color_options[combo_indices[n]%len(color_options)]);combo_indices[n]+=1
+   color_offset=i%len(base);selected_colors=base[color_offset:]+base[:color_offset]
+   profile_options=profile_combinations[n];selected_profiles=list(profile_options[profile_indices[n]%len(profile_options)]);profile_indices[n]+=1
+   profile_offset=(i//max(1,len(color_options)))%len(selected_profiles);selected_profiles=selected_profiles[profile_offset:]+selected_profiles[:profile_offset]
+   players=[{'color':color,'control':'ai','difficulty':difficulty,'profile':selected_profiles[pos]} for pos,color in enumerate(selected_colors)]
    configs.append({'board':board,'players':players,'faster_movement':False})
   with self.lock:
    if self.state.get('running'):return False,'A batch is already running.'
@@ -2118,13 +2131,29 @@ class BatchSimulationManager:
       if row['status']=='failed':self.state['failed']+=1
     else:
      winner=game.winner();standings=[{'player':p.name,'color':p.color,'points':p.points} for p in game.standings()]
-     row={'number':index,'board':config['board'],'players':[p['color'] for p in config['players']],'status':'complete','winner':winner.color if winner else 'TIE','standings':standings,'rounds':game.round_index}
+     profile_by_color={p['color']:p['profile'] for p in config['players']}
+     row={'number':index,'board':config['board'],'players':[p['color'] for p in config['players']],'profiles':profile_by_color,'status':'complete','winner':winner.color if winner else 'TIE','winner_profile':profile_by_color.get(winner.color) if winner else None,'standings':standings,'rounds':game.round_index}
      with self.lock:
       self.state['games'].append(row);self.state['completed']+=1
       if winner:self.state['wins'][winner.color]=self.state['wins'].get(winner.color,0)+1
       else:self.state['ties']+=1
       for standing in standings:
        color=standing['color'];self.state['score_totals'][color]=self.state['score_totals'].get(color,0)+standing['points'];self.state['score_counts'][color]=self.state['score_counts'].get(color,0)+1
+       personality=profile_by_color.get(color)
+       if personality:
+        stat=self.state['personality_stats'].setdefault(personality,{'played':0,'wins':0,'points':0,'ties':0})
+        stat['played']+=1;stat['points']+=standing['points']
+        if winner and winner.color==color:stat['wins']+=1
+        elif not winner:stat['ties']+=1
+      for standing in standings:
+       own=profile_by_color.get(standing['color'])
+       if not own:continue
+       for opponent in standings:
+        other=profile_by_color.get(opponent['color'])
+        if other and other!=own:
+         key=own+'|'+other;self.state['head_to_head'][key]=self.state['head_to_head'].get(key,{'played':0,'wins':0})
+         self.state['head_to_head'][key]['played']+=1
+         if winner and winner.color==standing['color']:self.state['head_to_head'][key]['wins']+=1
     with self.lock:self.current_bridge=None
     if self.stop_event.is_set():break
   except Exception as exc:
