@@ -1193,7 +1193,7 @@ class Bridge:
    while owner not in self.plan_answers and self.error is None and generation==self.generation:self.cv.wait()
    if generation!=self.generation:raise GameCancelled('Game cancelled: a new game was started.')
    if self.error:raise RuntimeError(self.error)
-   ans=self.plan_answers.pop(owner);elapsed=time.perf_counter()-decision_started;self.decision_timings.append({'round':getattr(self.game,'round_index',0),'phase':'PLANNING','player':owner,'decision':'plan','seconds':round(elapsed,4),'controller_at_prompt':self._controller_for(owner),'taken_over':bool(isinstance(ans,dict) and ans.get('_takeover'))});self.plan_requests.pop(owner,None);self.cv.notify_all();return ans
+   ans=self.plan_answers.pop(owner);elapsed=time.perf_counter()-decision_started;self.decision_timings.append({'round':getattr(self.game,'round_index',0),'phase':'PLANNING','player':owner,'decision':'plan','seconds':round(elapsed,4),'controller_at_prompt':controller_at_prompt,'taken_over':bool(isinstance(ans,dict) and ans.get('_takeover'))});self.plan_requests.pop(owner,None);self.cv.notify_all();return ans
  def _controller_for(self,owner):
   player=next((p for p in (self.game.players if self.game else []) if p.name==owner),None)
   spec=next((x for x in (self.config or {}).get('players',[]) if player and str(x.get('color','')).lower()==player.color),None)
