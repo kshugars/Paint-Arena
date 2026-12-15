@@ -1149,7 +1149,7 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.room_code=None; self.seat_tokens={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None
+  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.plan_requests={}; self.plan_answers={}; self.game=None; self.room_code=None; self.seat_tokens={}; self.host_token=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
@@ -1165,6 +1165,22 @@ class Bridge:
    if generation!=self.generation: raise GameCancelled('Game cancelled: a new game was started.')
    if self.error: raise RuntimeError(self.error)
    ans=self.answer; self.answer=None; self.prompt=None; self.cv.notify_all(); return ans
+ def ask_plan(self,title,data):
+  owner=data['player']
+  with self.cv:
+   generation=getattr(threading.current_thread(),'game_generation',self.generation)
+   if generation!=self.generation: raise GameCancelled('Game cancelled: a new game was started.')
+   self.plan_requests[owner]={'kind':'plan','title':title,'data':data,'created':time.time(),'owner':owner}
+   self.cv.notify_all()
+   while owner not in self.plan_answers and self.error is None and generation==self.generation:self.cv.wait()
+   if generation!=self.generation:raise GameCancelled('Game cancelled: a new game was started.')
+   if self.error:raise RuntimeError(self.error)
+   ans=self.plan_answers.pop(owner);self.plan_requests.pop(owner,None);self.cv.notify_all();return ans
+ def submit_plan(self,owner,answer):
+  with self.cv:
+   if owner not in self.plan_requests:return False,'No planning request is waiting for that team.'
+   if owner in self.plan_answers:return False,'That plan has already been submitted.'
+   self.plan_answers[owner]=answer;self.cv.notify_all();return True,'ok'
  def snapshot(self):
   with self.cv:
    g=self.game; prompt=self.prompt; err=self.error; finished=self.finished; visual=self.visual; auto_execute=self.auto_execute; planning_positions=self.planning_positions; planning_metrics=list(self.planning_metrics[-48:])
@@ -1274,7 +1290,7 @@ def human_plan(game,player):
  for card,n in sorted(bid.items()):
   if n: card_options.append({'card':card,'source':'bid','count':n,'label':card.replace('_',' ')+' · Bid card'})
  units=[{'number':u.number,'position':list(u.position) if u.position else None,'ability':u.ability} for u in player.units]
- ans=B.ask('plan','Plan your actions',{'player':player.name,'cards':dict(cards),'card_options':card_options,'units':units,'action_count':game.action_count})
+ ans=B.ask_plan('Plan your actions',{'player':player.name,'cards':dict(cards),'card_options':card_options,'units':units,'action_count':game.action_count})
  actions=[];used=Counter();counts=Counter()
  for x in ans.get('actions',[]):
   card=str(x['card']).upper();source=str(x.get('source','hand')).lower();num=int(x['unit']);used[(card,source)]+=1;counts[num]+=1
@@ -1665,10 +1681,19 @@ def game_worker(config,seed,generation,bridge=None):
    planning_positions={(pp.name,uu.number):tuple(uu.position) if uu.position is not None else None for pp in players for uu in pp.units}
    with B.cv:
     B.visual=None; B.planning_positions=planning_positions; B.cv.notify_all()
+   human_plan_threads=[];human_plan_errors=[]
+   def run_human_plan(human_player):
+    try:human_plan(game,human_player)
+    except Exception as plan_error:human_plan_errors.append(plan_error)
    for player in players:
     ensure_current()
-    if player.name in human_names:human_plan(game,player)
-    elif player.name in hard_names:
+    if player.name in human_names:
+     thread=threading.Thread(target=run_human_plan,args=(player,),daemon=True,name='PaintArenaPlan-'+player.color)
+     thread.game_generation=generation;thread.start();human_plan_threads.append(thread)
+   for player in players:
+    ensure_current()
+    if player.name in human_names:continue
+    if player.name in hard_names:
      agent=external_agents[player.name]
      plan_started=time.perf_counter()
      planned_actions=agent.plan_actions_for_player(game,player)
@@ -1678,8 +1703,11 @@ def game_worker(config,seed,generation,bridge=None):
      plan_started=time.perf_counter()
      h._ai_plan(game,player,easy_profiles[player.name])
      record_ai_planning_metric(generation,game.round_index,player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'calibrated planner is a single wrapped call'})
-    for pp in players:
-     for uu in pp.units: uu.position=planning_positions[(pp.name,uu.number)]
+   for thread in human_plan_threads:thread.join()
+   if human_plan_errors:raise human_plan_errors[0]
+   with B.cv:B.plan_requests.clear();B.plan_answers.clear();B.cv.notify_all()
+   for pp in players:
+    for uu in pp.units:uu.position=planning_positions[(pp.name,uu.number)]
    with B.cv:
     B.planning_positions=None; B.cv.notify_all()
    game.start_execution();game.execute_round_actions();before_scores={p.name:p.points for p in players};before_sources={p.name:dict(p.score_by_source) for p in players};game.score_round()
@@ -1715,6 +1743,7 @@ def game_worker(config,seed,generation,bridge=None):
     B.finished=True
     B.worker_active=False
     B.prompt=None
+    B.plan_requests.clear();B.plan_answers.clear()
     if B.stage!='ERROR': B.stage='FINISHED'
     B.cv.notify_all()
   print(f'[Paint Arena] WORKER_EXIT generation={generation}',flush=True)
@@ -1771,9 +1800,15 @@ class Handler(BaseHTTPRequestHandler):
      color=self._seat_color(bridge,token)
      if color is None:self._json({'error':'Join this room with its code and a human team before viewing the game.'},403);return
      snap['room_code']=bridge.room_code;snap['seat_color']=color
+     if snap.get('phase')=='PLANNING' and bridge.plan_requests:
+      own_player=next((p for p in (bridge.game.players if bridge.game else []) if p.color==color),None)
+      own_plan=bridge.plan_requests.get(own_player.name) if own_player else None
+      if own_plan and own_player.name not in bridge.plan_answers:snap['prompt']=dict(own_plan)
+      elif own_plan:snap['prompt']={'kind':'plan_wait','title':'Plan submitted','data':{'message':'Your plan is locked in. Waiting for the other human players.'}}
+      else:snap['prompt']={'kind':'plan_wait','title':'Waiting for other players','data':{'message':'The other human players are still planning.'}}
      prompt=snap.get('prompt')
      if prompt:snap['prompt']=dict(prompt)
-     if prompt and prompt.get('owner'):
+     if prompt and prompt.get('owner') and prompt.get('kind')!='plan':
       owner_color=next((p.color for p in (bridge.game.players if bridge.game else []) if p.name==prompt['owner']),None)
       if owner_color!=color:snap['prompt']=None
      if snap.get('prompt'):snap['prompt'].pop('owner',None)
@@ -1875,6 +1910,7 @@ class Handler(BaseHTTPRequestHandler):
      B.generation+=1
      B.prompt=None
      B.answer=None
+     B.plan_requests.clear();B.plan_answers.clear()
      B.game=None
      B.planning_positions=None
      B.plan_display=None
@@ -1904,6 +1940,10 @@ class Handler(BaseHTTPRequestHandler):
    if B.room_code:
     color=self._seat_color(B,query.get('seat_token',[''])[0])
     if color is None:self._json({'error':'Invalid room seat token.'},403);return
+    if B.plan_requests:
+     player=next((p for p in (B.game.players if B.game else []) if p.color==color),None)
+     if player and player.name in B.plan_requests:
+      ok,msg=B.submit_plan(player.name,payload);self._json({'ok':ok,'message':msg},200 if ok else 409);return
     prompt=B.prompt
     if prompt and prompt.get('owner'):
      owner_color=next((p.color for p in (B.game.players if B.game else []) if p.name==prompt['owner']),None)
