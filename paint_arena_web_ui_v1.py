@@ -1,6 +1,6 @@
 """Local browser UI for Paint Arena v2.2.95 symbol size refinement. Uses canonical six-board gameplay/artwork geometry."""
 from __future__ import annotations
-import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os
+import argparse, json, random, sys, threading, time, contextlib, io, webbrowser, uuid, datetime, os, secrets
 from collections import Counter
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -567,7 +567,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 @media(max-width:620px){.team-selection-panel .setup-seat .segment-option{font-size:9px!important;padding:5px 1px!important}.setup-control-panel .setup-combination-controls{gap:14px!important}}
 
 .header-actions{display:flex;align-items:center;gap:10px;min-width:0}.header-instructions{background:#e9822b!important;border:1px solid #d66e19!important;color:#fff!important;font-weight:850!important;padding:10px 18px!important;white-space:nowrap}.header-instructions:hover{background:#d9731d!important}@media(max-width:600px){header .header-actions{gap:6px}header .app-logo{max-width:42vw!important;height:auto!important;max-height:48px!important}header .header-instructions{font-size:12px!important;padding:8px 10px!important}}\n</style></head><body>
-<header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><div class="header-actions"><button class="header-instructions" type="button" onclick="openInstructions()">Game instructions</button><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></div></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
+<header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><div class="header-actions"><button class="header-instructions" type="button" onclick="openInstructions()">Game instructions</button><button type="button" onclick="joinGame()">Join Game</button><button id="newgame" onclick="newGame()" style="display:none">Start New Game</button></div></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
 <input id="boardsetup" type="hidden" value="bloom">
 <div class="setup-top-row"><div class="panel setup-board-panel"><img id="setupboardpreview" class="setup-board-preview" src="/setup-boards/bloom.webp" alt="Bloom board preview"></div><div class="panel setup-control-panel"><h2>Game setup</h2><div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">BLOOM</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button></div><div class="setup-combination-controls"><div class="setup-stepper"><button onclick="changePlayerCount(-1)" aria-label="Fewer players">◀</button><strong id="selectedplayercount">2 PLAYERS</strong><button onclick="changePlayerCount(1)" aria-label="More players">▶</button></div><div class="setup-stepper combo-stepper"><button onclick="changeCombination(-1)" aria-label="Previous team combination">◀</button><strong id="selectedcombination"></strong><button onclick="changeCombination(1)" aria-label="Next team combination">▶</button></div></div></div></div><div id="teamselectionpanel" class="panel team-selection-panel"><h2>Team selection</h2><div id="setuprows" class="setup-seats"></div></div>
@@ -578,8 +578,9 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 <section class="panel wide"><h2>Recent game events</h2><div id="events" class="log"></div></section><section class="panel wide"><div class="diagnostics-head"><h2>AI planning diagnostics</h2><button id="diagnosticstoggle" type="button" onclick="toggleDiagnostics()">Show more</button></div><div id="planningperf" class="log hidden"></div></section></aside></main><div id="planpicker" class="plan-picker hidden" onclick="if(event.target===this)closePlanPicker()"><div class="plan-picker-dialog"><div class="plan-picker-head"><h3 id="planpicker-title">Choose</h3><button onclick="closePlanPicker()">Cancel</button></div><div id="planpicker-grid" class="plan-picker-grid"></div></div></div><div id="manualviewer" class="manual-viewer hidden" onclick="if(event.target===this)closeInstructions()"><div class="manual-dialog"><div class="manual-head"><strong>Paint Arena Instructions</strong><div class="row"><button onclick="manualMove(-1)">◀</button><span id="manualpagecount">Cover</span><button onclick="manualMove(1)">▶</button><button onclick="closeInstructions()">Close</button></div></div><img id="manualpage" src="/manual/BookPage1.webp" alt="Paint Arena instruction page"></div></div>
 <script>
 let state=null, renderedPromptSignature=null, pollInFlight=false, lastBoardRenderSignature=null;
-let activeGameId='';
-function apiPath(path){return activeGameId?path+(path.includes('?')?'&':'?')+'game_id='+encodeURIComponent(activeGameId):path;}
+let activeGameId='',activeSeatToken='',activeSeatColor='';
+function apiPath(path){if(!activeGameId)return path;return path+(path.includes('?')?'&':'?')+'game_id='+encodeURIComponent(activeGameId)+(activeSeatToken?'&seat_token='+encodeURIComponent(activeSeatToken):'');}
+async function joinGame(){const code=prompt('Enter the six-character room code:');if(!code)return;const color=(prompt('Which human team are you joining? Enter blue, red, yellow, green, orange, or white:')||'').trim().toLowerCase();if(!color)return;const r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room_code:code,color})});const j=await r.json();if(!r.ok){alert(j.error||'Could not join room.');return;}activeGameId=j.game_id;activeSeatToken=j.seat_token;activeSeatColor=j.seat_color;$('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('newgame').style.display='';poll();}
 const manualPages=['BookCover',...Array.from({length:13},(_,i)=>'BookPage'+(i+1)),'BookPageCards','BookBack'];let manualIndex=0;
 function showManualPage(){const n=manualPages[manualIndex];$('manualpage').src='/manual/'+n+'.webp';$('manualpagecount').textContent=n==='BookCover'?'Cover':n==='BookBack'?'Back cover':n==='BookPageCards'?'Card reference':`Page ${manualIndex} of 13`;}
 function openInstructions(){manualIndex=0;showManualPage();$('manualviewer').classList.remove('hidden');}
@@ -744,7 +745,8 @@ async function startGame(){
  }
  $('setupmsg').textContent='Starting game…';
  let r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:$('boardsetup').value,faster_movement,seed:Number($('seed').value)||20261204,auto_execute:true})});
- let j=await r.json();if(!r.ok){$('setupmsg').textContent=j.error||'Could not start game.';return;}activeGameId=j.game_id||'';
+ let j=await r.json();if(!r.ok){$('setupmsg').textContent=j.error||'Could not start game.';return;}activeGameId=j.game_id||'';activeSeatToken=j.seat_token||'';activeSeatColor=j.seat_color||'';
+ if(j.room_code)alert('Share this room code with the other players: '+j.room_code+(j.seat_color?'\nYour team: '+j.seat_color:''));
  $('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('newgame').style.display='';
  $('gamesubtitle').textContent=players.map(p=>`${teamLabel[p.color]||p.color} ${p.control==='human'?'Human':((p.profile==='random'?'Random':(profileLabels[p.profile]||p.profile.replace(/^ledger_/,'').replaceAll('_',' '))))}`).join(' · ')+(players.every(p=>p.control==='ai')?' · SPECTATOR MODE':'')+' · '+(faster_movement?' · Faster movement':'');
  poll();
@@ -1137,7 +1139,7 @@ function submitGrenade(){let [q,r]=$('grenade').value.split(',').map(Number);ans
 let lastRenderedPhase=null;
 function render(s){const previousPhase=lastRenderedPhase;lastRenderedPhase=s.phase;
  const cardPanel=$('executioncardpanel');const summaryPrompt=s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary');if(cardPanel&&!summaryPrompt){const hasExecutionCard=s.phase==='EXECUTION'&&s.execution_card?.card_image&&s.execution_card?.unit_tile_image;cardPanel.style.display=hasExecutionCard?'block':'none';$('executioncardcontent').style.display=hasExecutionCard?'block':'none';if(hasExecutionCard){if($('executioncardtitle'))$('executioncardtitle').textContent='';$('executioncardimage').src=s.execution_card.card_image;$('executionunittile').src=s.execution_card.unit_tile_image;}}state=s;if($('phase'))$('phase').textContent=s.phase+(s.stage?' · '+s.stage:'');if($('newgame'))$('newgame').disabled=false;const phaseLabel=(s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary'))?'Scoring':({BIDDING:'Bidding',PLANNING:'Planning',EXECUTION:'Execution',SCORING:'Scoring'}[s.phase]||'');const phaseRound=Math.min(8,Number((s.prompt&&(s.prompt.kind==='round_summary'||s.prompt.kind==='game_summary'))?((s.prompt.data||{}).round??s.round_index??0):(s.round_index||0))+1);$('phaseinfo').innerHTML=phaseLabel?`<div>Round ${phaseRound}</div><div>${phaseLabel}</div>`:'';$('executionsidepanel').style.display=phaseLabel?'flex':'none';const bidding=s.phase==='BIDDING',planning=!!(s.prompt&&s.prompt.kind==='plan'),showPlan=planning||s.phase==='EXECUTION';$('board').style.display='block';$('bidboardpanel').style.display=bidding?'block':'none';$('planboardpanel').style.display=showPlan?'block':'none';$('bidboardpanel').classList.toggle('hidden',!bidding);$('planboardpanel').classList.toggle('hidden',!showPlan);if(bidding)renderBidBoard(s);else $('bidboardview').innerHTML='';renderPlanBoard(s);const boardRenderSignature=JSON.stringify({phase:s.phase,board:s.board,players:(s.players||[]).map(p=>({name:p.name,color:p.color,units:(p.units||[]).map(u=>({number:u.number,position:(s.visual&&s.visual.kind==='move'&&s.visual.player===p.name&&Number(s.visual.unit)===Number(u.number)&&Array.isArray(s.visual.path)&&s.visual.path.length?s.visual.path[0]:u.position),alive:u.alive,ability:u.ability})),respawn_zone:p.respawn_zone})),prompt:s.prompt,visual:s.visual,grenadePreview:window.grenadePreview});if(boardRenderSignature!==lastBoardRenderSignature){lastBoardRenderSignature=boardRenderSignature;renderBoard(s);}renderExecutionDice(s);renderPlayers(s);renderPrompt(s.prompt);if(previousPhase!=='BIDDING'&&s.phase==='BIDDING'){setTimeout(()=>{$('bidboardview')?.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(s.error){$('prompttitle').textContent='Game startup/runtime error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(s.error)+'</pre>';}$('events').innerHTML=s.events.slice(-16).reverse().map(e=>`<div><b>${esc(e.phase)}</b> · ${esc(e.player||'Game')}: ${esc(e.detail)}</div>`).join('');const pm=s.planning_metrics||[];$('planningperf').innerHTML=pm.length?pm.slice(-8).reverse().map(m=>{const d=m.details||{};const detail=Object.keys(d).length?`<div class="muted">${Object.entries(d).map(([k,v])=>`${esc(k.replaceAll('_',' '))}: ${typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(3)):esc((typeof v==='object'&&v!==null)?JSON.stringify(v):v)}`).join(' · ')}</div>`:'';return `<div><b>Round ${m.round}</b> · ${esc(m.player)} · ${esc(m.planner)}: <b>${Number(m.seconds).toFixed(2)}s</b>${detail}</div>`}).join(''):'<span class="muted">AI planning times will appear here after the first round.</span>'; }
-async function newGame(){let r=await fetch(apiPath('/api/reset'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}activeGameId='';state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('newgame').style.display='none';$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
+async function newGame(){let r=await fetch(apiPath('/api/reset'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let j=await r.json();if(!r.ok){alert(j.error||'Cannot reset yet.');return;}activeGameId='';activeSeatToken='';activeSeatColor='';state=null;$('gameui').classList.add('hidden');$('setup').classList.remove('hidden');$('newgame').style.display='none';$('seed').value=String(Math.floor(Math.random()*900000000)+100000000);$('setupmsg').textContent='';$('phase').textContent='Setup';$('newgame').disabled=true;poll();}
  async function poll(){if(pollInFlight)return;pollInFlight=true;try{let r=await fetch(apiPath('/api/state'),{cache:'no-store'});if(!r.ok)throw Error('State request failed: HTTP '+r.status);let data=await r.json();if(activeGameId&&data.players?.length){$('setup').classList.add('hidden');$('gameui').classList.remove('hidden');$('newgame').style.display='';}try{render(data);}catch(e){console.error('Paint Arena UI render error:',e);$('phase').textContent='UI render error';$('prompttitle').textContent='Browser display error';$('promptbody').innerHTML='<pre style="white-space:pre-wrap;color:#ff9b9b">'+esc(String(e&&e.stack||e))+'</pre>';}}catch(e){console.error('Paint Arena polling error:',e);$('phase').textContent='Server disconnected';$('prompttitle').textContent='Connection error';$('promptbody').textContent=String(e&&e.message||e);}finally{pollInFlight=false;}}
 setInterval(poll,250);poll();
 </script></body></html>'''
@@ -1147,12 +1149,18 @@ class GameCancelled(Exception):
 
 class Bridge:
  def __init__(self):
-  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None
+  self.cv=threading.Condition(); self.prompt=None; self.answer=None; self.game=None; self.room_code=None; self.seat_tokens={}; self.error=None; self.finished=False; self.seed=20261204; self.log_path=None; self.config=None; self.started=False; self.auto_execute=True; self.visual=None; self.execution_card=None; self.stage='IDLE'; self.worker_active=False; self.generation=0; self.planning_positions=None; self.plan_display=None; self.current_action_player=None; self.current_bidder=None; self.planning_metrics=[]; self.planning_round_started=None
  def ask(self,kind,title,data):
   with self.cv:
    generation=getattr(threading.current_thread(),'game_generation',self.generation)
    if generation!=self.generation: raise GameCancelled('Game cancelled: a new game was started.')
-   self.prompt={'kind':kind,'title':title,'data':data,'created':time.time()}; self.answer=None; self.cv.notify_all()
+   owner=data.get('player')
+   color=data.get('color')
+   if not owner and kind in ('move','shot','respawn'):
+    owner=next((p.name for p in getattr(self.game,'players',[]) if title.startswith(('Choose movement for '+p.name,'Choose a target for '+p.name,'Choose a starting space for '+p.name))),None)
+   if not owner and kind=='grenade' and self.current_action_player: owner=self.current_action_player
+   if not owner and color: owner=next((p.name for p in getattr(self.game,'players',[]) if p.color==color),None)
+   self.prompt={'kind':kind,'title':title,'data':data,'created':time.time(),'owner':owner}; self.answer=None; self.cv.notify_all()
    while self.answer is None and self.error is None and generation==self.generation: self.cv.wait()
    if generation!=self.generation: raise GameCancelled('Game cancelled: a new game was started.')
    if self.error: raise RuntimeError(self.error)
@@ -1193,6 +1201,7 @@ class BridgeRegistry:
   object.__setattr__(self,'_local',threading.local())
   object.__setattr__(self,'_default',Bridge())
   object.__setattr__(self,'_sessions',{})
+  object.__setattr__(self,'_rooms',{})
   object.__setattr__(self,'_lock',threading.RLock())
  def _current(self):
   return getattr(self._local,'bridge',self._default)
@@ -1208,8 +1217,32 @@ class BridgeRegistry:
   with self._lock:bridge=self._sessions.get(str(game_id))
   if bridge is None:raise KeyError('Game session not found. It may have expired or the server may have restarted.')
   return bridge
+ def create_room(self,game_id,bridge,human_colors):
+  alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  with self._lock:
+   while True:
+    code=''.join(random.choice(alphabet) for _ in range(6))
+    if code not in self._rooms:break
+   bridge.room_code=code
+   bridge.seat_tokens={color:None for color in human_colors}
+   host_color=next(iter(human_colors),None);host_token=None
+   if host_color:
+    host_token=secrets.token_urlsafe(24);bridge.seat_tokens[host_color]=host_token
+   self._rooms[code]=game_id
+   return code,host_color,host_token
+ def join_room(self,code,color):
+  with self._lock:
+   game_id=self._rooms.get(str(code).upper());bridge=self._sessions.get(game_id) if game_id else None
+   if bridge is None:raise KeyError('Room not found. The game may have ended or the server restarted.')
+   if color not in bridge.seat_tokens:raise ValueError('That team is not configured as a human-controlled seat.')
+   if bridge.seat_tokens[color] is not None:raise ValueError('That team has already been claimed.')
+   token=secrets.token_urlsafe(24);bridge.seat_tokens[color]=token
+   return game_id,token
  def remove_session(self,game_id):
-  with self._lock:return self._sessions.pop(str(game_id),None)
+  with self._lock:
+   bridge=self._sessions.pop(str(game_id),None)
+   if bridge and bridge.room_code:self._rooms.pop(bridge.room_code,None)
+   return bridge
  def __getattr__(self,name):
   return getattr(self._current(),name)
  def __setattr__(self,name,value):
@@ -1689,6 +1722,9 @@ def save_configured_log(game,seed,path,board_name='unknown',game_id=None):
  path=Path(path);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(payload,indent=2,default=str),encoding='utf-8');return path
 
 class Handler(BaseHTTPRequestHandler):
+ def _seat_color(self,bridge,token):
+  if not bridge.room_code:return None
+  return next((color for color,value in bridge.seat_tokens.items() if value and secrets.compare_digest(value,str(token or ''))),None)
  def _json(self,obj,status=200):
   data=json.dumps(obj,default=str).encode();self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(data)
  def do_GET(self):
@@ -1723,8 +1759,19 @@ class Handler(BaseHTTPRequestHandler):
    else:
     data=(HERE/'game_assets'/'manual'/name).read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','public, max-age=86400');self.end_headers();self.wfile.write(data)
   elif path=='/api/state':
-   game_id=parse_qs(urlparse(self.path).query).get('game_id',[''])[0]
-   try:B.bind(B.get_session(game_id));self._json(B.snapshot())
+   query=parse_qs(urlparse(self.path).query);game_id=query.get('game_id',[''])[0];token=query.get('seat_token',[''])[0]
+   try:
+    bridge=B.get_session(game_id);B.bind(bridge);snap=B.snapshot()
+    if bridge.room_code:
+     color=self._seat_color(bridge,token)
+     if color is None:self._json({'error':'Join this room with its code and a human team before viewing the game.'},403);return
+     snap['room_code']=bridge.room_code;snap['seat_color']=color
+     prompt=snap.get('prompt')
+     if prompt and prompt.get('owner'):
+      owner_color=next((p.color for p in (bridge.game.players if bridge.game else []) if p.name==prompt['owner']),None)
+      if owner_color!=color:snap['prompt']=None
+     if snap.get('prompt'):snap['prompt'].pop('owner',None)
+    self._json(snap)
    except KeyError as exc:self._json({'error':str(exc)},404)
   elif path=='/api/artwork-geometry':
    query=parse_qs(urlparse(self.path).query)
@@ -1802,7 +1849,17 @@ class Handler(BaseHTTPRequestHandler):
       B.cv.notify_all()
      B.remove_session(game_id);self._json({'error':B.error},500)
      return
-    self._json({'ok':True,'game_id':game_id})
+    human_colors=[str(x['color']).lower() for x in specs if x.get('control')=='human']
+    room_code,host_color,host_token=B.create_room(game_id,bridge,human_colors)
+    self._json({'ok':True,'game_id':game_id,'room_code':room_code,'seat_color':host_color,'seat_token':host_token})
+    return
+   if route=='/api/join':
+    code=str(payload.get('room_code','')).strip().upper();color=str(payload.get('color','')).strip().lower()
+    try:
+     game_id,token=B.join_room(code,color)
+     self._json({'ok':True,'game_id':game_id,'seat_token':token,'seat_color':color})
+    except KeyError as exc:self._json({'error':str(exc)},404)
+    except ValueError as exc:self._json({'error':str(exc)},409)
     return
    if route=='/api/reset':
     game_id=query.get('game_id',[''])[0]
@@ -1838,6 +1895,13 @@ class Handler(BaseHTTPRequestHandler):
    game_id=query.get('game_id',[''])[0]
    try:B.bind(B.get_session(game_id))
    except KeyError as exc:self._json({'error':str(exc)},404);return
+   if B.room_code:
+    color=self._seat_color(B,query.get('seat_token',[''])[0])
+    if color is None:self._json({'error':'Invalid room seat token.'},403);return
+    prompt=B.prompt
+    if prompt and prompt.get('owner'):
+     owner_color=next((p.color for p in (B.game.players if B.game else []) if p.name==prompt['owner']),None)
+     if owner_color!=color:self._json({'error':'It is not your team decision.'},403);return
    ok,msg=B.submit(payload)
    self._json({'ok':ok,'message':msg},200 if ok else 409)
   except Exception as e:
