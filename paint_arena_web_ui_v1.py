@@ -1461,24 +1461,25 @@ def game_worker(config,seed,generation,bridge=None):
     if profile not in h.PROFILES and profile not in LEDGER_PERSONALITY_LABELS: profile=next(iter(h.PROFILES),None)
     if not profile: raise ValueError('No AI profile is available.')
     human_names.discard(player_name);spec['control']='ai';spec['profile']=profile
-     B.control_history.append({'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'player':player_name,'color':player.color,'control':control})
+    bridge.control_history.append({'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'player':player_name,'color':player.color,'control':control})
     if profile in LEDGER_PERSONALITY_LABELS:
      hard_names.add(player_name);hard_profiles[player_name]=profile;external_agents[player_name]=LedgerPersonalityAgent(profile.removeprefix('ledger_'));game.external_agent_names.add(player_name);game.agent_labels[player_name]=LEDGER_PERSONALITY_LABELS[profile];game.agent_versions[player_name]=ledger_module.get_agent_diagnostics().get('version','submitted');game.external_agents=external_agents
     else:
      hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.ai_profiles[player_name]=h.PROFILES[profile];easy_profiles[player_name]=h.PROFILES[profile]
    elif control=='human':
     spec['control']='human';human_names.add(player_name)
-     B.control_history.append({'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'player':player_name,'color':player.color,'control':control});hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.external_agents=external_agents
+    bridge.control_history.append({'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'player':player_name,'color':player.color,'control':control})
+    hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.external_agents=external_agents
    else: raise ValueError('Invalid control mode.')
   with B.cv: B.control_update=update_player_control; B.cv.notify_all()
   game.card_value_log=[];game.plan_diagnostic_log=[]
-   original_plan=game.plan
-   def tracked_plan(player_name,actions):
-    result=original_plan(player_name,actions)
-    for index,planned in enumerate(actions,1):
-     B.card_plays.append({'round':game.round_index,'player':player_name,'action_number':index,'card':str(getattr(planned,'card','')).upper(),'card_source':getattr(planned,'card_source','hand') or 'hand','unit':getattr(planned,'unit_number',None),'status':'planned','planned_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
-    return result
-   game.plan=tracked_plan
+  original_plan=game.plan
+  def tracked_plan(player_name,actions):
+   result=original_plan(player_name,actions)
+   for index,planned in enumerate(actions,1):
+    B.card_plays.append({'round':game.round_index,'player':player_name,'action_number':index,'card':str(getattr(planned,'card','')).upper(),'card_source':getattr(planned,'card_source','hand') or 'hand','unit':getattr(planned,'unit_number',None),'status':'planned','planned_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+   return result
+  game.plan=tracked_plan
   game_id=datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'_'+uuid.uuid4().hex[:8]
   game_log_path=str(Path('playtest_logs')/f'PaintArena_{game_id}_{board_name.title()}_{n}P.json')
   with B.cv:
