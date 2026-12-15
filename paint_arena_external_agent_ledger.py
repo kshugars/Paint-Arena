@@ -25,7 +25,7 @@ import paint_arena_engine_v19 as engine
 sim = engine.sim  # use the engine's own sim module so classes/rules match
 
 AGENT_NAME = "Ledger"
-AGENT_VERSION = "2.1"   # 2.1: rotation-symmetric (Cartesian) tie-breaks, six personalities, Normal rename
+AGENT_VERSION = "2.1"   # 2.1: rotation-symmetric (Cartesian) tie-breaks, six personalities, Baseline personality label
 AGENT_IDENTITY = ("Checkpoint accountant: prices every resource by marginal "
                   "special-track rank points and acts only when expected value "
                   "beats risk.")
@@ -82,7 +82,7 @@ DEFAULT_PARAMS = {
 }
 
 PERSONALITIES = {
-    "normal": {"label": "Normal",
+    "normal": {"label": "Baseline",
                "blurb": "Balanced accountant; the reference personality (formerly 'Ledger').",
                "params": {}},
     "rusher": {"label": "Rusher",
