@@ -715,7 +715,7 @@ function renderAIPerformance(completed,winnerPlayer){
 }
 function renderAIBehaviorAnalysis(completed){
  const minimum=5,groups={},coverage={games:0,eventGames:0,shotGames:0,grenadeGames:0,movementGames:0,scoreGames:0};
- const profileLabel=v=>String(v||'Unknown').replace(/^ledger_/,'').replace(/_/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase());
+ const profileLabel=v=>String(v||'Unknown').replace(/^ledger_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const ensure=(key)=>groups[key]||(groups[key]={games:new Set(),participants:0,shots:0,shotHits:0,shotKills:0,grenades:0,grenadeTargets:0,grenadeHits:0,grenadeSelfHits:0,grenadeTeamHits:0,moves:0,movementSpaces:0,movementSamples:0,scoreEvents:0,points:0,pointSamples:0});
  completed.forEach(g=>{
   const players=Array.isArray(g.players)?g.players:[],events=Array.isArray(g.events)?g.events:(Array.isArray(g.game_data?.events)?g.game_data.events:[]);
