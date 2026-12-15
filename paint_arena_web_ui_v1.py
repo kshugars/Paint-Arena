@@ -1228,6 +1228,8 @@ class BridgeRegistry:
    host_color=next(iter(human_colors),None);host_token=None
    if host_color:
     host_token=secrets.token_urlsafe(24);bridge.seat_tokens[host_color]=host_token
+   else:
+    host_color='spectator';host_token=secrets.token_urlsafe(24);bridge.seat_tokens[host_color]=host_token
    self._rooms[code]=game_id
    return code,host_color,host_token
  def join_room(self,code,color):
