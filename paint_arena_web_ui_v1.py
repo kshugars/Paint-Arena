@@ -1876,9 +1876,9 @@ class Handler(BaseHTTPRequestHandler):
      now=time.monotonic()
      for player_row in snap.get('players',[]):
       player_spec=next((x for x in (bridge.config or {}).get('players',[]) if str(x.get('color','')).lower()==player_row.get('color')),{})
+      if player_spec.get('control') in ('human','ai'): player_row['control_changeable']=True
       if player_spec.get('control')=='human':
        player_row['human']=True
-       player_row['control_changeable']=True
        seen=last_seen.get(player_row.get('color'),0)
        player_row['connected']=bool(seen and now-seen<20)
      own_player=next((p for p in (bridge.game.players if bridge.game else []) if p.color==color),None)
