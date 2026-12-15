@@ -640,9 +640,10 @@ function renderBoardBalanceReport(completed,winnerPlayer){
   const standings=Array.isArray(g.standings)?g.standings:((g.game_data&&Array.isArray(g.game_data.standings))?g.game_data.standings:[]);
   const standingFor=p=>standings.find(s=>s.player===p.name||s.name===p.name||String(s.color||'').toLowerCase()===String(p.color||'').toLowerCase())||{};
   const winnerColor=win?String(win.color||'Unknown'):'';
-  let row=add(matchups,group);row.played++;if(win&&winnerNameSafe(win))row.wins++;
+  let row=add(matchups,group);row.played++;
   row.winnerColors=row.winnerColors||{};if(winnerColor)row.winnerColors[winnerColor]=(row.winnerColors[winnerColor]||0)+1;
-  row=add(crossBoard,comboKey+' · '+board);row.played++;if(win&&winnerNameSafe(win))row.wins++;
+  row=add(crossBoard,comboKey+' · '+board);row.played++;
+  row.winnerColors=row.winnerColors||{};if(winnerColor)row.winnerColors[winnerColor]=(row.winnerColors[winnerColor]||0)+1;
   const humans=players.filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='human').length;
   const ais=players.filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='ai').length;
   const gameMode=humans&&ais?'Mixed':ais&&!humans?'All AI':humans&&!ais?'All human':'Control unknown';
@@ -660,6 +661,8 @@ function renderBoardBalanceReport(completed,winnerPlayer){
    r=add(controlRows,group+' · '+gameMode+' · '+color+' · '+controlLabel);r.played++;if(won)r.wins++;
    if(Number.isFinite(points)){r.points+=points;r.samples++;}
    if(Number.isFinite(kills)){r.kills+=kills;}
+   matchups[group].points+=Number.isFinite(points)?points:0;matchups[group].samples+=Number.isFinite(points)?1:0;
+   const crossKey=comboKey+' · '+board;crossBoard[crossKey].points+=Number.isFinite(points)?points:0;crossBoard[crossKey].samples+=Number.isFinite(points)?1:0;
    const scoreKey=group+' · '+color;
    if(!scoreRows[scoreKey])scoreRows[scoreKey]={games:0,points:0,kills:0};
    scoreRows[scoreKey].games++;scoreRows[scoreKey].points+=Number.isFinite(points)?points:0;scoreRows[scoreKey].kills+=Number.isFinite(kills)?kills:0;
@@ -672,8 +675,8 @@ function renderBoardBalanceReport(completed,winnerPlayer){
  const positionHtml=balanceTable('Starting-position advantage by board and player combination',entries(positionRows),['Board · combination · position','Games','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No starting-position results recorded.');
  const aiHtml=balanceTable('AI difficulty by board and player combination',entries(aiRows),['Board · combination · configuration','Games','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No AI difficulty results recorded.');
  const scoreHtml=balanceTable('Scoring by board, player combination, and team color',entries(scoreRows),['Board · combination · team','Games','Avg. points','Avg. kills','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.games+'</td><td>'+(v.points/v.games).toFixed(1)+'</td><td>'+(v.kills/v.games).toFixed(1)+'</td><td>'+sampleNote(v.games)+'</td></tr>','No final standings recorded.');
- const matchupHtml=balanceTable('Combination matchups by board',entries(matchups),['Board · team combination','Games','Winning team colors','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+esc(Object.entries(v.winnerColors||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,n])=>c+' ('+n+')').join(', ')||'No winner recorded')+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No combination matchups recorded.');
- const crossHtml=balanceTable('Same team combination across boards',entries(crossBoard),['Team combination · board','Games','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No cross-board comparisons recorded.');
+ const matchupHtml=balanceTable('Combination matchups by board',entries(matchups),['Board · team combination','Games','Winning team colors','Avg. points per participant','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+esc(Object.entries(v.winnerColors||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,n])=>c+' ('+n+')').join(', ')||'No winner recorded')+'</td><td>'+(v.samples?(v.points/v.samples).toFixed(1):'—')+'</td><td>'+sampleNote(v.played)+'</td></tr>','No combination matchups recorded.');
+ const crossHtml=balanceTable('Same team combination across boards',entries(crossBoard),['Team combination · board','Games','Winning team colors','Avg. points per participant','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+esc(Object.entries(v.winnerColors||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,n])=>c+' ('+n+')').join(', ')||'No winner recorded')+'</td><td>'+(v.samples?(v.points/v.samples).toFixed(1):'—')+'</td><td>'+sampleNote(v.played)+'</td></tr>','No cross-board comparisons recorded.');
  const controlHtml=balanceTable('Human vs. AI for identical combinations',entries(controlRows),['Board · combination · game mode · team · controller','Games','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No controller comparison data recorded.');
  $('statisticscontent').innerHTML+='<h3 style="margin:20px 0 8px">Board Balance & Matchup Comparison</h3><p class="muted">All groups use the actual team colors selected for each game, including custom/non-default combinations. Matchup tables compare combinations on each board and across boards. Controller comparisons use the same combination and distinguish all-human, all-AI, and mixed games; each team color is evaluated separately. Groups with fewer than '+minimum+' games/participant-games are marked Low sample. Small samples are descriptive only, not proof of an advantage.</p><div class="history-overview-breakdowns">'+matchupHtml+crossHtml+controlHtml+teamHtml+positionHtml+aiHtml+scoreHtml+'</div>';
 }
