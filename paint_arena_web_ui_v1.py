@@ -1332,6 +1332,7 @@ def human_plan(game,player):
   if n: card_options.append({'card':card,'source':'bid','count':n,'label':card.replace('_',' ')+' · Bid card'})
  units=[{'number':u.number,'position':list(u.position) if u.position else None,'ability':u.ability} for u in player.units]
  ans=B.ask_plan('Plan your actions',{'player':player.name,'cards':dict(cards),'card_options':card_options,'units':units,'action_count':game.action_count})
+ if isinstance(ans,dict) and ans.get('_takeover'): return False
  actions=[];used=Counter();counts=Counter()
  for x in ans.get('actions',[]):
   card=str(x['card']).upper();source=str(x.get('source','hand')).lower();num=int(x['unit']);used[(card,source)]+=1;counts[num]+=1
@@ -1345,12 +1346,14 @@ def human_plan(game,player):
                   'actions':[{'card':str(x['card']).upper(),'source':str(x.get('source','hand')).lower(),'unit':int(x['unit'])} for x in ans.get('actions',[])]}
   B.plan_displays[player.name]=dict(B.plan_display)
   B.cv.notify_all()
+ return True
 
 def human_move(game,player,unit,card):
  paths=h._all_movement_paths(game,unit,card)
  if paths:
   max_len=max((len(x) for x in paths),default=0);paths=[x for x in paths if len(x)==max_len]
  ans=B.ask('move',f'Choose movement for {player.name} Unit {unit.number}',{'unit':unit.number,'card':card,'paths':paths})
+ if isinstance(ans,dict) and ans.get('_takeover'): return None
  return list(paths[int(ans['choice'])])
 
 def human_shot(game,player,unit,dice_rate,excluded=None):
@@ -1360,6 +1363,7 @@ def human_shot(game,player,unit,dice_rate,excluded=None):
  for chance,_,_,enemy,target in candidates:
   line=game.board.shooting_line(unit.position,target.position);targets.append({'player':enemy.name,'unit':target.number,'pos':list(target.position),'chance':chance,'cover':game.board.behind_cover(line)})
  ans=B.ask('shot',f'Choose a target for {player.name} Unit {unit.number}',{'unit':unit.number,'targets':targets})
+ if isinstance(ans,dict) and ans.get('_takeover'): return None
  t=candidates[int(ans['choice'])][3:5];return t[0].name,t[1].number
 
 def human_grenade(game,unit):
@@ -1367,6 +1371,7 @@ def human_grenade(game,unit):
  # Walls and board edges block travel; barrels and occupied hexes do not.
  positions=sorted(game.board.grenade_reachable_positions(unit.position))
  ans=B.ask('grenade',f'Place grenade for Unit {unit.number}',{'positions':[list(x) for x in positions]})
+ if isinstance(ans,dict) and ans.get('_takeover'): return None
  pos=tuple(map(int,ans['position']))
  if not game.board.can_place_grenade(unit.position,pos):
   raise ValueError('Grenade location must be reachable within 4 walkable spaces.')
@@ -1484,6 +1489,7 @@ def game_worker(config,seed,generation,bridge=None):
   def choose_move(this,player,unit,card):
    nonlocal movement_animation_preplayed
    path=human_move(this,player,unit,card) if player.name in human_names else original_move(player,unit,card)
+   if path is None:path=original_move(player,unit,card)
    if path and unit.position is not None and B.auto_execute:
     full_path=[list(unit.position)]+[list(x) for x in path]
     if len(full_path)>1 and full_path[-1]!=full_path[0]:
@@ -1494,8 +1500,11 @@ def game_worker(config,seed,generation,bridge=None):
   def shoot(this,player,unit,target_name=None,target_no=None,dice_rate=1,excluded=None):
    if player.name in human_names:
     selected=human_shot(this,player,unit,dice_rate,excluded)
-    if selected is None:return None
-    target_name,target_no=selected
+    if selected is None:
+     available=this._available_shoot_targets(player,unit,dice_rate,excluded)
+     if available:target_name,target_no=available[0][3].name,available[0][4].number
+     else:return None
+    else:target_name,target_no=selected
    target_obj=None
    if target_name is None or target_no is None:
     available=this._available_shoot_targets(player,unit,dice_rate,excluded)
@@ -1546,12 +1555,12 @@ def game_worker(config,seed,generation,bridge=None):
     available=sorted(set(this.board.starting_spaces.get(player.color,set()))-this.occupied())
     if available:
      choice=B.ask('respawn',f'Choose a starting space for {player.name} Unit {unit.number}',{'player':player.name,'unit':unit.number,'spaces':[list(pos) for pos in available]})
-     chosen=tuple(map(int,choice.get('position',[])))
-     if chosen not in available:
+     chosen=tuple(map(int,choice.get('position',[]))) if not (isinstance(choice,dict) and choice.get('_takeover')) else None
+     if chosen is not None and chosen not in available:
       raise ValueError('Choose one of your own vacant starting spaces to respawn.')
      # Keep the unit in respawn_ready until the engine consumes this action.
      # The engine places it here and returns before resolving the assigned card.
-     action.respawn_position=chosen
+     if chosen is not None: action.respawn_position=chosen
    if player.name in human_names and action.card.upper()=='GRENADE' and unit.alive and unit.position is not None and unit not in player.respawn_ready:
     action.grenade_token=human_grenade(this,unit)
    card_name=action.card.upper()
@@ -1747,7 +1756,13 @@ def game_worker(config,seed,generation,bridge=None):
     # B uses thread-local session binding; each planning worker must bind the
     # same game bridge or it will accidentally wait on the default session.
     if bridge is not None:B.bind(bridge)
-    try:human_plan(game,human_player)
+    try:
+     submitted=human_plan(game,human_player)
+     if not submitted:
+      if human_player.name in hard_names:
+       agent=external_agents[human_player.name];plan_started=time.perf_counter();planned_actions=agent.plan_actions_for_player(game,human_player);record_ai_planning_metric(generation,game.round_index,human_player,'external_'+str(getattr(agent,'personality','ledger')),plan_started,getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{}));game.plan(human_player.name,planned_actions)
+      else:
+       plan_started=time.perf_counter();h._ai_plan(game,human_player,easy_profiles[human_player.name]);record_ai_planning_metric(generation,game.round_index,human_player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'takeover during planning'})
     except Exception as plan_error:
      human_plan_errors.append(plan_error)
      with B.cv:B.error=str(plan_error);B.cv.notify_all()
