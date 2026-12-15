@@ -208,13 +208,19 @@ def _best_grenade_token(game,p,u,profile):
                 if dice is None or blocked: continue
                 success_per_die=0.5 if cover else 5.0/6.0
                 chance=success_per_die**dice
-                weight=1.0 if owner.name!=p.name else -1.65
-                if owner.name!=p.name and victim.ability: weight+=0.2
-                score+=weight*chance
-        score*=profile.combat_weight
+                if owner.name != p.name:
+                    weight = 1.0 + (0.2 if victim.ability else 0.0)
+                else:
+                    # Easy AI must strongly avoid friendly fire, especially a
+                    # grenade that hits the throwing unit at its own position.
+                    weight = -5.0 if victim is u else -2.25
+                score += weight * chance
+        score *= profile.combat_weight
         key=(score, ai._player_frame_key(board,p,token))
         if best is None or key>best[0]: best=(key,token)
-    result=(best[0][0],best[1]) if best else None
+    # Do not use a grenade unless its expected enemy value exceeds all
+    # expected friendly damage. This prevents "best of bad options" throws.
+    result=(best[0][0],best[1]) if best and best[0][0] > 0.0 else None
     best_cache[cache_key] = result
     return result
 
