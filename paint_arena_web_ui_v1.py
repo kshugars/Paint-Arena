@@ -4,7 +4,8 @@ import argparse, json, random, sys, threading, time, contextlib, io, webbrowser,
 from collections import Counter
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse, parse_qs, quote\nimport urllib.parse
+from urllib.parse import urlparse, parse_qs, quote
+import urllib.parse
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
