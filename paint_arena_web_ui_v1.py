@@ -2016,16 +2016,17 @@ class Handler(BaseHTTPRequestHandler):
       seen=bridge.seat_last_seen.get(color,0)
       if seen and time.monotonic()-seen<20:
        self._json({'error':'That player is still online. Wait until the connection is marked Offline.'},409);return
-     if bridge.game and bridge.game.phase=='PLANNING':
-      self._json({'error':'Wait until planning is complete before changing team control.'},409);return
      pending_bid=bool(control=='ai' and bridge.current_bidder==player.name and bridge.prompt and bridge.prompt.get('kind')=='bid' and bridge.prompt.get('owner')==player.name)
-     if ((bridge.prompt and bridge.prompt.get('owner')==player.name and not pending_bid) or player.name in bridge.plan_requests or bridge.current_action_player==player.name or (bridge.current_bidder==player.name and not pending_bid)):
-      self._json({'error':'Wait until this team finishes its current decision or action, then try again.'},409);return
+     pending_prompt=bool(control=='ai' and bridge.prompt and bridge.prompt.get('owner')==player.name)
+     pending_plan=bool(control=='ai' and player.name in bridge.plan_requests and player.name not in bridge.plan_answers)
+     if (bridge.game and bridge.game.phase=='PLANNING' and not pending_plan) or (bridge.prompt and bridge.prompt.get('owner')==player.name and not pending_prompt) or (player.name in bridge.plan_requests and not pending_plan) or (bridge.current_action_player==player.name and not pending_prompt) or (bridge.current_bidder==player.name and not pending_bid):
+      self._json({'error':'That team is not waiting for a decision that can be transferred safely. Try again when its prompt is active.'},409);return
      if not bridge.control_update:
       self._json({'error':'The game worker is not ready for control changes yet.'},409);return
      try:bridge.control_update(player.name,control)
      except Exception as exc:self._json({'error':str(exc)},400);return
-     if pending_bid: bridge.answer={'_takeover':True}
+     if pending_bid or pending_prompt: bridge.answer={'_takeover':True}
+     if pending_plan: bridge.plan_answers[player.name]={'_takeover':True}
      bridge.cv.notify_all()
     B.touch(game_id);self._json({'ok':True,'control':control});return
    if route=='/api/name':
