@@ -13,12 +13,12 @@ import paint_arena_human_playtest_v1 as h
 import paint_arena_external_agent_ledger as ledger_module
 
 LEDGER_PERSONALITY_LABELS = {
-    'ledger_normal': 'Baseline',
-    'ledger_rusher': 'Rusher',
-    'ledger_turtle': 'Turtle',
-    'ledger_banker': 'Banker',
-    'ledger_zone_holder': 'Zone Holder',
-    'ledger_demolitionist': 'Demolitionist',
+    'ledger_normal': 'Medium Baseline',
+    'ledger_rusher': 'Medium Rusher',
+    'ledger_turtle': 'Medium Turtle',
+    'ledger_banker': 'Medium Banker',
+    'ledger_zone_holder': 'Medium Zone Holder',
+    'ledger_demolitionist': 'Medium Demolitionist',
 }
 EXTERNAL_AGENT_LABELS = dict(LEDGER_PERSONALITY_LABELS)
 # Legacy benchmark label retained for compatibility with older integration checks: Ledger (Claude).
@@ -829,7 +829,7 @@ function particlePath(ax,ay,bx,by,index,seed){
  return {mx:(ax+bx)/2+nx*mid,my:(ay+by)/2+ny*mid,ex:bx+nx*end,ey:by+ny*end};
 }
 const allColors=['blue','red','white','orange','yellow','green'];
-const profileLabels={ledger_normal:'Baseline',ledger_rusher:'Rusher',ledger_turtle:'Turtle',ledger_banker:'Banker',ledger_zone_holder:'Zone Holder',ledger_demolitionist:'Demolitionist'};
+const profileLabels={random:'Easy Random',aggressive:'Easy Aggressive',strategic:'Easy Strategic',balanced:'Easy Balanced',specialist:'Easy Specialist',defensive:'Easy Defensive',opportunistic:'Easy Opportunistic','energy efficient':'Easy Energy Efficient',ledger_normal:'Medium Baseline',ledger_rusher:'Medium Rusher',ledger_turtle:'Medium Turtle',ledger_banker:'Medium Banker',ledger_zone_holder:'Medium Zone Holder',ledger_demolitionist:'Medium Demolitionist'};
 function profileDisplayName(key){return profileLabels[key]||String(key||'').replace(/^ledger_/,'').replace(/_/g,' ');}
 const abilityColors={STAMINA:'#ef4444',ACCURACY:'#22c55e',SNEAKY:'#f97316',SMART:'#3b82f6',FAST:'#eab308',DODGE:'#a855f7'};
 const boardOrder=['keep','bloom','whirl','tree','funnel','spark'];
@@ -886,13 +886,13 @@ function setPlayerMode(mode){
  applyCombination();
 }
 const easyProfiles=[
- ['random','Random'],['aggressive','Aggressive'],['strategic','Strategic'],['balanced','Balanced'],
- ['specialist','Specialist'],['defensive','Defensive'],['opportunistic','Opportunistic'],
- ['energy efficient','Energy Efficient']
+ ['random','Easy Random'],['aggressive','Easy Aggressive'],['strategic','Easy Strategic'],['balanced','Easy Balanced'],
+ ['specialist','Easy Specialist'],['defensive','Easy Defensive'],['opportunistic','Easy Opportunistic'],
+ ['energy efficient','Easy Energy Efficient']
 ];
 const mediumProfiles=[
- ['random','Random'],['ledger_normal','Baseline'],['ledger_rusher','Rusher'],['ledger_turtle','Turtle'],
- ['ledger_banker','Banker'],['ledger_zone_holder','Zone Holder'],['ledger_demolitionist','Demolitionist']
+ ['random','Medium Random'],['ledger_normal','Medium Baseline'],['ledger_rusher','Medium Rusher'],['ledger_turtle','Medium Turtle'],
+ ['ledger_banker','Medium Banker'],['ledger_zone_holder','Medium Zone Holder'],['ledger_demolitionist','Medium Demolitionist']
 ];
 function profileChoices(selected,difficulty){
  let list=difficulty==='medium'?mediumProfiles:easyProfiles;
