@@ -586,7 +586,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
  #executionsidepanel{display:flex!important;order:1!important;width:100%!important;min-height:0!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:center!important;gap:10px!important;padding:8px 0!important}
  #phaseinfo{flex:1 0 100%!important;margin:0!important}
  #executioncardpanel{flex:1 1 100%!important;width:100%!important;margin:0!important;padding:0!important}
- #executioncardcontent{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important}
+ #executioncardcontent{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important}
  #executioncardcontent .execution-card-stack{flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}
  #executioncardcontent .execution-card-stack img:first-child{width:66px!important;height:66px!important}
  #executioncardcontent .execution-card-stack img:last-child{width:min(34vw,150px)!important;max-width:100%!important}
