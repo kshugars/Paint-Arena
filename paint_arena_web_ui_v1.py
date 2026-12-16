@@ -2193,9 +2193,24 @@ class BatchSimulationManager:
   return True
 
 BATCH=BatchSimulationManager()
-CONTACT_RECIPIENT="KShug25@gmail.com"
 CONTACT_RATE_LOCK=threading.Lock()
 CONTACT_RATE_LIMIT={}
+
+def supabase_contact_api(table, method='GET', query='', payload=None, prefer=None):
+ url=(os.environ.get('SUPABASE_URL') or '').strip().rstrip('/')
+ key=(os.environ.get('SUPABASE_SERVICE_ROLE_KEY') or os.environ.get('SUPABASE_SECRET_KEY') or '').strip()
+ if not url or not key:
+  raise RuntimeError('Supabase is not configured.')
+ endpoint=(url if url.endswith('/rest/v1') else url+'/rest/v1')+'/'+table
+ if query:endpoint+='?'+query
+ headers={'apikey':key,'Content-Type':'application/json'}
+ if not key.startswith('sb_secret_'):headers['Authorization']='Bearer '+key
+ if prefer:headers['Prefer']=prefer
+ data=json.dumps(payload,default=str).encode('utf-8') if payload is not None else None
+ request=urllib.request.Request(endpoint,data=data,headers=headers,method=method)
+ with urllib.request.urlopen(request,timeout=15) as response:
+  raw=response.read().decode('utf-8','replace')
+  return json.loads(raw) if raw.strip() else None
 
 def supabase_upsert_game(payload):
  url=(os.environ.get('SUPABASE_URL') or '').strip().rstrip('/')
@@ -2403,9 +2418,9 @@ class Handler(BaseHTTPRequestHandler):
     message=str(payload.get('message','')).strip()
     if payload.get('website'):
      self._json({'ok':True});return
-    if not name or len(name)>80 or not email or len(email)>254 or not message or len(message)>5000 or any(ord(c)<32 and c not in '\r\n\t' for c in name+email+message):
+    if not name or len(name)>80 or not email or len(email)>254 or not message or len(message)>5000 or any(ord(c)<32 and c not in '\\r\\n\\t' for c in name+email+message):
      self._json({'error':'Please provide a valid name, email address, and message (maximum 5,000 characters).'},400);return
-    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",email):
+    if not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+",email):
      self._json({'error':'Please enter a valid email address.'},400);return
     client_ip=self.client_address[0]
     now=time.time()
@@ -2419,18 +2434,45 @@ class Handler(BaseHTTPRequestHandler):
     sender=(os.environ.get('CONTACT_FROM') or '').strip()
     if not api_key or not sender:
      self._json({'error':'Contact email is not configured yet. Please try again later.'},503);return
-    body_text=f"New Paint Arena contact message\n\nFrom: {name}\nReply-to: {email}\n\n{message}"
-    mail_payload={'from':sender,'to':[CONTACT_RECIPIENT],'reply_to':email,'subject':'Paint Arena contact message','text':body_text}
+    try:
+     settings_rows=supabase_contact_api('contact_settings','GET','id=eq.1&select=recipient_email,subject,enabled')
+     settings=settings_rows[0] if settings_rows else None
+     if not settings or not settings.get('enabled',True):
+      self._json({'error':'Contact email is temporarily unavailable. Please try again later.'},503);return
+     recipient=str(settings.get('recipient_email') or '').strip()
+     subject=str(settings.get('subject') or '').strip()
+     if not recipient or not subject or len(recipient)>254 or len(subject)>200:
+      raise RuntimeError('Contact settings are incomplete or invalid.')
+     row={'name':name,'reply_to':email,'message':message,'recipient_email':recipient,'subject':subject,'sender_email':sender,'status':'pending'}
+     saved=supabase_contact_api('contact_messages','POST','',row,'return=representation')
+     if not saved or not saved[0].get('id'):
+      raise RuntimeError('Contact message could not be recorded.')
+     message_id=saved[0]['id']
+    except Exception as exc:
+     print(f'[Paint Arena] CONTACT_DATABASE_ERROR {type(exc).__name__}: {exc}',flush=True)
+     self._json({'error':'The contact service is temporarily unavailable. Please try again later.'},503);return
+    body_text=f"New Paint Arena contact message\\n\\nFrom: {name}\\nReply-to: {email}\\n\\n{message}"
+    mail_payload={'from':sender,'to':[recipient],'reply_to':email,'subject':subject,'text':body_text}
     request=urllib.request.Request('https://api.resend.com/emails',data=json.dumps(mail_payload).encode('utf-8'),headers={'Authorization':'Bearer '+api_key,'Content-Type':'application/json'},method='POST')
     try:
      with urllib.request.urlopen(request,timeout=15) as response:
-      print(f'[Paint Arena] CONTACT_EMAIL status={response.status}',flush=True)
+      result=json.loads(response.read().decode('utf-8','replace') or '{}')
+      resend_id=result.get('id')
+      try:
+       supabase_contact_api('contact_messages','PATCH','id=eq.'+urllib.parse.quote(str(message_id),safe=''),{'status':'sent','resend_id':resend_id,'sent_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+      except Exception as db_exc:
+       print(f'[Paint Arena] CONTACT_STATUS_UPDATE_ERROR {type(db_exc).__name__}: {db_exc}',flush=True)
+      print(f'[Paint Arena] CONTACT_EMAIL status={response.status} message_id={message_id} resend_id={resend_id}',flush=True)
       self._json({'ok':True});return
     except urllib.error.HTTPError as exc:
      detail=exc.read().decode('utf-8','replace')[:500]
+     try:supabase_contact_api('contact_messages','PATCH','id=eq.'+urllib.parse.quote(str(message_id),safe=''),{'status':'failed','error_detail':detail})
+     except Exception as db_exc:print(f'[Paint Arena] CONTACT_STATUS_UPDATE_ERROR {type(db_exc).__name__}: {db_exc}',flush=True)
      print(f'[Paint Arena] CONTACT_EMAIL_ERROR status={exc.code} response={detail}',flush=True)
      self._json({'error':'The email service could not send your message. Please try again later.'},502);return
     except Exception as exc:
+     try:supabase_contact_api('contact_messages','PATCH','id=eq.'+urllib.parse.quote(str(message_id),safe=''),{'status':'failed','error_detail':f'{type(exc).__name__}: {exc}'[:500]})
+     except Exception as db_exc:print(f'[Paint Arena] CONTACT_STATUS_UPDATE_ERROR {type(db_exc).__name__}: {db_exc}',flush=True)
      print(f'[Paint Arena] CONTACT_EMAIL_ERROR {type(exc).__name__}: {exc}',flush=True)
      self._json({'error':'The email service is temporarily unavailable. Please try again later.'},502);return
    if route=='/api/batch/start':
