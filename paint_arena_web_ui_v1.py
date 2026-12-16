@@ -596,7 +596,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
   <label>AI difficulty<br><select id="batchdifficulty" onchange="updateBatchProfiles()"><option value="medium" selected>Medium</option><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
   <label class="batch-personality-field">AI personalities (select at least 2)<div id="batchprofilechoices" class="batch-profile-choices" aria-label="AI personalities"></div><select id="batchprofile" multiple size="7" hidden></select></label>
  </div>
- <p class="muted batch-note">Tournament mode: Easy and Medium AI personalities compete against one another. Each game pits different selected personalities against one another. The runner cycles through board and team combinations, rotates seating, and balances personality combinations. Select at least as many personalities as the largest player count.</p>
+ <p class="muted batch-note">Tournament mode: Easy, Medium, or Hard AI personalities compete against one another. Each game pits different selected personalities against one another. The runner cycles through board and team combinations, rotates seating, and balances personality combinations. Select at least as many personalities as the largest player count.</p>
  <div class="row" style="margin:12px 0"><button id="batchstart" class="primary" onclick="startBatchSimulations()">Start batch</button><button id="batchstop" onclick="stopBatchSimulations()" disabled>Stop batch</button><span id="batchmessage" class="muted"></span></div>
  <div id="batchresults" class="history-overview"><p class="muted">No batch has been run in this session.</p></div>
 </section>
