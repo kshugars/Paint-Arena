@@ -1707,18 +1707,34 @@ def game_worker(config,seed,generation,bridge=None):
    if player is None or spec is None: raise ValueError('Unknown team.')
    if control=='ai':
     profile=spec.get('profile')
-    if profile not in h.PROFILES and profile not in LEDGER_PERSONALITY_LABELS: profile=next(iter(h.PROFILES),None)
+    if profile not in h.PROFILES and profile not in LEDGER_PERSONALITY_LABELS and profile not in HARD_PERSONALITY_LABELS:
+     difficulty=str(spec.get('difficulty','easy')).lower()
+     choices=HARD_PERSONALITY_LABELS if difficulty=='hard' else (LEDGER_PERSONALITY_LABELS if difficulty=='medium' else h.PROFILES)
+     profile=next(iter(choices),None)
     if not profile: raise ValueError('No AI profile is available.')
     human_names.discard(player_name);spec['control']='ai';spec['profile']=profile
     bridge.control_history.append({'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'player':player_name,'color':player.color,'control':control})
-    if profile in LEDGER_PERSONALITY_LABELS:
-     hard_names.add(player_name);hard_profiles[player_name]=profile;external_agents[player_name]=LedgerPersonalityAgent(profile.removeprefix('ledger_'));game.external_agent_names.add(player_name);game.agent_labels[player_name]=LEDGER_PERSONALITY_LABELS[profile];game.agent_versions[player_name]=ledger_module.get_agent_diagnostics().get('version','submitted');game.external_agents=external_agents
+    if profile in HARD_PERSONALITY_LABELS:
+     hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None)
+     search_names.add(player_name);search_profiles[player_name]=profile;search_agents[player_name]=make_hard_search_agent(profile.removeprefix('hard_'))
+     game.execution_agents=dict(search_agents);game.external_agent_names.add(player_name)
+     game.agent_labels[player_name]=HARD_PERSONALITY_LABELS[profile];game.agent_versions[player_name]='Hard Search AI '+str(hard_ai_module.AGENT_VERSION)
+    elif profile in LEDGER_PERSONALITY_LABELS:
+     search_names.discard(player_name);search_profiles.pop(player_name,None);search_agents.pop(player_name,None);game.execution_agents=dict(search_agents)
+     hard_names.add(player_name);hard_profiles[player_name]=profile;external_agents[player_name]=LedgerPersonalityAgent(profile.removeprefix('ledger_'))
+     game.external_agent_names.add(player_name);game.agent_labels[player_name]=LEDGER_PERSONALITY_LABELS[profile]
+     game.agent_versions[player_name]=ledger_module.get_agent_diagnostics().get('version','submitted');game.external_agents=external_agents
     else:
-     hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.ai_profiles[player_name]=h.PROFILES[profile];easy_profiles[player_name]=h.PROFILES[profile]
+     hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None)
+     search_names.discard(player_name);search_profiles.pop(player_name,None);search_agents.pop(player_name,None);game.execution_agents=dict(search_agents)
+     game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None)
+     game.ai_profiles[player_name]=h.PROFILES[profile];easy_profiles[player_name]=h.PROFILES[profile]
    elif control=='human':
     spec['control']='human';human_names.add(player_name)
     bridge.control_history.append({'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'player':player_name,'color':player.color,'control':control})
-    hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None);game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.external_agents=external_agents
+    hard_names.discard(player_name);hard_profiles.pop(player_name,None);external_agents.pop(player_name,None)
+    search_names.discard(player_name);search_profiles.pop(player_name,None);search_agents.pop(player_name,None);game.execution_agents=dict(search_agents)
+    game.external_agent_names.discard(player_name);game.agent_labels.pop(player_name,None);game.agent_versions.pop(player_name,None);game.external_agents=external_agents
    else: raise ValueError('Invalid control mode.')
   with B.cv: B.control_update=update_player_control; B.cv.notify_all()
   game.card_value_log=[];game.plan_diagnostic_log=[]
