@@ -2105,15 +2105,35 @@ class BatchSimulationManager:
   if any(n>len(profiles) for n in counts):return False,'Select at least as many personalities as the largest player count.'
   color_combinations={n:list(itertools.combinations(colors,n)) for n in counts};profile_combinations={n:list(itertools.combinations(profiles,n)) for n in counts}
   if any(not profile_combinations[n] for n in counts):return False,'No valid personality combinations are available for the selected player counts.'
-  combo_indices={n:0 for n in counts};profile_indices={n:0 for n in counts};configs=[]
+  combo_indices={n:0 for n in counts};profile_appearances={n:{p:0 for p in profiles} for n in counts};profile_board_appearances={n:{(p,b):0 for p in profiles for b in boards} for n in counts};profile_pair_appearances={n:{} for n in counts};profile_tie_cursor={n:0 for n in counts};count_game_indices={n:0 for n in counts};configs=[]
   for i in range(games):
    n=counts[i%len(counts)];board=boards[i%len(boards)]
    color_options=color_combinations[n];base=list(color_options[combo_indices[n]%len(color_options)]);combo_indices[n]+=1
    color_offset=i%len(base);selected_colors=base[color_offset:]+base[:color_offset]
-   profile_options=profile_combinations[n];selected_profiles=list(profile_options[profile_indices[n]%len(profile_options)]);profile_indices[n]+=1
-   profile_offset=(i//max(1,len(color_options)))%len(selected_profiles);selected_profiles=selected_profiles[profile_offset:]+selected_profiles[:profile_offset]
+   profile_options=profile_combinations[n]
+   # Choose the matchup that best balances overall appearances, this board, and
+   # repeated head-to-head pairings. Rotate ties so list order does not dominate.
+   cursor=profile_tie_cursor[n]%len(profile_options)
+   ordered_options=profile_options[cursor:]+profile_options[:cursor]
+   def profile_balance_score(combo):
+    projected={p:profile_appearances[n][p]+(1 if p in combo else 0) for p in profiles}
+    pair_keys=[tuple(sorted(pair)) for pair in itertools.combinations(combo,2)]
+    board_load=sum(profile_board_appearances[n][(p,board)] for p in combo)
+    pair_load=sum(profile_pair_appearances[n].get(pair,0) for pair in pair_keys)
+    pair_peak=max((profile_pair_appearances[n].get(pair,0) for pair in pair_keys),default=0)
+    return (max(projected.values()),sum(v*v for v in projected.values()),board_load,pair_peak,pair_load)
+   selected_profiles=list(min(ordered_options,key=profile_balance_score))
+   chosen_index=ordered_options.index(tuple(selected_profiles))
+   profile_tie_cursor[n]=(cursor+chosen_index+1)%len(profile_options)
+   for p in selected_profiles:
+    profile_appearances[n][p]+=1
+    profile_board_appearances[n][(p,board)]+=1
+   for pair in itertools.combinations(selected_profiles,2):
+    pair=tuple(sorted(pair));profile_pair_appearances[n][pair]=profile_pair_appearances[n].get(pair,0)+1
+   game_index=count_game_indices[n];count_game_indices[n]+=1
+   profile_offset=game_index%len(selected_profiles);selected_profiles=selected_profiles[profile_offset:]+selected_profiles[:profile_offset]
    players=[{'color':color,'control':'ai','difficulty':('hard' if selected_profiles[pos] in HARD_PERSONALITY_LABELS else ('medium' if selected_profiles[pos] in LEDGER_PERSONALITY_LABELS else 'easy')) if difficulty=='mixed' else difficulty,'profile':selected_profiles[pos]} for pos,color in enumerate(selected_colors)]
-   configs.append({'board':board,'players':players,'first_player_index':i%len(selected_colors),'faster_movement':False})
+   configs.append({'board':board,'players':players,'first_player_index':game_index%len(selected_colors),'faster_movement':False})
   with self.lock:
    if self.state.get('running'):return False,'A batch is already running.'
    self.stop_event.clear();self.current_bridge=None
