@@ -684,11 +684,11 @@ function renderStatistics(games){
    const src=st.breakdown||st.score_breakdown||{};
    const breakdown=st.breakdown||{};
    const row=team[color]||(team[color]={games:0,wins:0,points:0,red:0,green:0,blue:0,energy:0,kills:0});
-   row.games++;if(won)row.wins++;row.points+=Number(st.points)||0;
+   row.games++;if(won)row.wins++;row.points+=Number(st.points)||0;if(Object.keys(breakdown).length)row.sourceSamples=(row.sourceSamples||0)+1;
    row.red+=Number(breakdown.red??st.red_points)||0;row.green+=Number(breakdown.green??st.green_points)||0;row.blue+=Number(breakdown.blue??st.blue_points)||0;
    row.energy+=Number(breakdown.energy??st.energy_points)||0;row.kills+=Number(breakdown.kill??st.kill_points)||0;
    const index=startOrder.indexOf(p.name);
-   if(index>=0){const key="Position "+(index+1)+" ("+ps.length+" players)",pr=position[key]||(position[key]={games:0,wins:0,points:0,red:0,green:0,blue:0,energy:0,kills:0});pr.games++;if(won)pr.wins++;pr.points+=Number(st.points)||0;pr.red+=Number(breakdown.red??st.red_points)||0;pr.green+=Number(breakdown.green??st.green_points)||0;pr.blue+=Number(breakdown.blue??st.blue_points)||0;pr.energy+=Number(breakdown.energy??st.energy_points)||0;pr.kills+=Number(breakdown.kill??st.kill_points)||0;}
+   if(index>=0){const key="Position "+(index+1)+" ("+ps.length+" players)",pr=position[key]||(position[key]={games:0,wins:0,points:0,red:0,green:0,blue:0,energy:0,kills:0});pr.games++;if(won)pr.wins++;pr.points+=Number(st.points)||0;if(Object.keys(breakdown).length)pr.sourceSamples=(pr.sourceSamples||0)+1;pr.red+=Number(breakdown.red??st.red_points)||0;pr.green+=Number(breakdown.green??st.green_points)||0;pr.blue+=Number(breakdown.blue??st.blue_points)||0;pr.energy+=Number(breakdown.energy??st.energy_points)||0;pr.kills+=Number(breakdown.kill??st.kill_points)||0;}
    const control=String(p.initial_control||p.control||"").toLowerCase(),diff=control==="human"?"Human":String(p.difficulty||"Unknown").toUpperCase()+" AI";
    const drow=difficulty[diff]||(difficulty[diff]={played:0,wins:0,points:0,kills:0,respawns:0,red:0,green:0,blue:0});drow.played++;if(won)drow.wins++;drow.points+=Number(st.points)||0;drow.kills+=Number(st.kill_track)||0;drow.respawns+=Number(st.respawn_track)||0;drow.red+=Number(breakdown.red??st.red_points)||0;drow.green+=Number(breakdown.green??st.green_points)||0;drow.blue+=Number(breakdown.blue??st.blue_points)||0;
    const label=control==="human"?"Human":String(p.profile||"Unknown")+" ("+String(p.difficulty||"unknown").toUpperCase()+")";
