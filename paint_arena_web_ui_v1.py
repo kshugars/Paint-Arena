@@ -706,19 +706,26 @@ function renderStatistics(games){
    const key=group+" · Full game",r=phase[key]||(phase[key]={total:0,games:0,rounds:0,actions:0});r.total+=Number(g.duration_seconds)||0;r.games++;
   });
   const finalPoints=new Map(ps.map(p=>[p.name,Number((standings.find(x=>x.player===p.name||x.name===p.name||String(x.color||"").toLowerCase()===String(p.color||"").toLowerCase())||{}).points)||0]));
-  const availabilitySeen=new Set(),playedSeen=new Set(),scoreSeen=new Set();
+  const winNames=new Set([winnerFor(g)]);
+  const availabilitySeen=new Set(),playedSeen=new Set();
+  const cardRecord=name=>cards[name]||(cards[name]={availableRounds:0,playedRounds:0,executed:0,respawn:0,outcomes:new Map()});
+  const outcomeFor=(record,player)=>{const key=String(g.game_id||g.inserted_at||g.ended_at||"game")+"|"+player;if(!record.outcomes.has(key))record.outcomes.set(key,{selected:false,points:finalPoints.get(player),won:winNames.has(player)});return record.outcomes.get(key);};
   plays.forEach(play=>{
-   const name=String(play.card||"Unknown").toUpperCase(),r=cards[name]||(cards[name]={availableRounds:0,playedRounds:0,executed:0,respawn:0,scoreTotal:0,scoreSamples:0});
+   const name=String(play.card||"Unknown").toUpperCase(),r=cardRecord(name);
    const player=String(play.player||"Unknown"),round=String(play.round??"");
    const key=player+"|"+round;
    if(play.available_card_counts&&typeof play.available_card_counts==="object"&&!availabilitySeen.has(key)){
     availabilitySeen.add(key);
-    Object.entries(play.available_card_counts).forEach(([card,count])=>{const cr=cards[String(card).toUpperCase()]||(cards[String(card).toUpperCase()]={availableRounds:0,playedRounds:0,executed:0,respawn:0,scoreTotal:0,scoreSamples:0});if(Number(count)>0)cr.availableRounds++;});
+    Object.entries(play.available_card_counts).forEach(([card,count])=>{
+     if(Number(count)>0){const cr=cardRecord(String(card).toUpperCase());cr.availableRounds++;outcomeFor(cr,player);}
+    });
    }
    const cardKey=key+"|"+name;
-   if(play.status==="planned"&&!playedSeen.has(cardKey)){playedSeen.add(cardKey);r.playedRounds++;}
+   if(play.status==="planned"){
+    const outcome=outcomeFor(r,player);outcome.selected=true;
+    if(!playedSeen.has(cardKey)){playedSeen.add(cardKey);r.playedRounds++;}
+   }
    if(play.status==="executed"){r.executed++;if(play.used_for_respawn)r.respawn++;}
-   if(!scoreSeen.has(cardKey)&&finalPoints.has(player)){scoreSeen.add(cardKey);r.scoreTotal+=finalPoints.get(player);r.scoreSamples++;}
   });
  });
  const teamRows=Object.entries(team).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.points,v.games)+'</td><td>'+v.games+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.games)+'%</td><td>'+(v.sourceSamples?avg(v.red,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.green,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.blue,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.energy,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.kills,v.sourceSamples):'—')+'</td></tr>').join("");
@@ -729,8 +736,21 @@ function renderStatistics(games){
  html+=section("Time taken",'<p class="muted">Shown separately for games containing humans, Hard AI, Medium AI, or Easy AI. A mixed game can contribute to more than one category. Total time is the average total for that phase per game; full-game time is averaged per game. Average per action is shown only for Execution.</p>'+rowsTable(["Phase (including full game)","Average per round","Average per action","Total time per game"],timeRows));
  const pRows=Object.entries(personality).concat(Object.entries(difficulty).map(([k,v])=>["Difficulty aggregate · "+k,v])).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.played)+'%</td><td>'+avg(v.points,v.played)+'</td><td>'+avg(v.kills,v.played)+'</td><td>'+avg(v.respawns,v.played)+'</td><td>'+(v.sourceSamples?avg(v.red,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.green,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.blue,v.sourceSamples):'—')+'</td></tr>').join("");
  html+=section("AI personality",pRows?rowsTable(["Personality / human / difficulty aggregate","Played","Wins","Win rate","Ave points","Ave kills","Ave respawns","Ave points from red","Ave points from green","Ave points from blue"],pRows):'<p class="muted">No personality records available.</p>');
- const cardRows=Object.entries(cards).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+(v.availableRounds?avg(100*v.playedRounds,v.availableRounds)+'%':'—')+'</td><td>'+v.playedRounds+'</td><td>'+(v.executed?avg(100*v.respawn,v.executed)+'%':'—')+'</td><td>'+(v.scoreSamples?avg(v.scoreTotal,v.scoreSamples):'—')+'</td></tr>').join("");
- html+=section("Card use",'<p class="muted">Chance played when available is measured per player-round: the card was present in the available action deck and was selected at least once that round. Respawn rate is the share of executed uses where the assigned unit was awaiting respawn. Average score is the final player score in games where the card was selected; this is an association, not proof the card caused the score. Older games without saved card-availability or respawn-linkage data show —.</p>'+rowsTable(["Card name","Chance played when available","Times selected","Used for respawn","Average final score when selected"],cardRows));
+ const cardRows=Object.entries(cards).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>{
+  const outcomes=[...(v.outcomes||new Map()).values()],selected=outcomes.filter(x=>x.selected),notSelected=outcomes.filter(x=>!x.selected);
+  const selectedWins=selected.filter(x=>x.won).length,otherWins=notSelected.filter(x=>x.won).length;
+  const selectedScore=selected.reduce((n,x)=>n+(Number(x.points)||0),0),otherScore=notSelected.reduce((n,x)=>n+(Number(x.points)||0),0);
+  const winAdv=selected.length&&notSelected.length?(100*selectedWins/selected.length-100*otherWins/notSelected.length):null;
+  const scoreAdv=selected.length&&notSelected.length?(selectedScore/selected.length-otherScore/notSelected.length):null;
+  let assessment="Not enough data";
+  if(selected.length>=20&&notSelected.length>=20){
+   if(winAdv>=8||scoreAdv>=1.5)assessment="Potentially strong";
+   else if(winAdv<=-8||scoreAdv<=-1.5)assessment="Potentially weak";
+   else assessment="Likely balanced";
+  }
+  return '<tr><td>'+esc(k)+'</td><td>'+(v.availableRounds?avg(100*v.playedRounds,v.availableRounds)+'%':'—')+'</td><td>'+v.playedRounds+'</td><td>'+(v.executed?avg(100*v.respawn,v.executed)+'%':'—')+'</td><td>'+selected.length+'</td><td>'+notSelected.length+'</td><td>'+(winAdv===null?'—':(winAdv>0?'+':'')+winAdv.toFixed(1)+' pp')+'</td><td>'+(scoreAdv===null?'—':(scoreAdv>0?'+':'')+scoreAdv.toFixed(1))+'</td><td>'+assessment+'</td></tr>';
+ }).join("");
+ html+=section("Card balance",'<p class="muted">Play rate = player-rounds where the card was selected ÷ player-rounds where it was available. Respawn use = executed card assignments to units awaiting respawn. Win and score advantages compare player-games where the card was selected at least once against player-games where it was available but never selected. These are useful balance signals, not proof of causation: player skill, board, opponents, and game situation can affect results. An assessment requires at least 20 selected and 20 unselected player-games; otherwise it remains Not enough data. Older games without card-availability records are excluded.</p>'+rowsTable(["Card","Play rate when available","Rounds selected","Respawn use","Games selected","Games not selected","Win-rate advantage","Score advantage","Assessment"],cardRows||'<tr><td colspan="9">No card-use data recorded yet.</td></tr>'));
  $("statisticscontent").innerHTML=html;
 }
 async function loadStatistics(){
