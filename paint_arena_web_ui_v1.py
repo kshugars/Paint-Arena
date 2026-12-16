@@ -721,11 +721,14 @@ function renderStatistics(games){
     });
    }
    const cardKey=key+"|"+name;
-   if(play.status==="planned"){
+   const status=String(play.status||"").toLowerCase();
+   // An executed card was necessarily selected, even if the telemetry no longer
+   // retains an intermediate "planned" record for that player-round.
+   if(play.selected===true||["planned","selected","executed","played","complete","completed"].includes(status)){
     const outcome=outcomeFor(r,player);outcome.selected=true;
     if(!playedSeen.has(cardKey)){playedSeen.add(cardKey);r.playedRounds++;}
    }
-   if(play.status==="executed"){r.executed++;if(play.used_for_respawn)r.respawn++;}
+   if(status==="executed"){r.executed++;if(play.used_for_respawn)r.respawn++;}
   });
  });
  const teamRows=Object.entries(team).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.points,v.games)+'</td><td>'+v.games+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.games)+'%</td><td>'+(v.sourceSamples?avg(v.red,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.green,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.blue,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.energy,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.kills,v.sourceSamples):'—')+'</td></tr>').join("");
