@@ -1463,7 +1463,7 @@ class Bridge:
   for p in ordered_players:
    prof=g.ai_profiles.get(p.name);spec=next((x for x in (B.config or {}).get('players',[]) if str(x.get('color','')).lower()==p.color),{})
    if spec.get('control')=='human': profile_name=(spec.get('player_name') or 'human').strip() or 'human'
-   elif p.name in getattr(g,'external_agent_names',set()): profile_name=str(spec.get('profile','ledger_normal')).removeprefix('ledger_').replace('_',' ').title()
+   elif p.name in getattr(g,'agent_labels',{}): profile_name=g.agent_labels[p.name]
    else: profile_name=prof.name if prof else 'Human'
    # Eliminated units are sent to the respawn-zone display immediately.
    unit_rows=[]
@@ -2017,8 +2017,8 @@ def game_worker(config,seed,generation,bridge=None):
     if player.name in human_names:
      human_choice=human_bid(game,player)
      if human_choice is not None: choice=human_choice
-    if choice is None and player.name in hard_names:
-     agent=external_agents[player.name]
+    if choice is None and (player.name in hard_names or player.name in search_names):
+     agent=search_agents.get(player.name) or external_agents[player.name]
      choice=agent.choose_bid_for_player(game,player)
      if choice is None:
       if any(s.bidder==player.name for s in game.bid_slots.values()): continue
@@ -2046,8 +2046,8 @@ def game_worker(config,seed,generation,bridge=None):
     try:
      submitted=human_plan(game,human_player)
      if not submitted:
-      if human_player.name in hard_names:
-       agent=external_agents[human_player.name];plan_started=time.perf_counter();planned_actions=agent.plan_actions_for_player(game,human_player);record_ai_planning_metric(generation,game.round_index,human_player,'external_'+str(getattr(agent,'personality','ledger')),plan_started,getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{}));game.plan(human_player.name,planned_actions)
+      if human_player.name in hard_names or human_player.name in search_names:
+       agent=search_agents.get(human_player.name) or external_agents[human_player.name];plan_started=time.perf_counter();planned_actions=agent.plan_actions_for_player(game,human_player);diagnostics=getattr(agent,'last_diagnostics',{}) if human_player.name in search_names else getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{});planner=('hard_search_v'+str(hard_ai_module.AGENT_VERSION)) if human_player.name in search_names else 'external_'+str(getattr(agent,'personality','ledger'));record_ai_planning_metric(generation,game.round_index,human_player,planner,plan_started,diagnostics);game.plan(human_player.name,planned_actions)
       else:
        plan_started=time.perf_counter();h._ai_plan(game,human_player,easy_profiles[human_player.name]);record_ai_planning_metric(generation,game.round_index,human_player,'calibrated_v2.8',plan_started,{'planner_total_seconds':round(time.perf_counter()-plan_started,6),'stage_detail':'takeover during planning'})
     except Exception as plan_error:
@@ -2061,11 +2061,13 @@ def game_worker(config,seed,generation,bridge=None):
    for player in players:
     ensure_current()
     if player.name in human_names:continue
-    if player.name in hard_names:
-     agent=external_agents[player.name]
+    if player.name in hard_names or player.name in search_names:
+     agent=search_agents.get(player.name) or external_agents[player.name]
      plan_started=time.perf_counter()
      planned_actions=agent.plan_actions_for_player(game,player)
-     record_ai_planning_metric(generation,game.round_index,player,'external_'+str(getattr(agent,'personality','ledger')),plan_started,getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{}))
+     diagnostics=getattr(agent,'last_diagnostics',{}) if player.name in search_names else getattr(ledger_module,'_LAST_PLAN_DIAGNOSTICS',{})
+     planner=('hard_search_v'+str(hard_ai_module.AGENT_VERSION)) if player.name in search_names else 'external_'+str(getattr(agent,'personality','ledger'))
+     record_ai_planning_metric(generation,game.round_index,player,planner,plan_started,diagnostics)
      game.plan(player.name,planned_actions)
     else:
      plan_started=time.perf_counter()
@@ -2139,8 +2141,8 @@ class BatchSimulationManager:
   difficulty=str(payload.get('difficulty','medium')).lower();profiles=[str(x).lower() for x in payload.get('profiles',[]) if str(x).lower()!='random']
   if not boards or not counts:return False,'Choose at least one board and player count.'
   if not colors or len(set(colors))!=len(colors) or any(n>len(colors) for n in counts):return False,'Select enough unique team colors for every selected player count.'
-  if difficulty not in ('easy','medium'):return False,'Invalid AI difficulty. Choose Easy or Medium.'
-  allowed=set(LEDGER_PERSONALITY_LABELS) if difficulty=='medium' else set(h.PROFILES)
+  if difficulty not in ('easy','medium','hard'):return False,'Invalid AI difficulty. Choose Easy, Medium, or Hard.'
+  allowed=set(HARD_PERSONALITY_LABELS) if difficulty=='hard' else (set(LEDGER_PERSONALITY_LABELS) if difficulty=='medium' else set(h.PROFILES))
   profiles=list(dict.fromkeys(p for p in profiles if p in allowed))
   if len(profiles)<2:return False,'Select at least two AI personalities for a tournament.'
   if any(n>len(profiles) for n in counts):return False,'Select at least as many personalities as the largest player count.'
