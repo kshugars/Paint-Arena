@@ -2418,9 +2418,9 @@ class Handler(BaseHTTPRequestHandler):
     message=str(payload.get('message','')).strip()
     if payload.get('website'):
      self._json({'ok':True});return
-    if not name or len(name)>80 or not email or len(email)>254 or not message or len(message)>5000 or any(ord(c)<32 and c not in '\\r\\n\\t' for c in name+email+message):
+    if not name or len(name)>80 or not email or len(email)>254 or not message or len(message)>5000 or any(ord(c)<32 and c not in '\r\n\t' for c in name+email+message):
      self._json({'error':'Please provide a valid name, email address, and message (maximum 5,000 characters).'},400);return
-    if not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+",email):
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",email):
      self._json({'error':'Please enter a valid email address.'},400);return
     client_ip=self.client_address[0]
     now=time.time()
@@ -2451,7 +2451,7 @@ class Handler(BaseHTTPRequestHandler):
     except Exception as exc:
      print(f'[Paint Arena] CONTACT_DATABASE_ERROR {type(exc).__name__}: {exc}',flush=True)
      self._json({'error':'The contact service is temporarily unavailable. Please try again later.'},503);return
-    body_text=f"New Paint Arena contact message\\n\\nFrom: {name}\\nReply-to: {email}\\n\\n{message}"
+    body_text=f"New Paint Arena contact message\n\nFrom: {name}\nReply-to: {email}\n\n{message}"
     mail_payload={'from':sender,'to':[recipient],'reply_to':email,'subject':subject,'text':body_text}
     request=urllib.request.Request('https://api.resend.com/emails',data=json.dumps(mail_payload).encode('utf-8'),headers={'Authorization':'Bearer '+api_key,'Content-Type':'application/json'},method='POST')
     try:
