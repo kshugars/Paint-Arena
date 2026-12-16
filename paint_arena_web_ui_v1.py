@@ -2457,7 +2457,7 @@ class Handler(BaseHTTPRequestHandler):
       return
      if len({x.get('color') for x in specs})!=len(specs) or any(
       x.get('control') not in ('human','ai') or x.get('color') not in ('blue','red','yellow','green','orange','white') or
-      (x.get('control')=='ai' and (str(x.get('difficulty','easy')).lower() not in ('easy','medium') or (x.get('profile','').lower()!='random' and x.get('profile','').lower() not in (set(LEDGER_PERSONALITY_LABELS) if str(x.get('difficulty','easy')).lower()=='medium' else set(h.PROFILES)))))
+      (x.get('control')=='ai' and (str(x.get('difficulty','easy')).lower() not in ('easy','medium','hard') or (x.get('profile','').lower()!='random' and x.get('profile','').lower() not in (set(HARD_PERSONALITY_LABELS) if str(x.get('difficulty','easy')).lower()=='hard' else (set(LEDGER_PERSONALITY_LABELS) if str(x.get('difficulty','easy')).lower()=='medium' else set(h.PROFILES))))))
       for x in specs):
       B.remove_session(game_id);self._json({'error':'Invalid player configuration. Check each AI team’s difficulty and personality.'},400)
       return
