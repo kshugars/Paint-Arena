@@ -697,20 +697,40 @@ function renderStatistics(games){
   const times=Array.isArray(g.phase_timings)?g.phase_timings:(g.game_data?.phase_timings||[]);
   const groups=["Human","Hard AI","Medium AI","Easy AI"];
   const relevant=[{label:"Human",yes:ps.some(p=>String(p.initial_control||p.control||"").toLowerCase()==="human")},{label:"Hard AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="hard")},{label:"Medium AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="medium")},{label:"Easy AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="easy")}].filter(x=>x.yes).map(x=>x.label);
-  relevant.forEach(group=>{times.forEach(t=>{const name=String(t.phase||"Unknown").replace(/_/g," ");const key=group+" · "+name,r=phase[key]||(phase[key]={total:0,samples:0});r.total+=Number(t.seconds)||0;r.samples++;});const key=group+" · Full game",r=phase[key]||(phase[key]={total:0,samples:0});r.total+=Number(g.duration_seconds)||0;r.samples++;});
   const plays=Array.isArray(g.card_plays)?g.card_plays:(g.game_data?.card_plays||[]);
-  plays.forEach(play=>{const name=String(play.card||"Unknown").toUpperCase(),r=cards[name]||(cards[name]={used:0,planned:0,executed:0,hand:0,bid:0,respawn:0});r.planned++;if(play.status==="executed")r.executed++;if(String(play.card_source||"hand").toLowerCase()==="hand")r.hand++;else if(String(play.card_source).toLowerCase()==="bid")r.bid++;});
+  const executedActions=plays.filter(x=>x.status==="executed").length;
+  const perGamePhases={};
+  times.forEach(t=>{const name=String(t.phase||"Unknown").replace(/_/g," ");const x=perGamePhases[name]||(perGamePhases[name]={total:0,samples:0});x.total+=Number(t.seconds)||0;x.samples++;});
+  relevant.forEach(group=>{
+   Object.entries(perGamePhases).forEach(([name,x])=>{const key=group+" · "+name,r=phase[key]||(phase[key]={total:0,games:0,rounds:0,actions:0});r.total+=x.total;r.games++;r.rounds+=x.samples;if(name.toLowerCase().includes("execution"))r.actions+=executedActions;});
+   const key=group+" · Full game",r=phase[key]||(phase[key]={total:0,games:0,rounds:0,actions:0});r.total+=Number(g.duration_seconds)||0;r.games++;
+  });
+  const finalPoints=new Map(ps.map(p=>[p.name,Number((standings.find(x=>x.player===p.name||x.name===p.name||String(x.color||"").toLowerCase()===String(p.color||"").toLowerCase())||{}).points)||0]));
+  const availabilitySeen=new Set(),playedSeen=new Set(),scoreSeen=new Set();
+  plays.forEach(play=>{
+   const name=String(play.card||"Unknown").toUpperCase(),r=cards[name]||(cards[name]={availableRounds:0,playedRounds:0,executed:0,respawn:0,scoreTotal:0,scoreSamples:0});
+   const player=String(play.player||"Unknown"),round=String(play.round??"");
+   const key=player+"|"+round;
+   if(play.available_card_counts&&typeof play.available_card_counts==="object"&&!availabilitySeen.has(key)){
+    availabilitySeen.add(key);
+    Object.entries(play.available_card_counts).forEach(([card,count])=>{const cr=cards[String(card).toUpperCase()]||(cards[String(card).toUpperCase()]={availableRounds:0,playedRounds:0,executed:0,respawn:0,scoreTotal:0,scoreSamples:0});if(Number(count)>0)cr.availableRounds++;});
+   }
+   const cardKey=key+"|"+name;
+   if(play.status==="planned"&&!playedSeen.has(cardKey)){playedSeen.add(cardKey);r.playedRounds++;}
+   if(play.status==="executed"){r.executed++;if(play.used_for_respawn)r.respawn++;}
+   if(!scoreSeen.has(cardKey)&&finalPoints.has(player)){scoreSeen.add(cardKey);r.scoreTotal+=finalPoints.get(player);r.scoreSamples++;}
+  });
  });
  const teamRows=Object.entries(team).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.points,v.games)+'</td><td>'+v.games+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.games)+'%</td><td>'+(v.sourceSamples?avg(v.red,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.green,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.blue,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.energy,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.kills,v.sourceSamples):'—')+'</td></tr>').join("");
  html+=section("Team performance",teamRows?rowsTable(["Team","Ave points","Games played","Wins","Win rate","Ave points from red","Ave points from green","Ave points from blue","Ave points from energy","Ave points from kills"],teamRows):'<p class="muted">No team results available.</p>');
  const posRows=Object.entries(position).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.points,v.games)+'</td><td>'+v.games+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.games)+'%</td><td>'+(v.sourceSamples?avg(v.red,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.green,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.blue,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.energy,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.kills,v.sourceSamples):'—')+'</td></tr>').join("");
  html+=section("Starting position performance",posRows?rowsTable(["Position","Ave points","Games played","Wins","Win rate","Ave points from red","Ave points from green","Ave points from blue","Ave points from energy","Ave points from kills"],posRows):'<p class="muted">Starting-order information not recorded.</p>');
- const timeRows=Object.entries(phase).sort((a,b)=>{const rank=x=>x[0].includes("Full game")?0:1;return rank(a)-rank(b)||a[0].localeCompare(b[0]);}).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.total,v.samples)+' sec</td><td>'+v.total.toFixed(1)+' sec</td></tr>').join("");
- html+=section("Time taken",'<p class="muted">Shown separately for games containing humans, Hard AI, Medium AI, or Easy AI. A mixed game can contribute to more than one category. Phase average is per recorded round; full-game average is per game.</p>'+rowsTable(["Phase (including full game)","Ave per round / game","Total time"],timeRows));
+ const timeRows=Object.entries(phase).sort((a,b)=>{const rank=x=>x[0].includes("Full game")?0:1;return rank(a)-rank(b)||a[0].localeCompare(b[0]);}).map(([k,v])=>{const execution=k.toLowerCase().includes("execution");return '<tr><td>'+esc(k)+'</td><td>'+avg(v.total,v.rounds)+' sec</td><td>'+(execution&&v.actions?avg(v.total,v.actions)+' sec':'—')+'</td><td>'+avg(v.total,v.games)+' sec</td></tr>';}).join("");
+ html+=section("Time taken",'<p class="muted">Shown separately for games containing humans, Hard AI, Medium AI, or Easy AI. A mixed game can contribute to more than one category. Total time is the average total for that phase per game; full-game time is averaged per game. Average per action is shown only for Execution.</p>'+rowsTable(["Phase (including full game)","Average per round","Average per action","Total time per game"],timeRows));
  const pRows=Object.entries(personality).concat(Object.entries(difficulty).map(([k,v])=>["Difficulty aggregate · "+k,v])).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.played)+'%</td><td>'+avg(v.points,v.played)+'</td><td>'+avg(v.kills,v.played)+'</td><td>'+avg(v.respawns,v.played)+'</td><td>'+(v.sourceSamples?avg(v.red,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.green,v.sourceSamples):'—')+'</td><td>'+(v.sourceSamples?avg(v.blue,v.sourceSamples):'—')+'</td></tr>').join("");
  html+=section("AI personality",pRows?rowsTable(["Personality / human / difficulty aggregate","Played","Wins","Win rate","Ave points","Ave kills","Ave respawns","Ave points from red","Ave points from green","Ave points from blue"],pRows):'<p class="muted">No personality records available.</p>');
- const cardRows=Object.entries(cards).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.planned,completed.length)+'</td><td>'+avg(v.executed,completed.length)+'</td><td>'+avg(100*v.hand,v.planned)+'%</td><td>'+avg(100*v.bid,v.planned)+'%</td><td>'+avg(100*v.executed,v.planned)+'%</td></tr>').join("");
- html+=section("Card use",'<p class="muted">This report uses recorded planned/executed actions and card source (hand or bid). The saved data does not record cards available in hand but not selected, card-to-respawn linkage, bid amounts by card, or points attributable to an individual card. The hand/bid percentages are shares of planned actions, not shares of all cards held.</p>'+rowsTable(["Card name","Planned per game","Executed per game","% planned from hand","% planned from bid","Execution rate"],cardRows));
+ const cardRows=Object.entries(cards).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+(v.availableRounds?avg(100*v.playedRounds,v.availableRounds)+'%':'—')+'</td><td>'+v.playedRounds+'</td><td>'+(v.executed?avg(100*v.respawn,v.executed)+'%':'—')+'</td><td>'+(v.scoreSamples?avg(v.scoreTotal,v.scoreSamples):'—')+'</td></tr>').join("");
+ html+=section("Card use",'<p class="muted">Chance played when available is measured per player-round: the card was present in the available action deck and was selected at least once that round. Respawn rate is the share of executed uses where the assigned unit was awaiting respawn. Average score is the final player score in games where the card was selected; this is an association, not proof the card caused the score. Older games without saved card-availability or respawn-linkage data show —.</p>'+rowsTable(["Card name","Chance played when available","Times selected","Used for respawn","Average final score when selected"],cardRows));
  $("statisticscontent").innerHTML=html;
 }
 async function loadStatistics(){
@@ -1655,8 +1675,11 @@ def game_worker(config,seed,generation,bridge=None):
   original_plan=game.plan
   def tracked_plan(player_name,actions):
    result=original_plan(player_name,actions)
+   available_cards=Counter(h.SIM.PLAYER_ACTION_DECK)
+   available_cards.update(game.bid_cards.get(player_name,[]))
+   available_card_counts=dict(available_cards)
    for index,planned in enumerate(actions,1):
-    B.card_plays.append({'round':game.round_index,'player':player_name,'action_number':index,'card':str(getattr(planned,'card','')).upper(),'card_source':getattr(planned,'card_source','hand') or 'hand','unit':getattr(planned,'unit_number',None),'status':'planned','planned_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+    B.card_plays.append({'round':game.round_index,'player':player_name,'action_number':index,'card':str(getattr(planned,'card','')).upper(),'card_source':getattr(planned,'card_source','hand') or 'hand','unit':getattr(planned,'unit_number',None),'available_card_counts':available_card_counts,'status':'planned','planned_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
    return result
   game.plan=tracked_plan
   game_id=datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'_'+uuid.uuid4().hex[:8]
@@ -1746,7 +1769,7 @@ def game_worker(config,seed,generation,bridge=None):
    with B.cv:
     B.execution_card=dict(active_action_card,player=player.name,unit=unit.number); B.cv.notify_all()
     play=next((x for x in B.card_plays if x.get('round')==this.round_index and x.get('player')==player.name and x.get('unit')==unit.number and x.get('card')==card_name and x.get('status')=='planned'),None)
-    if play: play.update({'status':'executed','executed_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+    if play: play.update({'status':'executed','used_for_respawn':bool(unit in player.respawn_ready),'executed_at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
    if not B.auto_execute and player.name in human_names: B.ask('step','Execution paused · review the next action',{'player':player.name,'card':action.card.upper(),'unit':action.unit_number,'action_number':this.action_cursor[player.name]+1,'actions_for_player':len(this.plans[player.name])})
    if player.name in human_names and unit in player.respawn_ready:
     available=sorted(set(this.board.starting_spaces.get(player.color,set()))-this.occupied())
