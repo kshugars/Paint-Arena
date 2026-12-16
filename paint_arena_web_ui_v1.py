@@ -602,7 +602,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 <details class="setup-tools"><summary>More tools — Game History, Statistics &amp; Batch Simulations</summary><div class="setup-tools-actions"><button class="header-button" type="button" onclick="openHistory()">Game History</button><button class="header-button" type="button" onclick="openStatistics()">Statistics</button><button class="header-button" type="button" onclick="openBatchSimulations()">Batch Simulations</button></div></details>
 </section>
 <section id="historypage" class="panel hidden" style="max-width:1250px;margin:18px auto;padding:20px"><div class="history-heading"><div><h2>Game History</h2><p class="muted">Completed Paint Arena games saved in Supabase.</p></div><div><button class="header-button" onclick="loadGameHistory()">Refresh</button> <button class="header-button" onclick="closeHistory()">Back</button></div></div><div id="historymessage" class="muted">Loading games…</div><div id="historyoverview" class="history-overview"></div><div class="history-layout"><div id="historylist" class="history-list"></div><div id="historydetail" class="history-detail"><p class="muted">Select a game to see its results and statistics.</p></div></div></section>
-<section id="statisticspage" class="panel hidden" style="max-width:1500px;margin:18px auto;padding:20px"><div class="history-heading"><div><h2>Paint Arena Statistics</h2><p class="muted">Latest 250 completed games matching all selected filters.</p></div><div><button class="header-button" onclick="loadStatistics()">Refresh</button> <button class="header-button" onclick="closeStatistics()">Back</button></div></div><div id="statisticsmessage" class="muted">Loading statistics…</div><div class="stats-filters" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px"><label>Human / AI / Mixed<br><select id="statsaitype" onchange="loadStatistics()"><option value="">All</option><option value="no_ai">Human only</option><option value="ai_only">AI only</option><option value="some_ai">Mixed</option></select></label><label>Difficulty<br><select id="statsdifficulty" onchange="loadStatistics()"><option value="">All</option><option value="hard">Hard AI</option><option value="medium">Medium AI</option><option value="easy">Easy AI</option></select></label><label>Board<br><select id="statsboard" onchange="loadStatistics()"><option value="">All boards</option></select></label><label># Players<br><select id="statsplayers" onchange="loadStatistics()"><option value="">All</option></select></label><label>Team configuration<br><select id="statsteams" onchange="loadStatistics()"><option value="">All configurations</option></select></label><label>From date<br><input id="statsfrom" type="date" onchange="loadStatistics()"></label><label>To date<br><input id="statsto" type="date" onchange="loadStatistics()"></label><button class="header-button" type="button" onclick="clearStatisticsFilters()">Clear filters</button></div><div id="statisticscontent"></div></section>
+<section id="statisticspage" class="panel hidden" style="max-width:1500px;margin:18px auto;padding:20px"><div class="history-heading"><div><h2>Paint Arena Statistics</h2><p class="muted">Latest 250 completed games matching all selected filters.</p></div><div><button class="header-button" onclick="loadStatistics()">Refresh</button> <button class="header-button" onclick="closeStatistics()">Back</button></div></div><div id="statisticsmessage" class="muted">Loading statistics…</div><div class="stats-filters" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px"><label>Human / AI / Mixed<br><select id="statsaitype" onchange="loadStatistics()"><option value="">All</option><option value="no_ai">Human only</option><option value="ai_only">AI only</option><option value="some_ai">Mixed</option></select></label><label>Difficulty<br><select id="statsdifficulty" onchange="loadStatistics()"><option value="">All</option><option value="hard">Hard AI</option><option value="medium">Medium AI</option><option value="easy">Easy AI</option></select></label><label>Board<br><select id="statsboard" onchange="loadStatistics()"><option value="">All boards</option></select></label><label># Players<br><select id="statsplayers" onchange="onStatisticsPlayerCountChanged()"><option value="">All</option></select></label><label>Team configuration<br><select id="statsteams" onchange="loadStatistics()"><option value="">All configurations</option></select></label><label>From date<br><input id="statsfrom" type="date" onchange="loadStatistics()"></label><label>To date<br><input id="statsto" type="date" onchange="loadStatistics()"></label><button class="header-button" type="button" onclick="clearStatisticsFilters()">Clear filters</button></div><div id="statisticscontent"></div></section>
 <section id="batchpage" class="panel hidden" style="max-width:1250px;margin:18px auto;padding:20px">
  <div class="history-heading"><div><h2>Batch AI Simulations</h2><p class="muted">Run AI-only games in the background using the standard Paint Arena game engine. Completed games are also saved to your existing Game History.</p></div><button class="header-button" onclick="closeBatchSimulations()">Back</button></div>
  <div class="batch-config">
@@ -669,18 +669,23 @@ function openHistory(){if(activeGameId){alert('Finish or leave the current game 
 function closeHistory(){$('historypage').classList.add('hidden');$('setup').classList.remove('hidden');}
 function openStatistics(){if(activeGameId){alert('Finish or leave the current game before opening statistics.');return;}$('setup').classList.add('hidden');$('statisticspage').classList.remove('hidden');loadStatistics();}
 function closeStatistics(){$('statisticspage').classList.add('hidden');$('setup').classList.remove('hidden');}
-let statisticsGames=[];function populateStatisticsFilters(games){
- const board=$("statsboard"),players=$("statsplayers"),teams=$("statsteams");
- if(!board||!players||!teams)return;
- const oldBoard=board.value,oldPlayers=players.value,oldTeams=teams.value;
- const boards=["keep","bloom","whirl","tree","funnel","spark"],counts=["2","3","4","5","6"];
- const colors=["blue","red","orange","yellow","green","white"],selectedCount=Number(players.value||oldPlayers||0),configs=[];
+let statisticsGames=[];function updateStatisticsTeamOptions(){
+ const players=$("statsplayers"),teams=$("statsteams");if(!players||!teams)return;
+ const oldTeams=teams.value,selectedCount=Number(players.value||0),colors=["blue","red","orange","yellow","green","white"],configs=[];
  const choose=(start,left,picked)=>{if(left===0){configs.push(picked.join(","));return;}for(let i=start;i<=colors.length-left;i++)choose(i+1,left-1,picked.concat(colors[i]));};
  (selectedCount>=2&&selectedCount<=6?[selectedCount]:[2,3,4,5,6]).forEach(n=>choose(0,n,[]));
+ teams.innerHTML='<option value="">All configurations</option>'+configs.map(v=>'<option value="'+esc(v)+'">'+v.split(",").length+' players · '+esc(v.split(",").map(x=>x[0].toUpperCase()+x.slice(1)).join(" + "))+'</option>').join("");
+ if(oldTeams&&configs.includes(oldTeams))teams.value=oldTeams;
+ else if(oldTeams)teams.value="";
+}
+function onStatisticsPlayerCountChanged(){updateStatisticsTeamOptions();loadStatistics();}
+function populateStatisticsFilters(games){
+ const board=$("statsboard"),players=$("statsplayers");if(!board||!players)return;
+ const oldBoard=board.value,oldPlayers=players.value,boards=["keep","bloom","whirl","tree","funnel","spark"],counts=["2","3","4","5","6"];
  board.innerHTML='<option value="">All boards</option>'+boards.map(v=>'<option value="'+esc(v)+'">'+esc(v.toUpperCase())+'</option>').join("");
  players.innerHTML='<option value="">All</option>'+counts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");
- teams.innerHTML='<option value="">All configurations</option>'+configs.map(v=>'<option value="'+esc(v)+'">'+v.split(",").length+' players · '+esc(v.split(",").map(x=>x[0].toUpperCase()+x.slice(1)).join(" + "))+'</option>').join("");
- if(oldBoard)board.value=oldBoard;if(oldPlayers)players.value=oldPlayers;if(oldTeams)teams.value=oldTeams;
+ if(oldBoard)board.value=oldBoard;if(oldPlayers)players.value=oldPlayers;
+ updateStatisticsTeamOptions();
 }
 function clearStatisticsFilters(){["statsboard","statsplayers","statsaitype","statsdifficulty","statsteams","statsfrom","statsto"].forEach(id=>{const el=$(id);if(el)el.value="";});loadStatistics();}
 function renderStatistics(games){
@@ -2381,16 +2386,21 @@ class Handler(BaseHTTPRequestHandler):
      team_config=','.join(sorted(x for x in query.get('teams',[''])[0].lower().split(',') if x))
      date_from=query.get('from',[''])[0]
      date_to=query.get('to',[''])[0]
+     # Push selective filters into PostgREST so Supabase does not return and
+     # Python-filter the entire history table. Keep complex JSON-array filters local.
+     db_filters=['status=eq.complete']
+     if board:db_filters.append('board=eq.'+urllib.parse.quote(board,safe=''))
+     if players_filter:db_filters.append('player_count=eq.'+urllib.parse.quote(players_filter,safe=''))
+     if date_from:db_filters.append('started_at=gte.'+urllib.parse.quote(date_from+'T00:00:00',safe=':'))
+     if date_to:db_filters.append('started_at=lte.'+urllib.parse.quote(date_to+'T23:59:59.999999',safe=':.'))
+     base_query=endpoint+'?'+params+'&'+'&'.join(db_filters)
      rows=[];offset=0;page_size=100;target=250
      while len(rows)<target:
-      req=urllib.request.Request(endpoint+'?'+params+'&limit='+str(page_size)+'&offset='+str(offset),headers={**headers,'Prefer':'count=none'},method='GET')
+      req=urllib.request.Request(base_query+'&limit='+str(page_size)+'&offset='+str(offset),headers={**headers,'Prefer':'count=none'},method='GET')
       with urllib.request.urlopen(req,timeout=25) as response:page=json.loads(response.read().decode('utf-8'))
       if not page:break
       offset+=len(page)
       for g in page:
-       if g.get('status')!='complete':continue
-       if board and str(g.get('board','')).lower()!=board:continue
-       if players_filter and str(g.get('player_count',''))!=players_filter:continue
        date=str(g.get('started_at') or g.get('inserted_at') or g.get('ended_at') or '')[:10]
        if date_from and (not date or date<date_from):continue
        if date_to and (not date or date>date_to):continue
