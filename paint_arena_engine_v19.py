@@ -81,7 +81,7 @@ class PaintArenaGame:
    if len(p.units)!=expected_units: raise ValueError(f"{len(players)} players requires {expected_units} units per player; {p.name} has {len(p.units)}")
    for u in p.units:
     if u.owner!=p.name: raise ValueError("Unit owner mismatch")
-  self.execution_order=[]; self.action_cursor={p.name:0 for p in players}
+  self.execution_order=[]; self.action_cursor={p.name:0 for p in players}; self.execution_agents={}
 
  def log(self,phase,player,detail,**data): self.events.append(RoundEvent(phase,player,detail,data))
  def occupied(self): return {u.position for p in self.players for u in p.living_units() if u.position is not None}
@@ -171,6 +171,9 @@ class PaintArenaGame:
 
  def _spawn_if_ready(self,p,u,chosen_position=None):
   if u in p.respawn_ready:
+   agent=getattr(self,'execution_agents',{}).get(p.name)
+   if chosen_position is None and agent is not None:
+    chosen_position=agent.choose_respawn_space(self,p,u)
    placed=sim.place_respawned_unit(p,u,self.board,self.occupied(),chosen_position=chosen_position)
    self.log("EXECUTION",p.name,"Respawn action consumed; unit placed" if placed else "Respawn action consumed; no starting space available",unit=u.number,placed=placed)
    return True
@@ -220,6 +223,10 @@ class PaintArenaGame:
   return blocked
 
  def _shoot(self,p,u,target_name=None,target_no=None,dice_rate=1,excluded=None):
+  agent=getattr(self,'execution_agents',{}).get(p.name)
+  if target_name is None and target_no is None and agent is not None:
+   selected=agent.choose_shot_target(self,p,u,dice_rate,excluded)
+   if selected is not None: target_name,target_no=selected
   candidates=self._available_shoot_targets(p,u,dice_rate,excluded)
   sneaky_blocked=self._sneaky_cover_blocks(p,u)
   if target_name is not None and target_no is not None:
@@ -258,6 +265,9 @@ class PaintArenaGame:
  def _choose_move_path(self,p,u,card):
   """Choose a longest legal path now, using the board as it exists at execution."""
   if u.position is None or not u.alive: return []
+  agent=getattr(self,'execution_agents',{}).get(p.name)
+  if agent is not None:
+   return agent.choose_move_path(self,p,u,card)
   steps={"WALK":(2 if u.ability=="FAST" else 1),"RUN":2,"DIVE":3,"STEP":1,"MOVE_AND_SHOOT":1,"SHOOT_AND_MOVE":1}.get(card,0)
   if getattr(self,"faster_movement",False) and card in {"WALK","RUN","DIVE","MOVE_AND_SHOOT","SHOOT_AND_MOVE"}: steps+=1
   if not steps: return []
@@ -346,6 +356,9 @@ class PaintArenaGame:
    elif card=="FLAG": sim.resolve_flag(p); self.log("EXECUTION",p.name,"Flag scored",points=2)
    elif card=="GRENADE":
     token=a.grenade_token if a.grenade_token is not None else u.position
+   agent=getattr(self,'execution_agents',{}).get(p.name)
+   if a.grenade_token is None and agent is not None:
+    token=agent.choose_grenade_token(self,p,u) or token
     thrower_position=list(u.position) if u.position is not None else None
     target_positions={f"{pp.name}:{uu.number}":list(uu.position)
                       for pp in self.players for uu in pp.living_units()
