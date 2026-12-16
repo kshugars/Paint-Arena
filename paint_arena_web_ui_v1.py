@@ -721,7 +721,7 @@ function renderStatistics(games){
   const decisions=Array.isArray(g.decision_timings)?g.decision_timings:(g.game_data?.decision_timings||[]);
   const playerGroup=new Map(ps.map(p=>[p.name,String(p.initial_control||p.control||"").toLowerCase()==="human"?"Human":String(p.difficulty||"Unknown").toUpperCase()+" AI"]));
   const playerDecisionStats={};
-  decisions.forEach(d=>{const player=String(d.player||"").trim(),group=playerGroup.get(player);if(!group)return;const phaseName=String(d.phase||"Unknown").replace(/_/g," ");const key=group+"|"+phaseName;const x=playerDecisionStats[key]||(playerDecisionStats[key]={seconds:0,count:0});x.seconds+=Number(d.seconds)||0;x.count++;});
+  decisions.forEach(d=>{const player=String(d.player||"").trim(),group=playerGroup.get(player);if(!group)return;const phaseName=String(d.phase||"Unknown").replace(/_/g," ");const key=group+"|"+phaseName;const x=playerDecisionStats[key]||(playerDecisionStats[key]={seconds:0,count:0});x.seconds+=Number(d.seconds)||0;if(String(d.decision||"").toLowerCase()!=="animation")x.count++;});
   const roundsPlayed=Math.max(0,Number(g.rounds_completed)||0);
   relevant.forEach(group=>{
    const groupPlayers=ps.filter(p=>playerGroup.get(p.name)===group).length;
@@ -1616,6 +1616,7 @@ def record_ai_planning_metric(generation, round_number, player, planner_kind, st
   if generation == B.generation:
    B.planning_metrics.append(metric)
    B.planning_metrics = B.planning_metrics[-48:]
+   B.decision_timings.append({'round':int(round_number),'phase':'PLANNING','player':player.name,'decision':'AI planning','seconds':round(elapsed,4),'controller_at_prompt':'ai'})
  print('[Paint Arena][PERF] AI_PLAN ' + json.dumps(metric, separators=(',',':')), flush=True)
  return elapsed
 
@@ -1746,12 +1747,17 @@ def game_worker(config,seed,generation,bridge=None):
   def publish_visual(vis,delay=1.5):
    ensure_current()
    if not B.auto_execute:return
+   animation_started=time.perf_counter()
    if active_action_card: vis.update(active_action_card)
    vis['expires']=time.time()+max(2.0,delay+0.8)
    with B.cv:
     if generation!=B.generation: raise GameCancelled('Game cancelled: a new game was started.')
     B.visual=vis; B.cv.notify_all()
    if not B.batch_mode: time.sleep(delay)
+   elapsed=time.perf_counter()-animation_started
+   animation_player=B.current_action_player
+   if elapsed>0 and animation_player:
+    B.decision_timings.append({'round':getattr(B.game,'round_index',0),'phase':'EXECUTION','player':animation_player,'decision':'animation','seconds':round(elapsed,4),'controller_at_prompt':'animation'})
    ensure_current()
   def choose_move(this,player,unit,card):
    nonlocal movement_animation_preplayed
@@ -1975,7 +1981,12 @@ def game_worker(config,seed,generation,bridge=None):
    if vis and not grenade_event:
     vis['expires']=time.time()+2.5
     with B.cv: B.visual=vis; B.cv.notify_all()
-   if not B.batch_mode: time.sleep(0.5 if movement_animation_preplayed and not vis else (2.0 if vis and vis.get('kind')=='symbol' else 2.5))
+   action_animation_delay=0.5 if movement_animation_preplayed and not vis else (2.0 if vis and vis.get('kind')=='symbol' else 2.5)
+   action_animation_started=time.perf_counter()
+   if not B.batch_mode: time.sleep(action_animation_delay)
+   action_animation_elapsed=time.perf_counter()-action_animation_started
+   if action_animation_elapsed>0:
+    B.decision_timings.append({'round':this.round_index,'phase':'EXECUTION','player':player.name,'decision':'animation','seconds':round(action_animation_elapsed,4),'controller_at_prompt':'animation'})
    for eliminated_unit in deferred_eliminated_units:
     eliminated_unit.position=None
    deferred_eliminated_units.clear()
