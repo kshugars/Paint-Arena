@@ -656,14 +656,13 @@ let statisticsGames=[];function populateStatisticsFilters(games){
  const board=$("statsboard"),players=$("statsplayers"),teams=$("statsteams");
  if(!board||!players||!teams)return;
  const oldBoard=board.value,oldPlayers=players.value,oldTeams=teams.value;
- const boards=[...new Set(games.map(g=>String(g.board||"").toLowerCase()).filter(Boolean))].sort();
- const counts=[...new Set(games.map(g=>String(g.player_count||"")).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
- const colors=["blue","red","orange","yellow","green","white"],selectedCount=Number(players.value||oldPlayers||2),configs=[];
+ const boards=["keep","bloom","whirl","tree","funnel","spark"],counts=["2","3","4","5","6"];
+ const colors=["blue","red","orange","yellow","green","white"],selectedCount=Number(players.value||oldPlayers||0),configs=[];
  const choose=(start,left,picked)=>{if(left===0){configs.push(picked.join(","));return;}for(let i=start;i<=colors.length-left;i++)choose(i+1,left-1,picked.concat(colors[i]));};
- if(selectedCount>=2&&selectedCount<=6)choose(0,selectedCount,[]);
- board.innerHTML='<option value="">All boards</option>'+boards.map(v=>'<option value="'+esc(v)+'">'+esc(v.toUpperCase())+'</option>').join("")+(oldBoard&&!boards.includes(oldBoard)?'<option value="'+esc(oldBoard)+'">'+esc(oldBoard.toUpperCase())+'</option>':"");
- players.innerHTML='<option value="">All</option>'+counts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+(oldPlayers&&!counts.includes(oldPlayers)?'<option value="'+esc(oldPlayers)+'">'+esc(oldPlayers)+'</option>':"");
- teams.innerHTML='<option value="">All configurations</option>'+configs.map(v=>'<option value="'+esc(v)+'">'+esc(v.split(",").map(x=>x[0].toUpperCase()+x.slice(1)).join(" + "))+'</option>').join("")+(oldTeams&&!configs.includes(oldTeams)?'<option value="'+esc(oldTeams)+'">'+esc(oldTeams.split(",").join(" + "))+'</option>':"");
+ (selectedCount>=2&&selectedCount<=6?[selectedCount]:[2,3,4,5,6]).forEach(n=>choose(0,n,[]));
+ board.innerHTML='<option value="">All boards</option>'+boards.map(v=>'<option value="'+esc(v)+'">'+esc(v.toUpperCase())+'</option>').join("");
+ players.innerHTML='<option value="">All</option>'+counts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");
+ teams.innerHTML='<option value="">All configurations</option>'+configs.map(v=>'<option value="'+esc(v)+'">'+v.split(",").length+' players · '+esc(v.split(",").map(x=>x[0].toUpperCase()+x.slice(1)).join(" + "))+'</option>').join("");
  if(oldBoard)board.value=oldBoard;if(oldPlayers)players.value=oldPlayers;if(oldTeams)teams.value=oldTeams;
 }
 function clearStatisticsFilters(){["statsboard","statsplayers","statsaitype","statsdifficulty","statsteams","statsfrom","statsto"].forEach(id=>{const el=$(id);if(el)el.value="";});loadStatistics();}
