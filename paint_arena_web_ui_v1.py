@@ -2247,7 +2247,7 @@ class Handler(BaseHTTPRequestHandler):
    if game_id:
     params='select=*&game_id=eq.'+urllib.parse.quote(game_id,safe='')+'&limit=1'
    else:
-    params='select=*&order=inserted_at.desc'
+    params='select=game_id,board,player_count,started_at,ended_at,inserted_at,duration_seconds,rounds_completed,status,winner,players,standings,phase_timings,decision_timings,card_plays&order=inserted_at.desc'
    headers={'apikey':key,'Accept':'application/json'}
    if not key.startswith('sb_secret_'):headers['Authorization']='Bearer '+key
    try:
@@ -2262,7 +2262,7 @@ class Handler(BaseHTTPRequestHandler):
      team_config=','.join(sorted(x for x in query.get('teams',[''])[0].lower().split(',') if x))
      date_from=query.get('from',[''])[0]
      date_to=query.get('to',[''])[0]
-     rows=[];offset=0;page_size=1000;target=250
+     rows=[];offset=0;page_size=100;target=250
      while len(rows)<target:
       req=urllib.request.Request(endpoint+'?'+params+'&limit='+str(page_size),headers={**headers,'Range':str(offset)+'-'+str(offset+page_size-1),'Prefer':'count=none'},method='GET')
       with urllib.request.urlopen(req,timeout=25) as response:page=json.loads(response.read().decode('utf-8'))
