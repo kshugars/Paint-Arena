@@ -48,7 +48,7 @@ HTML=r'''<!doctype html>
 .setup-seat strong{grid-column:1/-1;font-size:12px;line-height:1.1}
 .setup-seat .field{gap:2px}.setup-seat label{font-size:10px}.setup-seat select{font-size:11px;padding:4px;min-width:0;width:100%}.setup-seat option[value="random"]{font-style:italic}
 @media(max-width:850px){.setup-arena{min-height:760px}#setuppreview{width:54%;height:50%;top:50%}.setup-seat{width:29%;min-height:120px}.setup-seat:nth-child(1){left:16%!important;top:18%!important}.setup-seat:nth-child(2){left:16%!important;top:50%!important}.setup-seat:nth-child(3){left:16%!important;top:82%!important}.setup-seat:nth-child(4){left:84%!important;top:18%!important}.setup-seat:nth-child(5){left:84%!important;top:50%!important}.setup-seat:nth-child(6){left:84%!important;top:82%!important}} 
-.setup-board-nav{justify-content:center;gap:12px;margin:8px 0 12px}.setup-board-nav strong{min-width:110px;text-align:center;letter-spacing:.12em;color:#f4a24a}.setup-board-nav button,.setup-stepper button{background:#302b49;border-color:#8b5cf6;color:#fff;font-size:18px}.setup-combination-controls{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:15px auto 6px}.setup-stepper{display:flex;align-items:center;gap:12px;background:#252438;border:1px solid #655b80;border-radius:12px;padding:9px 14px;width:min(390px,96%);justify-content:space-between}.setup-stepper div{text-align:center;display:grid;gap:2px}.setup-stepper small{font-size:10px;color:#bcb4d0;letter-spacing:.1em}.setup-stepper strong{color:#f5a34b}
+.setup-board-nav{justify-content:center;gap:12px;margin:8px 0 12px}.setup-board-nav strong{min-width:110px;text-align:center;letter-spacing:.12em;color:#f4a24a}.setup-board-nav button,.setup-stepper button{background:#302b49;border-color:#8b5cf6;color:#fff;font-size:18px}.setup-combination-controls{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:15px auto 6px}.setup-control-mode{display:grid;gap:5px;justify-items:center;margin-top:4px}.setup-control-mode>span{font-size:10px;font-weight:800;letter-spacing:.1em;color:#bcb4d0}.setup-control-mode .segmented-control{display:flex;gap:0}.setup-stepper{display:flex;align-items:center;gap:12px;background:#252438;border:1px solid #655b80;border-radius:12px;padding:9px 14px;width:min(390px,96%);justify-content:space-between}.setup-stepper div{text-align:center;display:grid;gap:2px}.setup-stepper small{font-size:10px;color:#bcb4d0;letter-spacing:.1em}.setup-stepper strong{color:#f5a34b}
 
 
 .bidboard-panel{display:block!important}.bidboard-panel .bidboard-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.bidboard-panel .bidboard-panel-head h2{margin:0}.bidboard-content.hidden{display:none}.bidboard-panel .bidboard-content{margin-top:10px}.bid-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start}
@@ -574,7 +574,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><div class="header-actions"><button class="header-button" type="button" onclick="openInstructions()">Instructions</button><button class="header-button" type="button" onclick="openContact()">Contact</button><button id="joingame" class="header-button" type="button" onclick="joinGame()">Join Game</button><span id="roomcodebadge" class="room-code-badge" style="display:none"></span><button id="newgame" class="header-button" onclick="newGame()" style="display:none">New Game</button></div></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
 <input id="boardsetup" type="hidden" value="bloom">
-<div class="setup-top-row"><div class="panel setup-board-panel"><img id="setupboardpreview" class="setup-board-preview" src="/setup-boards/bloom.webp" alt="Bloom board preview"></div><div class="panel setup-control-panel"><h2>Game setup</h2><div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">BLOOM</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button></div><div class="setup-combination-controls"><div class="setup-stepper"><button onclick="changePlayerCount(-1)" aria-label="Fewer players">◀</button><strong id="selectedplayercount">2 PLAYERS</strong><button onclick="changePlayerCount(1)" aria-label="More players">▶</button></div><div class="setup-stepper combo-stepper"><button onclick="changeCombination(-1)" aria-label="Previous team combination">◀</button><strong id="selectedcombination"></strong><button onclick="changeCombination(1)" aria-label="Next team combination">▶</button></div></div></div></div><div id="teamselectionpanel" class="panel team-selection-panel"><h2>Team selection</h2><div id="setuprows" class="setup-seats"></div></div>
+<div class="setup-top-row"><div class="panel setup-board-panel"><img id="setupboardpreview" class="setup-board-preview" src="/setup-boards/bloom.webp" alt="Bloom board preview"></div><div class="panel setup-control-panel"><h2>Game setup</h2><div class="setup-board-nav row"><button onclick="rotateBoard(-1)" aria-label="Previous board">◀</button><strong id="selectedboardname">BLOOM</strong><button onclick="rotateBoard(1)" aria-label="Next board">▶</button></div><div class="setup-combination-controls"><div class="setup-stepper"><button onclick="changePlayerCount(-1)" aria-label="Fewer players">◀</button><strong id="selectedplayercount">2 PLAYERS</strong><button onclick="changePlayerCount(1)" aria-label="More players">▶</button></div><div class="setup-stepper combo-stepper"><button onclick="changeCombination(-1)" aria-label="Previous team combination">◀</button><strong id="selectedcombination"></strong><button onclick="changeCombination(1)" aria-label="Next team combination">▶</button></div><div class="setup-control-mode"><span>PLAYER COMBINATIONS</span><div class="segmented-control" role="group" aria-label="Player combination mode"><button type="button" id="mode-human-ai" class="segment-option active" onclick="setPlayerMode('human-ai')">Human vs AI</button><button type="button" id="mode-human-only" class="segment-option" onclick="setPlayerMode('human-only')">Human only</button></div></div></div></div><div id="teamselectionpanel" class="panel team-selection-panel"><h2>Team selection</h2><div id="setuprows" class="setup-seats"></div></div>
 <div class="setup-footer"><div class="setup-start-stack"><button class="primary start-game" onclick="startGame()">Start game</button><div class="field seed-field"><label for="seed">Random seed</label><input id="seed" type="number"></div></div><span id="setupmsg" class="muted"></span></div>
 <details class="setup-tools"><summary>More tools — Game History, Statistics &amp; Batch Simulations</summary><div class="setup-tools-actions"><button class="header-button" type="button" onclick="openHistory()">Game History</button><button class="header-button" type="button" onclick="openStatistics()">Statistics</button><button class="header-button" type="button" onclick="openBatchSimulations()">Batch Simulations</button></div></details>
 </section>
@@ -843,7 +843,7 @@ const teamCombos={
  whirl:{2:[['red','orange'],['blue','yellow'],['orange','green'],['yellow','white'],['green','red'],['white','blue']],3:[['red','orange','green'],['white','blue','yellow']]},
  tree:{2:[['white','green'],['red','yellow'],['blue','orange']]}
 };
-let selectedBoardIndex=1,selectedPlayerCount=2,selectedComboIndex=0;
+let selectedBoardIndex=1,selectedPlayerCount=2,selectedComboIndex=0,playerMode='human-ai';
 function boardName(){return boardOrder[selectedBoardIndex];}
 function availableCounts(){return Object.keys(teamCombos[boardName()]||{}).map(Number).sort((a,b)=>a-b);}
 function currentCombos(){return (teamCombos[boardName()]||{})[selectedPlayerCount]||[];}
@@ -851,10 +851,11 @@ function applyCombination(){
  const combos=currentCombos();if(!combos.length)return;
  selectedComboIndex=(selectedComboIndex+combos.length)%combos.length;
  const chosen=combos[selectedComboIndex];
+ const humanColor=playerMode==='human-ai'?chosen[Math.floor(Math.random()*chosen.length)]:null;
  for(let i=0;i<allColors.length;i++){
   const color=allColors[i],on=chosen.includes(color),idx=i;
   const enabled=$('enabled'+idx);if(enabled)enabled.checked=on;
-  if(enabled)toggleSeat(idx);
+  if(enabled){$('control'+idx).checked=playerMode==='human-only'?false:(color!==humanColor);toggleSeat(idx);}
  }
  $('selectedplayercount').textContent=`${selectedPlayerCount} PLAYER${selectedPlayerCount===1?'':'S'}`;
  $('selectedcombination').innerHTML=chosen.map(c=>'<img src="'+teamLogoPath(c)+'" alt="'+teamLabel[c]+'" title="'+teamLabel[c]+'">').join('');
@@ -878,6 +879,12 @@ function changeCombination(direction){
  const combos=currentCombos();if(!combos.length)return;
  selectedComboIndex=(selectedComboIndex+direction+combos.length)%combos.length;applyCombination();
 }
+function setPlayerMode(mode){
+ playerMode=mode==='human-only'?'human-only':'human-ai';
+ $('mode-human-ai').classList.toggle('active',playerMode==='human-ai');
+ $('mode-human-only').classList.toggle('active',playerMode==='human-only');
+ applyCombination();
+}
 const easyProfiles=[
  ['random','Random'],['aggressive','Aggressive'],['strategic','Strategic'],['balanced','Balanced'],
  ['specialist','Specialist'],['defensive','Defensive'],['opportunistic','Opportunistic'],
@@ -900,9 +907,13 @@ async function loadSetupPreview(){
 }
 
 function buildSetupRows(){
+ selectedBoardIndex=Math.floor(Math.random()*boardOrder.length);
+ const initialCounts=availableCounts();selectedPlayerCount=initialCounts[Math.floor(Math.random()*initialCounts.length)];
+ selectedComboIndex=Math.floor(Math.random()*Math.max(1,currentCombos().length));
  let root=$('setuprows'),rows='';
  const controls=['human','ai','ai','ai','ai','ai'];
- for(let i=0;i<6;i++){
+ const seatOrder=Array.from({length:6},(_,i)=>i).sort(()=>Math.random()-.5);
+ for(const i of seatOrder){
   let color=allColors[i],ctl=controls[i],prof='random',logo=logoName[color]||color;
   rows+=`<div class="setup-seat" id="seat-${color}" style="--team:${colors[color]}">
    <img class="team-banner" src="/assets/team_banners/${logo}.webp" alt="${teamLabel[color]} team banner">
@@ -934,6 +945,7 @@ function buildSetupRows(){
   </div>`;
  }
  root.innerHTML=rows;for(let i=0;i<6;i++)toggleSeat(i);
+ $('mode-human-ai').classList.toggle('active',playerMode==='human-ai');$('mode-human-only').classList.toggle('active',playerMode==='human-only');
  $('seed').value=String(Math.floor(Math.random()*900000000)+100000000);
  updateBoardRecommendation();loadSetupPreview();
 }
