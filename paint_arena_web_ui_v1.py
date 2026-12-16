@@ -585,7 +585,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
 <details class="setup-tools"><summary>More tools — Game History, Statistics &amp; Batch Simulations</summary><div class="setup-tools-actions"><button class="header-button" type="button" onclick="openHistory()">Game History</button><button class="header-button" type="button" onclick="openStatistics()">Statistics</button><button class="header-button" type="button" onclick="openBatchSimulations()">Batch Simulations</button></div></details>
 </section>
 <section id="historypage" class="panel hidden" style="max-width:1250px;margin:18px auto;padding:20px"><div class="history-heading"><div><h2>Game History</h2><p class="muted">Completed Paint Arena games saved in Supabase.</p></div><div><button class="header-button" onclick="loadGameHistory()">Refresh</button> <button class="header-button" onclick="closeHistory()">Back</button></div></div><div id="historymessage" class="muted">Loading games…</div><div id="historyoverview" class="history-overview"></div><div class="history-layout"><div id="historylist" class="history-list"></div><div id="historydetail" class="history-detail"><p class="muted">Select a game to see its results and statistics.</p></div></div></section>
-<section id="statisticspage" class="panel hidden" style="max-width:1250px;margin:18px auto;padding:20px"><div class="history-heading"><div><h2>Paint Arena Statistics</h2><p class="muted">Performance across the 100 most recent saved games. Older records may not contain AI difficulty.</p></div><div><button class="header-button" onclick="loadStatistics()">Refresh</button> <button class="header-button" onclick="closeStatistics()">Back</button></div></div><div id="statisticsmessage" class="muted">Loading statistics…</div><div class="stats-filters" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px"><label>Board<br><select id="statsboard" onchange="renderStatistics(statisticsGames)"><option value="">All boards</option></select></label><label>Players<br><select id="statsplayers" onchange="renderStatistics(statisticsGames)"><option value="">All player counts</option></select></label><label>AI participation<br><select id="statsaitype" onchange="renderStatistics(statisticsGames)"><option value="">All games</option><option value="ai_only">Only AI</option><option value="some_ai">Some AI (mixed)</option><option value="no_ai">No AI</option></select></label><label>From date<br><input id="statsfrom" type="date" onchange="renderStatistics(statisticsGames)"></label><label>Through date<br><input id="statsto" type="date" onchange="renderStatistics(statisticsGames)"></label><button class="header-button" type="button" onclick="clearStatisticsFilters()">Clear filters</button></div><div id="statisticscontent" class="history-overview"></div></section>
+<section id="statisticspage" class="panel hidden" style="max-width:1500px;margin:18px auto;padding:20px"><div class="history-heading"><div><h2>Paint Arena Statistics</h2><p class="muted">Latest 250 completed games matching all selected filters.</p></div><div><button class="header-button" onclick="loadStatistics()">Refresh</button> <button class="header-button" onclick="closeStatistics()">Back</button></div></div><div id="statisticsmessage" class="muted">Loading statistics…</div><div class="stats-filters" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px"><label>Human / AI / Mixed<br><select id="statsaitype" onchange="loadStatistics()"><option value="">All</option><option value="no_ai">Human only</option><option value="ai_only">AI only</option><option value="some_ai">Mixed</option></select></label><label>Difficulty<br><select id="statsdifficulty" onchange="loadStatistics()"><option value="">All</option><option value="hard">Hard AI</option><option value="medium">Medium AI</option><option value="easy">Easy AI</option></select></label><label>Board<br><select id="statsboard" onchange="loadStatistics()"><option value="">All boards</option></select></label><label># Players<br><select id="statsplayers" onchange="loadStatistics()"><option value="">All</option></select></label><label>Team configuration<br><select id="statsteams" onchange="loadStatistics()"><option value="">All configurations</option></select></label><label>From date<br><input id="statsfrom" type="date" onchange="loadStatistics()"></label><label>To date<br><input id="statsto" type="date" onchange="loadStatistics()"></label><button class="header-button" type="button" onclick="clearStatisticsFilters()">Clear filters</button></div><div id="statisticscontent"></div></section>
 <section id="batchpage" class="panel hidden" style="max-width:1250px;margin:18px auto;padding:20px">
  <div class="history-heading"><div><h2>Batch AI Simulations</h2><p class="muted">Run AI-only games in the background using the standard Paint Arena game engine. Completed games are also saved to your existing Game History.</p></div><button class="header-button" onclick="closeBatchSimulations()">Back</button></div>
  <div class="batch-config">
@@ -652,163 +652,76 @@ function openHistory(){if(activeGameId){alert('Finish or leave the current game 
 function closeHistory(){$('historypage').classList.add('hidden');$('setup').classList.remove('hidden');}
 function openStatistics(){if(activeGameId){alert('Finish or leave the current game before opening statistics.');return;}$('setup').classList.add('hidden');$('statisticspage').classList.remove('hidden');loadStatistics();}
 function closeStatistics(){$('statisticspage').classList.add('hidden');$('setup').classList.remove('hidden');}
-let statisticsGames=[];function populateStatisticsFilters(games){const board=$("statsboard"),players=$("statsplayers");if(!board||!players)return;const oldBoard=board.value,oldPlayers=players.value;const boards=[...new Set(games.map(g=>String(g.board||"").toLowerCase()).filter(Boolean))].sort();const counts=[...new Set(games.map(g=>String(g.player_count==null?"":g.player_count)).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));board.innerHTML='<option value="">All boards</option>'+boards.map(v=>'<option value="'+esc(v)+'">'+esc(v.toUpperCase())+'</option>').join("");players.innerHTML='<option value="">All player counts</option>'+counts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+' players</option>').join("");if(boards.includes(oldBoard))board.value=oldBoard;if(counts.includes(oldPlayers))players.value=oldPlayers;}function clearStatisticsFilters(){["statsboard","statsplayers","statsaitype","statsfrom","statsto"].forEach(id=>{const el=$(id);if(el)el.value="";});renderStatistics(statisticsGames);}function renderBalanceStats(completed,winnerPlayer){
- const positionRows={},scoreRows={};
- completed.forEach(g=>{
-  const win=winnerPlayer(g),data=g.game_data||{};
-  const order=Array.isArray(data.player_order)?data.player_order:(Array.isArray(g.player_order)?g.player_order:[]);
-  order.forEach((name,index)=>{
-   const player=(g.players||[]).find(p=>p.name===name);
-   if(!player)return;
-   const key=(index+1)+' · '+String(g.player_count||order.length)+' players';
-   if(!positionRows[key])positionRows[key]={played:0,wins:0};
-   positionRows[key].played++;
-   if(win&&win.name===name)positionRows[key].wins++;
-  });
-  const standings=Array.isArray(g.standings)?g.standings:(Array.isArray(data.standings)?data.standings:[]);
-  standings.forEach(s=>{
-   const color=String(s.color||'Unknown');
-   if(!scoreRows[color])scoreRows[color]={games:0,points:0,energy:0,kills:0,respawns:0};
-   const row=scoreRows[color];row.games++;
-   row.points+=Number(s.points)||0;row.energy+=Number(s.energy)||0;
-   row.kills+=Number(s.kill_track)||0;row.respawns+=Number(s.respawn_track)||0;
-  });
- });
- const positionHtml='<div class="history-overview-card"><h3>Starting-position advantage</h3>'+(Object.keys(positionRows).length?'<table class="history-table"><thead><tr><th>Starting position</th><th>Games</th><th>Wins</th><th>Win rate</th></tr></thead><tbody>'+Object.entries(positionRows).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+((100*v.wins/v.played).toFixed(1))+'%</td></tr>').join('')+'</tbody></table><p class="muted">Position is the original player order recorded when the game was created. Grouped by player count.</p>':'<span class="muted">No starting-order data recorded yet.</span>')+'</div>';
- const scoreHtml='<div class="history-overview-card"><h3>Scoring performance by team color</h3>'+(Object.keys(scoreRows).length?'<table class="history-table"><thead><tr><th>Team</th><th>Games</th><th>Avg. points</th><th>Avg. energy</th><th>Avg. kills</th><th>Avg. respawns</th></tr></thead><tbody>'+Object.entries(scoreRows).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.games+'</td><td>'+(v.points/v.games).toFixed(1)+'</td><td>'+(v.energy/v.games).toFixed(1)+'</td><td>'+(v.kills/v.games).toFixed(1)+'</td><td>'+(v.respawns/v.games).toFixed(1)+'</td></tr>').join('')+'</tbody></table><p class="muted">Averages use final standings from completed games. Kill and respawn values are the final track values.</p>':'<span class="muted">No final standings recorded.</span>')+'</div>';
- $('statisticscontent').innerHTML+= '<div class="history-overview-breakdowns">'+positionHtml+scoreHtml+'</div>';
+let statisticsGames=[];function populateStatisticsFilters(games){
+ const board=$("statsboard"),players=$("statsplayers"),teams=$("statsteams");
+ if(!board||!players||!teams)return;
+ const oldBoard=board.value,oldPlayers=players.value,oldTeams=teams.value;
+ const boards=[...new Set(games.map(g=>String(g.board||"").toLowerCase()).filter(Boolean))].sort();
+ const counts=[...new Set(games.map(g=>String(g.player_count||"")).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+ const configs=[...new Set(games.map(g=>(g.players||[]).map(p=>String(p.color||"").toLowerCase()).filter(Boolean).sort().join(",")))].filter(Boolean).sort();
+ board.innerHTML='<option value="">All boards</option>'+boards.map(v=>'<option value="'+esc(v)+'">'+esc(v.toUpperCase())+'</option>').join("");
+ players.innerHTML='<option value="">All</option>'+counts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");
+ teams.innerHTML='<option value="">All configurations</option>'+configs.map(v=>'<option value="'+esc(v)+'">'+esc(v.split(",").map(x=>x[0].toUpperCase()+x.slice(1)).join(" + "))+'</option>').join("");
+ if(boards.includes(oldBoard))board.value=oldBoard;if(counts.includes(oldPlayers))players.value=oldPlayers;if(configs.includes(oldTeams))teams.value=oldTeams;
 }
-function renderBoardBalanceReport(completed,winnerPlayer){
- const minimum=5,teamRows={},positionRows={},aiRows={},scoreRows={},matchups={},crossBoard={},controlRows={};
- const add=(obj,key)=>{if(!obj[key])obj[key]={played:0,wins:0,points:0,kills:0,samples:0};return obj[key];};
- const sampleNote=n=>n<minimum?'<span style="color:#a15b16;font-weight:700">Low sample</span>':'<span class="muted">Adequate sample</span>';
- const balanceTable=(title,rows,headers,renderRow,empty)=>'<div class="history-overview-card"><h3>'+esc(title)+'</h3>'+(rows.length?'<table class="history-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(renderRow).join('')+'</tbody></table>':'<span class="muted">'+empty+'</span>')+'</div>';
+function clearStatisticsFilters(){["statsboard","statsplayers","statsaitype","statsdifficulty","statsteams","statsfrom","statsto"].forEach(id=>{const el=$(id);if(el)el.value="";});loadStatistics();}
+function renderStatistics(games){
+ const completed=games||[],winnerFor=g=>String(g.winner||"").trim(),winnerPlayer=g=>(g.players||[]).find(p=>p.name===winnerFor(g)||p.display_name===winnerFor(g));
+ const rowsTable=(headers,rows)=>'<div style="overflow-x:auto"><table class="history-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+ const section=(title,html)=>'<div class="history-overview-card" style="margin:14px 0"><h3>'+title+'</h3>'+html+'</div>';
+ const avg=(sum,n)=>n?(sum/n).toFixed(1):"—";
+ const metric=(label,value)=>'<div class="history-overview-stat"><small>'+label+'</small><strong>'+value+'</strong></div>';
+ const totalPlayers=completed.reduce((n,g)=>n+(g.players||[]).length,0);
+ let html=section("Completed games",'<div class="history-overview-metrics">'+metric("Total number",completed.length)+metric("Players recorded",totalPlayers)+'</div>');
+ const team={},position={},difficulty={},personality={},phase={},cards={};
  completed.forEach(g=>{
-  const board=String(g.board||'Unknown').toUpperCase(),count=String(g.player_count||'?'),win=winnerPlayer(g);
-  const players=Array.isArray(g.players)?g.players:[];
-  const combo=players.map(p=>String(p.color||'Unknown')).sort((a,b)=>a.localeCompare(b)).join(' + ')||'Combination not recorded';
-  const group=board+' · '+combo,comboKey=combo;
-  const standings=Array.isArray(g.standings)?g.standings:((g.game_data&&Array.isArray(g.game_data.standings))?g.game_data.standings:[]);
-  const standingFor=p=>standings.find(s=>s.player===p.name||s.name===p.name||String(s.color||'').toLowerCase()===String(p.color||'').toLowerCase())||{};
-  const winnerColor=win?String(win.color||'Unknown'):'';
-  let row=add(matchups,group);row.played++;
-  row.winnerColors=row.winnerColors||{};if(winnerColor)row.winnerColors[winnerColor]=(row.winnerColors[winnerColor]||0)+1;
-  row=add(crossBoard,comboKey+' · '+board);row.played++;
-  row.winnerColors=row.winnerColors||{};if(winnerColor)row.winnerColors[winnerColor]=(row.winnerColors[winnerColor]||0)+1;
-  const humans=players.filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='human').length;
-  const ais=players.filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='ai').length;
-  const gameMode=humans&&ais?'Mixed':ais&&!humans?'All AI':humans&&!ais?'All human':'Control unknown';
-  players.forEach((p,index)=>{
-   const color=String(p.color||'Unknown'),name=String(p.name||p.display_name||''),won=!!(win&&(win.name===name||win.display_name===name));
-   const standing=standingFor(p),points=Number(standing.points),kills=Number(standing.kill_track);
-   let r=add(teamRows,group+' · '+color);r.played++;if(won)r.wins++;
-   r=add(positionRows,group+' · position '+(index+1)+' of '+count);r.played++;if(won)r.wins++;
-   if(String(p.initial_control||p.control||'').toLowerCase()==='ai'){
-    const difficulty=String(p.difficulty||'Not recorded').toUpperCase();
-    r=add(aiRows,group+' · '+count+' players · '+difficulty);r.played++;if(won)r.wins++;
-   }
-   const control=String(p.initial_control||p.control||'Unknown').toLowerCase();
-   const controlLabel=control==='ai'?'AI':control==='human'?'Human':'Unknown';
-   r=add(controlRows,group+' · '+gameMode+' · '+color+' · '+controlLabel);r.played++;if(won)r.wins++;
-   if(Number.isFinite(points)){r.points+=points;r.samples++;}
-   if(Number.isFinite(kills)){r.kills+=kills;}
-   matchups[group].points+=Number.isFinite(points)?points:0;matchups[group].samples+=Number.isFinite(points)?1:0;
-   const crossKey=comboKey+' · '+board;crossBoard[crossKey].points+=Number.isFinite(points)?points:0;crossBoard[crossKey].samples+=Number.isFinite(points)?1:0;
-   const scoreKey=group+' · '+color;
-   if(!scoreRows[scoreKey])scoreRows[scoreKey]={games:0,points:0,kills:0};
-   scoreRows[scoreKey].games++;scoreRows[scoreKey].points+=Number.isFinite(points)?points:0;scoreRows[scoreKey].kills+=Number.isFinite(kills)?kills:0;
+  const ps=g.players||[],standings=g.standings||[],win=winnerPlayer(g),winnerName=winnerFor(g);
+  const byPlayer=p=>standings.find(x=>x.player===p.name||x.name===p.name||String(x.color||"").toLowerCase()===String(p.color||"").toLowerCase())||{};
+  const startOrder=Array.isArray(g.game_data?.player_order)?g.game_data.player_order:(Array.isArray(g.player_order)?g.player_order:ps.map(p=>p.name));
+  ps.forEach(p=>{
+   const st=byPlayer(p),color=String(p.color||"Unknown"),won=!!(win&&(win.name===p.name||win.display_name===p.name||win.name===p.display_name));
+   const src=st.breakdown||st.score_breakdown||{};
+   const breakdown=st.breakdown||{};
+   const row=team[color]||(team[color]={games:0,wins:0,points:0,red:0,green:0,blue:0,energy:0,kills:0});
+   row.games++;if(won)row.wins++;row.points+=Number(st.points)||0;
+   row.red+=Number(breakdown.red??st.red_points)||0;row.green+=Number(breakdown.green??st.green_points)||0;row.blue+=Number(breakdown.blue??st.blue_points)||0;
+   row.energy+=Number(breakdown.energy??st.energy_points)||0;row.kills+=Number(breakdown.kill??st.kill_points)||0;
+   const index=startOrder.indexOf(p.name);
+   if(index>=0){const key="Position "+(index+1)+" ("+ps.length+" players)",pr=position[key]||(position[key]={games:0,wins:0,points:0,red:0,green:0,blue:0,energy:0,kills:0});pr.games++;if(won)pr.wins++;pr.points+=Number(st.points)||0;pr.red+=Number(breakdown.red??st.red_points)||0;pr.green+=Number(breakdown.green??st.green_points)||0;pr.blue+=Number(breakdown.blue??st.blue_points)||0;pr.energy+=Number(breakdown.energy??st.energy_points)||0;pr.kills+=Number(breakdown.kill??st.kill_points)||0;}
+   const control=String(p.initial_control||p.control||"").toLowerCase(),diff=control==="human"?"Human":String(p.difficulty||"Unknown").toUpperCase()+" AI";
+   const drow=difficulty[diff]||(difficulty[diff]={played:0,wins:0,points:0,kills:0,respawns:0,red:0,green:0,blue:0});drow.played++;if(won)drow.wins++;drow.points+=Number(st.points)||0;drow.kills+=Number(st.kill_track)||0;drow.respawns+=Number(st.respawn_track)||0;drow.red+=Number(breakdown.red??st.red_points)||0;drow.green+=Number(breakdown.green??st.green_points)||0;drow.blue+=Number(breakdown.blue??st.blue_points)||0;
+   const label=control==="human"?"Human":String(p.profile||"Unknown")+" ("+String(p.difficulty||"unknown").toUpperCase()+")";
+   const prow=personality[label]||(personality[label]={played:0,wins:0,points:0,kills:0,respawns:0,red:0,green:0,blue:0});prow.played++;if(won)prow.wins++;prow.points+=Number(st.points)||0;prow.kills+=Number(st.kill_track)||0;prow.respawns+=Number(st.respawn_track)||0;prow.red+=Number(breakdown.red??st.red_points)||0;prow.green+=Number(breakdown.green??st.green_points)||0;prow.blue+=Number(breakdown.blue??st.blue_points)||0;
   });
+  const times=Array.isArray(g.phase_timings)?g.phase_timings:(g.game_data?.phase_timings||[]);
+  const grouped={};times.forEach(t=>{const name=String(t.phase||"Unknown").replace(/_/g," ");grouped[name]=(grouped[name]||0)+(Number(t.seconds)||0);});
+  const duration=Number(g.duration_seconds)||0;grouped["Full game"]=(grouped["Full game"]||0)+duration;
+  Object.entries(grouped).forEach(([name,seconds])=>{const r=phase[name]||(phase[name]={rounds:0,total:0});r.rounds+=seconds;r.total+=seconds;});
+  const plays=Array.isArray(g.card_plays)?g.card_plays:(g.game_data?.card_plays||[]);
+  plays.forEach(play=>{const name=String(play.card||"Unknown").toUpperCase(),r=cards[name]||(cards[name]={used:0,planned:0,executed:0,hand:0,bid:0,respawn:0});r.planned++;if(play.status==="executed")r.executed++;if(String(play.card_source||"hand").toLowerCase()==="hand")r.hand++;else if(String(play.card_source).toLowerCase()==="bid")r.bid++;});
  });
- const entries=obj=>Object.entries(obj).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
- const statRows=obj=>entries(obj);
- const pct=v=>v.played?((100*v.wins/v.played).toFixed(1))+'%':'—';
- const teamHtml=balanceTable('Team-color win rates by board and player combination',entries(teamRows),['Board · combination · team','Games','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No team results recorded.');
- const positionHtml=balanceTable('Starting-position advantage by board and player combination',entries(positionRows),['Board · combination · position','Games','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No starting-position results recorded.');
- const aiHtml=balanceTable('AI difficulty by board and player combination',entries(aiRows),['Board · combination · configuration','Games','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No AI difficulty results recorded.');
- const scoreHtml=balanceTable('Scoring by board, player combination, and team color',entries(scoreRows),['Board · combination · team','Games','Avg. points','Avg. kills','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.games+'</td><td>'+(v.points/v.games).toFixed(1)+'</td><td>'+(v.kills/v.games).toFixed(1)+'</td><td>'+sampleNote(v.games)+'</td></tr>','No final standings recorded.');
- const matchupHtml=balanceTable('Combination matchups by board',entries(matchups),['Board · team combination','Games','Winning team colors','Avg. points per participant','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+esc(Object.entries(v.winnerColors||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,n])=>c+' ('+n+')').join(', ')||'No winner recorded')+'</td><td>'+(v.samples?(v.points/v.samples).toFixed(1):'—')+'</td><td>'+sampleNote(v.played)+'</td></tr>','No combination matchups recorded.');
- const crossHtml=balanceTable('Same team combination across boards',entries(crossBoard),['Team combination · board','Games','Winning team colors','Avg. points per participant','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+esc(Object.entries(v.winnerColors||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,n])=>c+' ('+n+')').join(', ')||'No winner recorded')+'</td><td>'+(v.samples?(v.points/v.samples).toFixed(1):'—')+'</td><td>'+sampleNote(v.played)+'</td></tr>','No cross-board comparisons recorded.');
- const controlHtml=balanceTable('Human vs. AI for identical combinations',entries(controlRows),['Board · combination · game mode · team · controller','Games','Wins','Win rate','Sample'],([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+sampleNote(v.played)+'</td></tr>','No controller comparison data recorded.');
- $('statisticscontent').innerHTML+='<h3 style="margin:20px 0 8px">Board Balance & Matchup Comparison</h3><p class="muted">All groups use the actual team colors selected for each game, including custom/non-default combinations. Matchup tables compare combinations on each board and across boards. Controller comparisons use the same combination and distinguish all-human, all-AI, and mixed games; each team color is evaluated separately. Groups with fewer than '+minimum+' games/participant-games are marked Low sample. Small samples are descriptive only, not proof of an advantage.</p><div class="history-overview-breakdowns">'+matchupHtml+crossHtml+controlHtml+teamHtml+positionHtml+aiHtml+scoreHtml+'</div>';
+ const teamRows=Object.entries(team).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.points,v.games)+'</td><td>'+v.games+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.games)+'%</td><td>'+avg(v.red,v.games)+'</td><td>'+avg(v.green,v.games)+'</td><td>'+avg(v.blue,v.games)+'</td><td>'+avg(v.energy,v.games)+'</td><td>'+avg(v.kills,v.games)+'</td></tr>').join("");
+ html+=section("Team performance",teamRows?rowsTable(["Team","Ave points","Games played","Wins","Win rate","Ave points from red","Ave points from green","Ave points from blue","Ave points from energy","Ave points from kills"],teamRows):'<p class="muted">No team results available.</p>');
+ const posRows=Object.entries(position).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.points,v.games)+'</td><td>'+v.games+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.games)+'%</td><td>'+avg(v.red,v.games)+'</td><td>'+avg(v.green,v.games)+'</td><td>'+avg(v.blue,v.games)+'</td><td>'+avg(v.energy,v.games)+'</td><td>'+avg(v.kills,v.games)+'</td></tr>').join("");
+ html+=section("Starting position performance",posRows?rowsTable(["Position","Ave points","Games played","Wins","Win rate","Ave points from red","Ave points from green","Ave points from blue","Ave points from energy","Ave points from kills"],posRows):'<p class="muted">Starting-order information not recorded.</p>');
+ const timeRows=Object.entries(phase).sort((a,b)=>a[0]==="Full game"?-1:b[0]==="Full game"?1:a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.rounds,completed.length)+'</td><td>'+avg(v.total,1)+' sec</td></tr>').join("");
+ html+=section("Time taken",'<p class="muted">Phase averages are per completed game (phase seconds divided by games with recorded timings). Full game uses saved total duration. The timing record does not identify human/AI ownership per phase, so the table is split by game mode/difficulty selection above.</p>'+rowsTable(["Phase (including full game)","Ave per game","Total time"],timeRows));
+ const pRows=Object.entries(personality).concat(Object.entries(difficulty).map(([k,v])=>["Difficulty aggregate · "+k,v])).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+avg(100*v.wins,v.played)+'%</td><td>'+avg(v.points,v.played)+'</td><td>'+avg(v.kills,v.played)+'</td><td>'+avg(v.respawns,v.played)+'</td><td>'+avg(v.red,v.played)+'</td><td>'+avg(v.green,v.played)+'</td><td>'+avg(v.blue,v.played)+'</td></tr>').join("");
+ html+=section("AI personality",pRows?rowsTable(["Personality / human / difficulty aggregate","Played","Wins","Win rate","Ave points","Ave kills","Ave respawns","Ave points from red","Ave points from green","Ave points from blue"],pRows):'<p class="muted">No personality records available.</p>');
+ const cardRows=Object.entries(cards).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+avg(v.executed,completed.length)+'</td><td>'+avg(100*v.executed,v.planned)+'%</td><td>Not recorded</td><td>Not recorded</td><td>'+avg(v.executed?0:0,v.executed)+'</td></tr>').join("");
+ html+=section("Card use",'<p class="muted">The saved records reliably track planned and executed action cards and whether they came from hand or bidding. They do not currently record the card-in-hand opportunity denominator, respawn-card linkage, or bid amount per action; those fields are shown as unavailable rather than estimated.</p>'+rowsTable(["Card name","Used per game","% planned actions executed","% used to respawn when planned","Ave bid in bidding slot","Ave points per use"],cardRows));
+ $("statisticscontent").innerHTML=html;
 }
-function winnerNameSafe(win){return !!(win&&(win.name||win.display_name));}
-
-function renderAIPerformance(completed,winnerPlayer){
- const minimum=5,overview={},context={},colors={},shared={},sharedGameIds=new Set();
- const labelProfile=value=>{const raw=String(value||'Unknown');if(raw==='random')return 'Random';return raw.replace(/^ledger_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());};
- const add=(obj,key,gameId,won,points)=>{if(!obj[key])obj[key]={games:new Set(),participants:0,wins:0,points:0,pointSamples:0};const v=obj[key];v.games.add(gameId);v.participants++;if(won)v.wins++;if(Number.isFinite(points)){v.points+=points;v.pointSamples++;}};
- completed.forEach(g=>{
-  const players=Array.isArray(g.players)?g.players:[],standings=Array.isArray(g.standings)?g.standings:[];
-  const byName=new Map(standings.map(s=>[String(s.player||s.name||''),s]));
-  const win=winnerPlayer(g),gameId=String(g.game_id||g.started_at||g.inserted_at||'game');
-  const ais=players.filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='ai');
-  const entries=ais.filter(p=>String(p.difficulty||'').trim()).map(p=>{
-   const profile=labelProfile(p.profile),difficulty=String(p.difficulty).toUpperCase(),s=byName.get(String(p.name||''))||{};
-   const points=Number(s.points),won=!!(win&&String(win.name||'')===String(p.name||''));
-   return {profile,difficulty,color:String(p.color||'Unknown'),points:Number.isFinite(points)?points:null,won};
-  });
-  entries.forEach(p=>{
-   add(overview,p.profile+' · '+p.difficulty,gameId,p.won,p.points);
-   add(context,p.profile+' · '+p.difficulty+' · '+String(g.board||'Unknown').toUpperCase()+' · '+String(g.player_count||'?')+' players',gameId,p.won,p.points);
-   add(colors,p.profile+' · '+p.difficulty+' · '+p.color,gameId,p.won,p.points);
-  });
-  if(new Set(entries.map(p=>p.profile+' · '+p.difficulty)).size>=2){
-   sharedGameIds.add(gameId);
-   entries.forEach(p=>add(shared,p.profile+' · '+p.difficulty,gameId,p.won,p.points));
-  }
- });
- const pct=v=>v.participants?(100*v.wins/v.participants).toFixed(1)+'%':'—';
- const sample=v=>v.games.size<minimum?'<span style="color:#a66b12;font-weight:700">Low sample</span>':'';
- const rows=(obj,headers)=>{const vals=Object.entries(obj).sort((a,b)=>b[1].games.size-a[1].games.size||b[1].participants-a[1].participants||a[0].localeCompare(b[0]));return vals.length?'<table class="history-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+vals.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.games.size+'</td><td>'+v.participants+'</td><td>'+v.wins+'</td><td>'+pct(v)+'</td><td>'+(v.pointSamples?(v.points/v.pointSamples).toFixed(1):'—')+'</td><td>'+sample(v)+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No qualifying AI results recorded.</p>';};
- const headers=['Personality · difficulty','Games','AI entries','Wins','Win rate','Avg. points','Sample'];
- const sharedText=sharedGameIds.size?'<p class="muted">Limited to games containing at least two distinct AI personality/difficulty combinations. This is a more comparable subset, but team colors and starting positions can still differ.</p>'+rows(shared,headers):'<p class="muted">No games with multiple distinct AI personality/difficulty combinations were found.</p>';
- $('statisticscontent').innerHTML+='<h3 style="margin:20px 0 8px">AI Performance Analysis</h3><p class="muted">Uses the current Statistics filters and quality-eligible completed games only. Win rate is wins divided by AI participant-games, not the percentage of games won. Missing AI difficulty is omitted from these comparisons. Low sample means fewer than '+minimum+' distinct games.</p><div class="history-overview-breakdowns"><div class="history-overview-card"><h3>Personality by difficulty</h3>'+rows(overview,headers)+'</div><div class="history-overview-card"><h3>By board and player count</h3>'+rows(context,headers)+'</div><div class="history-overview-card"><h3>By team color</h3>'+rows(colors,headers)+'</div><div class="history-overview-card" style="grid-column:1/-1"><h3>Personality results in shared AI matchups</h3>'+sharedText+'</div></div>';
+async function loadStatistics(){
+ const message=$("statisticsmessage");message.textContent="Loading up to 250 matching completed games…";
+ const params=new URLSearchParams();
+ const fields={board:"statsboard",players:"statsplayers",mode:"statsaitype",difficulty:"statsdifficulty",teams:"statsteams",from:"statsfrom",to:"statsto"};
+ Object.entries(fields).forEach(([key,id])=>{const value=$(id)?.value||"";if(value)params.set(key,value);});
+ try{const r=await fetch("/api/history?"+params.toString(),{cache:"no-store"}),j=await r.json();if(!r.ok)throw Error(j.error+(j.detail?" — "+j.detail:""));
+ statisticsGames=j.games||[];populateStatisticsFilters(statisticsGames);renderStatistics(statisticsGames);
+ message.textContent="Showing "+statisticsGames.length+" of up to 250 most recent completed games matching these filters.";
+ }catch(e){message.textContent="Could not load statistics: "+e.message;}
 }
-function renderAIBehaviorAnalysis(completed){
- const minimum=5,groups={},coverage={games:0,eventGames:0,shotGames:0,grenadeGames:0,movementGames:0,scoreGames:0};
- const profileLabel=v=>String(v||'Unknown').replace(/^ledger_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
- const ensure=(key)=>groups[key]||(groups[key]={games:new Set(),participants:0,shots:0,shotHits:0,shotKills:0,grenades:0,grenadeTargets:0,grenadeHits:0,grenadeSelfHits:0,grenadeTeamHits:0,moves:0,movementSpaces:0,movementSamples:0,scoreEvents:0,points:0,pointSamples:0});
- completed.forEach(g=>{
-  const players=Array.isArray(g.players)?g.players:[],events=Array.isArray(g.events)?g.events:(Array.isArray(g.game_data?.events)?g.game_data.events:[]);
-  if(!events.length)return;
-  coverage.games++;const byName=new Map(players.map(p=>[String(p.name||''),p]));
-  const aiPlayers=players.filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='ai');
-  const perPlayer=new Map();
-  aiPlayers.forEach(p=>{const key=profileLabel(p.profile)+' · '+String(p.difficulty||'Not recorded').toUpperCase();const row=ensure(key);row.games.add(String(g.game_id||g.started_at||'game'));row.participants++;perPlayer.set(String(p.name||''),row);});
-  let hasShot=false,hasGrenade=false,hasMove=false,hasScore=false;
-  events.forEach(ev=>{
-   const d=ev.data||{},detail=String(ev.detail||''),actor=String(ev.player||''),row=perPlayer.get(actor);
-   if(detail==='Shot resolved'&&row){hasShot=true;row.shots++;if(d.hit)row.shotHits++;if(d.killed)row.shotKills++;}
-   else if(detail==='Grenade resolved'&&row){
-    hasGrenade=true;row.grenades++;
-    const targets=d.details&&typeof d.details==='object'?Object.entries(d.details):[];
-    targets.forEach(([targetKey,target])=>{
-     if(!target||typeof target!=='object')return;
-     row.grenadeTargets++;if(!target.hit)return;row.grenadeHits++;
-     const targetOwner=String(target.player||target.target_player||target.owner||target.target_owner||'');
-     const inferred=targetOwner||players.find(p=>targetKey.toLowerCase().startsWith(String(p.name||'').toLowerCase()+' '))?.name||'';
-     if(inferred&&inferred===actor)row.grenadeSelfHits++;
-     else if(inferred&&byName.has(inferred)&&String(byName.get(inferred).initial_control||byName.get(inferred).control||'').toLowerCase()==='ai')row.grenadeTeamHits++;
-    });
-   }else if(detail==='Movement action resolved'&&row){
-    hasMove=true;row.moves++;
-    const path=Array.isArray(d.path)?d.path:(Array.isArray(d.route)?d.route:null);
-    const distance=Number(d.distance??d.spaces_moved??d.steps_moved);
-    if(path&&path.length>1){row.movementSpaces+=path.length-1;row.movementSamples++;}
-    else if(Number.isFinite(distance)&&distance>=0){row.movementSpaces+=distance;row.movementSamples++;}
-   }else if(detail==='Flag scored'&&row){hasScore=true;row.scoreEvents++;}
-  });
-  if(hasShot)coverage.shotGames++;if(hasGrenade)coverage.grenadeGames++;if(hasMove)coverage.movementGames++;if(hasScore)coverage.scoreGames++;
-  const standings=Array.isArray(g.standings)?g.standings:[];
-  aiPlayers.forEach(p=>{const row=perPlayer.get(String(p.name||''));const st=standings.find(x=>String(x.player||x.name||'')===String(p.name||''));const points=Number(st?.points);if(Number.isFinite(points)){row.points+=points;row.pointSamples++;}});
- });
- const sample=v=>v.games.size<minimum?'<span style="color:#a66b12;font-weight:700">Low sample</span>':'';
- const table=(title,keys)=>{const rows=Object.entries(groups).sort((a,b)=>b[1].games.size-a[1].games.size||a[0].localeCompare(b[0]));return '<div class="history-overview-card"><h3>'+title+'</h3>'+(rows.length?'<table class="history-table"><thead><tr><th>Personality · difficulty</th><th>Games</th>'+keys.map(k=>'<th>'+k[0]+'</th>').join('')+'<th>Sample</th></tr></thead><tbody>'+rows.map(([name,v])=>'<tr><td>'+esc(name)+'</td><td>'+v.games.size+'</td>'+keys.map(k=>'<td>'+k[1](v)+'</td>').join('')+'<td>'+sample(v)+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No event data recorded for AI players.</p>')+'</div>';};
- const coverageText='<p class="muted">Event coverage: '+coverage.games+' games with events; shots '+coverage.shotGames+', grenades '+coverage.grenadeGames+', movement '+coverage.movementGames+', scoring '+coverage.scoreGames+'. Metrics are calculated only where matching events were recorded. Missing event types are not treated as zero.</p>';
- $('statisticscontent').innerHTML+='<h3 style="margin:20px 0 8px">AI Behavior Analysis</h3>'+coverageText+'<div class="history-overview-breakdowns">'+table('Combat effectiveness',[['Shots',v=>v.shots],['Hits',v=>v.shotHits],['Shot kills',v=>v.shotKills],['Hit rate',v=>v.shots?(100*v.shotHits/v.shots).toFixed(1)+'%':'—']])+table('Grenade behavior',[['Throws',v=>v.grenades],['Targets resolved',v=>v.grenadeTargets],['Targets hit',v=>v.grenadeHits],['Self hits',v=>v.grenadeSelfHits],['AI teammate hits',v=>v.grenadeTeamHits]])+table('Movement and scoring',[['Moves',v=>v.moves],['Spaces moved',v=>v.movementSamples?(v.movementSpaces/v.movementSamples).toFixed(1)+' avg':'—'],['Flag scores',v=>v.scoreEvents],['Avg. final points',v=>v.pointSamples?(v.points/v.pointSamples).toFixed(1):'—']])+'</div><p class="muted">Grenade self/team-hit attribution is shown only when target ownership is present in the saved event details. Movement distance is shown only when the event includes a route or distance field. These metrics describe recorded behavior; they do not establish causation.</p>';
-}
-function renderStatistics(games){statisticsGames=games||statisticsGames;const boardFilter=$("statsboard")?.value||"",playerFilter=$("statsplayers")?.value||"",aiTypeFilter=$("statsaitype")?.value||"",fromFilter=$("statsfrom")?.value||"",toFilter=$("statsto")?.value||"";const filtered=statisticsGames.filter(g=>{if(boardFilter&&String(g.board||"").toLowerCase()!==boardFilter)return false;if(playerFilter&&String(g.player_count)!==playerFilter)return false;const players=g.players||[];const aiCount=players.filter(p=>String(p.initial_control||p.control||"").toLowerCase()==="ai").length;const humanCount=players.filter(p=>String(p.initial_control||p.control||"").toLowerCase()==="human").length;const gameAiType=aiCount>0&&humanCount===0?"ai_only":aiCount>0&&humanCount>0?"some_ai":"no_ai";if(aiTypeFilter&&gameAiType!==aiTypeFilter)return false;const date=String(g.started_at||g.inserted_at||g.ended_at||"").slice(0,10);if(fromFilter&&(!date||date<fromFilter))return false;if(toFilter&&(!date||date>toFilter))return false;return true;});const completedRaw=filtered.filter(g=>g.status==='complete');const idCounts={};completedRaw.forEach(g=>{const id=String(g.game_id||'').trim();if(id)idCounts[id]=(idCounts[id]||0)+1;});const qualityRows=[];const qualityEligible=[];const qualityCoverage={standings:0,colors:0,difficulty:0,roundOrder:0,winner:0,playerCount:0};completedRaw.forEach(g=>{const players=Array.isArray(g.players)?g.players:[],standings=Array.isArray(g.standings)?g.standings:[],rounds=g.game_data&&Array.isArray(g.game_data.round_orders)?g.game_data.round_orders:[];const winner=String(g.winner||'').trim(),isTie=/^tie$/i.test(winner),winnerExists=!!(winner&&!isTie&&players.some(p=>String(p.name||'').trim()===winner||String(p.display_name||'').trim()===winner));const count=Number(g.player_count),countOk=Number.isInteger(count)&&count===players.length;const standingsOk=standings.length>0;const colorsOk=players.length>0&&players.every(p=>String(p.color||'').trim());const difficultyOk=players.filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='ai').every(p=>String(p.difficulty||'').trim());const roundOrderOk=rounds.some(r=>Array.isArray(r.bid_order)&&r.bid_order.length)&&rounds.some(r=>Array.isArray(r.execution_order)&&r.execution_order.length);if(standingsOk)qualityCoverage.standings++;if(colorsOk)qualityCoverage.colors++;if(difficultyOk)qualityCoverage.difficulty++;if(roundOrderOk)qualityCoverage.roundOrder++;if(winnerExists||isTie)qualityCoverage.winner++;if(countOk)qualityCoverage.playerCount++;const reasons=[];if(!standingsOk)reasons.push('Missing standings');if(!colorsOk)reasons.push('Missing player colors');if(!countOk)reasons.push('Player count mismatch');if(!winner)reasons.push('Missing winner');else if(!isTie&&!winnerExists)reasons.push('Winner does not match a player');if(isTie)reasons.push('Tie result');if(!difficultyOk)reasons.push('Missing AI difficulty');if(!roundOrderOk)reasons.push('Missing round-order data');if(g.game_id&&idCounts[String(g.game_id)]>1)reasons.push('Duplicate game ID');const coreOk=standingsOk&&colorsOk&&countOk&&winnerExists&&!isTie&&!(g.game_id&&idCounts[String(g.game_id)]>1);if(coreOk)qualityEligible.push(g);if(reasons.length)qualityRows.push({id:String(g.game_id||'(no game ID)'),reasons});});const completed=qualityEligible;const qualityHtml=(()=>{const total=completedRaw.length,coverage=[['Standings',qualityCoverage.standings],['Player colors',qualityCoverage.colors],['AI difficulty',qualityCoverage.difficulty],['Round order',qualityCoverage.roundOrder],['Recognized winner or tie',qualityCoverage.winner],['Player count',qualityCoverage.playerCount]];const issues=qualityRows.length?'<table class="history-table"><thead><tr><th>Game ID</th><th>Diagnostics</th></tr></thead><tbody>'+qualityRows.map(x=>'<tr><td style="overflow-wrap:anywhere">'+esc(x.id)+'</td><td>'+esc(x.reasons.join('; '))+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No data-quality issues found in the filtered completed games.</p>';return '<div class="history-overview-card" style="grid-column:1/-1"><h3>Game Quality & Data Integrity</h3><p class="muted">Statistics below exclude games with missing standings/colors, mismatched player counts, unrecognized or tied winners, or duplicate game IDs. Missing AI difficulty and round-order data are excluded only from the metrics that require those fields. Original history records are never changed.</p><div class="history-overview-metrics"><div class="history-overview-stat"><small>Completed records</small><strong>'+total+'</strong></div><div class="history-overview-stat"><small>Eligible for core stats</small><strong>'+completed.length+'</strong></div><div class="history-overview-stat"><small>Flagged records</small><strong>'+qualityRows.length+'</strong></div></div><h4>Field coverage</h4><table class="history-table"><thead><tr><th>Data</th><th>Available</th><th>Coverage</th></tr></thead><tbody>'+coverage.map(([k,n])=>'<tr><td>'+k+'</td><td>'+n+' / '+total+'</td><td>'+(total?(100*n/total).toFixed(1):'0.0')+'%</td></tr>').join('')+'</tbody></table><h4>Records needing attention</h4>'+issues+'</div>';})();const byKey=(rows,keyFn)=>{const o={};rows.forEach(x=>{const k=keyFn(x);if(k)o[k]=(o[k]||0)+1;});return o;};const winnerName=g=>String(g.winner||'').trim();const winnerPlayer=g=>(g.players||[]).find(p=>p.name===winnerName(g)||p.display_name===winnerName(g));const aggregate=(rows,keyFn)=>{const o={};rows.forEach(g=>{const k=keyFn(g);if(!k)return;if(!o[k])o[k]={played:0,wins:0};o[k].played++;});completed.forEach(g=>{const k=keyFn(g);if(k&&winnerName(g)&&winnerName(g)!=='TIE'&&winnerName(g)!=='Tie')o[k].wins++;});return o;};const table=(title,obj)=>{const entries=Object.entries(obj).sort((a,b)=>b[1].played-a[1].played||b[1].wins-a[1].wins);return '<div class="history-overview-card"><h3>'+esc(title)+'</h3>'+(entries.length?'<table class="history-table"><thead><tr><th>Group</th><th>Played</th><th>Wins</th><th>Win rate</th></tr></thead><tbody>'+entries.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+((100*v.wins/v.played).toFixed(1))+'%</td></tr>').join('')+'</tbody></table>':'<span class="muted">No data recorded.</span>')+'</div>';};const teams=aggregate(completed,g=>null);const teamRows={};completed.forEach(g=>{const win=winnerPlayer(g);(g.players||[]).forEach(p=>{const k=String(p.color||'Unknown');if(!teamRows[k])teamRows[k]={played:0,wins:0};teamRows[k].played++;if(win&&win.color===p.color)teamRows[k].wins++;});});const boards=aggregate(completed,g=>String(g.board||'Unknown').toUpperCase());const diffRows={},profileRows={},modeRows={};let mixedGames=0,humanWins=0,aiWins=0;completed.forEach(g=>{const win=winnerPlayer(g);const humans=(g.players||[]).filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='human').length;const ais=(g.players||[]).length-humans;if(humans&&ais){mixedGames++;if(win){if(String(win.initial_control||win.control||'').toLowerCase()==='ai')aiWins++;else humanWins++;}}(g.players||[]).filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='ai').forEach(p=>{const d=String(p.difficulty||'').trim().toUpperCase();const pr=p.profile||'Unknown';if(d){if(!diffRows[d])diffRows[d]={played:0,wins:0};diffRows[d].played++;if(win&&win.name===p.name)diffRows[d].wins++;}if(!profileRows[pr])profileRows[pr]={played:0,wins:0};profileRows[pr].played++;if(win&&win.name===p.name)profileRows[pr].wins++;});});if(mixedGames){modeRows.Human={played:mixedGames,wins:humanWins};modeRows.AI={played:mixedGames,wins:aiWins};}const aiBoardRows={},aiPlayerRows={},personalityBoardRows={},orderRows={};const addStat=(obj,key,won)=>{if(!obj[key])obj[key]={played:0,wins:0};obj[key].played++;if(won)obj[key].wins++;};completed.forEach(g=>{const win=winnerPlayer(g),board=String(g.board||'Unknown').toUpperCase(),count=String(g.player_count||'?');(g.players||[]).filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='ai').forEach(p=>{const d=String(p.difficulty||'').trim().toUpperCase(),pr=String(p.profile||'Unknown'),won=!!(win&&win.name===p.name);if(d){addStat(aiBoardRows,d+' · '+board+' · '+count+' players',won);addStat(aiPlayerRows,d+' · '+count+' players',won);}addStat(personalityBoardRows,pr+' · '+board+' · '+count+' players',won);});const rounds=(g.game_data&&Array.isArray(g.game_data.round_orders))?g.game_data.round_orders:[];const first=rounds.find(r=>Number(r.round)===1)||rounds[0];if(first&&win){[['First bidder',first.bid_order],['First executor',first.execution_order]].forEach(([label,order])=>{const name=Array.isArray(order)&&order.length?String(order[0]):'';if(name)addStat(orderRows,label,win.name===name);});}});const orderHtml='<div class="history-overview-card"><h3>First-player advantage</h3>'+(Object.keys(orderRows).length?'<table class="history-table"><thead><tr><th>Position</th><th>Games</th><th>Wins by first player</th><th>Win rate</th></tr></thead><tbody>'+Object.entries(orderRows).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.played+'</td><td>'+v.wins+'</td><td>'+((100*v.wins/v.played).toFixed(1))+'%</td></tr>').join('')+'</tbody></table><p class="muted">Uses the first recorded bidder or executor in round 1. Only games with saved round-order data are included.</p>':'<span class="muted">No round-order data available yet. New games will populate this comparison.</span>')+'</div>';const phaseTotals={};completed.forEach(g=>(g.phase_timings||[]).forEach(x=>{const phase=String(x.phase||'Unknown');const seconds=Number(x.seconds);if(!Number.isFinite(seconds)||seconds<0)return;if(!phaseTotals[phase])phaseTotals[phase]={total:0,samples:0,games:new Set()};phaseTotals[phase].total+=seconds;phaseTotals[phase].samples++;phaseTotals[phase].games.add(g.game_id||g.started_at||'game');}));const phaseEntries=Object.entries(phaseTotals).sort((a,b)=>['BIDDING','PLANNING','EXECUTION','SCORING'].indexOf(a[0])-['BIDDING','PLANNING','EXECUTION','SCORING'].indexOf(b[0]));const phaseHtml='<div class="history-overview-card"><h3>Time per phase</h3>'+(phaseEntries.length?'<table class="history-table"><thead><tr><th>Phase</th><th>Avg. per round</th><th>Total time</th><th>Rounds recorded</th></tr></thead><tbody>'+phaseEntries.map(([name,v])=>'<tr><td>'+esc(name.charAt(0)+name.slice(1).toLowerCase())+'</td><td>'+esc(historyDuration(v.total/v.samples))+'</td><td>'+esc(historyDuration(v.total))+'</td><td>'+v.samples+'</td></tr>').join('')+'</tbody></table><p class="muted">Averages use recorded phase samples in the filtered games.</p>':'<span class="muted">No phase timing data recorded.</span>')+'</div>';const metrics=[['Completed games',completed.length],['Boards represented',Object.keys(boards).length],['AI players recorded',completed.reduce((n,g)=>n+(g.players||[]).filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='ai').length,0)],['Human players recorded',completed.reduce((n,g)=>n+(g.players||[]).filter(p=>String(p.initial_control||p.control||'').toLowerCase()==='human').length,0)]];const metricHtml='<div class="history-overview-metrics">'+metrics.map(([k,v])=>'<div class="history-overview-stat"><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div>';const teamObj=Object.fromEntries(Object.entries(teamRows).map(([k,v])=>[k,{...v}]));$('statisticscontent').innerHTML=metricHtml+qualityHtml+'<div class="history-overview-breakdowns">'+phaseHtml+table('Team win rates',teamObj)+table('Board win rates',boards)+table('AI difficulty',diffRows)+table('AI difficulty by board and player count',aiBoardRows)+table('AI difficulty by player count',aiPlayerRows)+table('AI personality',profileRows)+table('AI personality by board and player count',personalityBoardRows)+table('Human vs. AI winner type',modeRows)+orderHtml+'</div><p class="muted">AI results count each AI participant once per game; wins are credited only when that participant wins. Detailed comparisons include board and player count. First-player rates use games with saved round-order data; small samples should be treated cautiously.</p>';renderBalanceStats(completed,winnerPlayer);renderBoardBalanceReport(completed,winnerPlayer);renderAIPerformance(completed,winnerPlayer);renderAIBehaviorAnalysis(completed);}
-async function loadStatistics(){$('statisticsmessage').textContent='Loading saved games…';$('statisticscontent').innerHTML='';try{const r=await fetch('/api/history',{cache:'no-store'}),j=await r.json();if(!r.ok)throw Error(j.error+(j.detail?' — '+j.detail:''));statisticsGames=j.games||[];populateStatisticsFilters(statisticsGames);renderStatistics(statisticsGames);$('statisticsmessage').textContent='Showing '+statisticsGames.length+' most recent saved games; filters apply to completed games.';}catch(e){$('statisticsmessage').textContent='Could not load statistics: '+e.message;}}
 function historyDate(v){if(!v)return '—';let d=new Date(v);return isNaN(d.getTime())?String(v):d.toLocaleString();}
 function historyDuration(v){if(v==null)return '—';let n=Math.max(0,Math.round(Number(v)||0));return Math.floor(n/60)+'m '+(n%60)+'s';}
 async function loadGameHistory(){ $('historymessage').textContent='Loading games…';$('historylist').innerHTML='';$('historydetail').innerHTML='<p class="muted">Select a game to see its results and statistics.</p>';try{let r=await fetch('/api/history',{cache:'no-store'}),j=await r.json();if(!r.ok)throw Error(j.error+(j.detail?' — '+j.detail:''));historyGames=j.games||[];renderHistoryOverview();$('historymessage').textContent=historyGames.length?'Showing '+historyGames.length+' most recent games.':'No completed games found.';$('historylist').innerHTML=historyGames.map(g=>'<button class="history-row '+(g.game_id===selectedHistoryGame?'selected':'')+'" onclick="showHistoryGame(\''+esc(g.game_id)+'\')"><strong>'+esc(String(g.board||'').toUpperCase())+' · '+esc(g.player_count)+' players</strong><small>'+esc(historyDate(g.ended_at||g.inserted_at))+'</small><small>'+esc(g.winner||'No winner')+' · '+esc(historyDuration(g.duration_seconds))+' · '+esc(g.rounds_completed)+' rounds</small></button>').join('');if(historyGames.length){let g=historyGames.find(x=>x.game_id===selectedHistoryGame)||historyGames[0];showHistoryGame(g.game_id);}}catch(e){$('historymessage').textContent='Could not load game history: '+e.message;}}
@@ -2328,15 +2241,49 @@ class Handler(BaseHTTPRequestHandler):
    key=(os.environ.get('SUPABASE_SERVICE_ROLE_KEY') or os.environ.get('SUPABASE_SECRET_KEY') or '').strip()
    if not base or not key:self._json({'error':'Game history is not configured on the server.'},503);return
    endpoint=(base if base.endswith('/rest/v1') else base+'/rest/v1')+'/game_history'
-   game_id=parse_qs(urlparse(self.path).query).get('game_id',[''])[0]
-   params='select=*&order=inserted_at.desc&limit=100'
-   if game_id:params+='&game_id=eq.'+urllib.parse.quote(game_id,safe='')
+   query=parse_qs(urlparse(self.path).query)
+   game_id=query.get('game_id',[''])[0]
+   if game_id:
+    params='select=*&game_id=eq.'+urllib.parse.quote(game_id,safe='')+'&limit=1'
+   else:
+    params='select=*&order=inserted_at.desc'
    headers={'apikey':key,'Accept':'application/json'}
    if not key.startswith('sb_secret_'):headers['Authorization']='Bearer '+key
    try:
-    req=urllib.request.Request(endpoint+'?'+params,headers=headers,method='GET')
-    with urllib.request.urlopen(req,timeout=15) as response:rows=json.loads(response.read().decode('utf-8'))
-    self._json({'games':rows})
+    if game_id:
+     req=urllib.request.Request(endpoint+'?'+params,headers=headers,method='GET')
+     with urllib.request.urlopen(req,timeout=20) as response:rows=json.loads(response.read().decode('utf-8'))
+    else:
+     board=(query.get('board',[''])[0] or '').lower()
+     players_filter=query.get('players',[''])[0]
+     mode=query.get('mode',[''])[0]
+     difficulty=(query.get('difficulty',[''])[0] or '').lower()
+     team_config=','.join(sorted(x for x in query.get('teams',[''])[0].lower().split(',') if x))
+     date_from=query.get('from',[''])[0]
+     date_to=query.get('to',[''])[0]
+     rows=[];offset=0;page_size=1000;target=250
+     while len(rows)<target:
+      req=urllib.request.Request(endpoint+'?'+params+'&limit='+str(page_size),headers={**headers,'Range':str(offset)+'-'+str(offset+page_size-1),'Prefer':'count=none'},method='GET')
+      with urllib.request.urlopen(req,timeout=25) as response:page=json.loads(response.read().decode('utf-8'))
+      if not page:break
+      offset+=len(page)
+      for g in page:
+       if g.get('status')!='complete':continue
+       if board and str(g.get('board','')).lower()!=board:continue
+       if players_filter and str(g.get('player_count',''))!=players_filter:continue
+       date=str(g.get('started_at') or g.get('inserted_at') or g.get('ended_at') or '')[:10]
+       if date_from and (not date or date<date_from):continue
+       if date_to and (not date or date>date_to):continue
+       ps=g.get('players') or []
+       ai=[p for p in ps if str(p.get('initial_control') or p.get('control') or '').lower()=='ai']
+       humans=[p for p in ps if str(p.get('initial_control') or p.get('control') or '').lower()=='human']
+       game_mode='ai_only' if ai and not humans else ('some_ai' if ai and humans else 'no_ai')
+       if mode and game_mode!=mode:continue
+       if team_config and ','.join(sorted(str(p.get('color','')).lower() for p in ps))!=team_config:continue
+       if difficulty and not any(str(p.get('difficulty') or '').lower()==difficulty for p in ai):continue
+       rows.append(g)
+       if len(rows)>=target:break
+      if len(page)<page_size:break
    except urllib.error.HTTPError as exc:self._json({'error':'Supabase history query failed.','detail':exc.read().decode('utf-8','replace')[:1000]},502)
    except Exception as exc:self._json({'error':str(exc)},502)
   elif path=='/api/room':
