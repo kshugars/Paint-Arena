@@ -714,13 +714,13 @@ function renderStatistics(games){
   const times=Array.isArray(g.phase_timings)?g.phase_timings:(g.game_data?.phase_timings||[]);
   const groups=["Human","Hard AI","Medium AI","Easy AI"];
   const relevant=[{label:"Human",yes:ps.some(p=>String(p.initial_control||p.control||"").toLowerCase()==="human")},{label:"Hard AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="hard")},{label:"Medium AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="medium")},{label:"Easy AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="easy")}].filter(x=>x.yes).map(x=>x.label);
+  const playerGroup=new Map(ps.map(p=>[p.name,String(p.initial_control||p.control||"").toLowerCase()==="human"?"Human":String(p.difficulty||"Unknown").toUpperCase()+" AI"]));
   const plays=Array.isArray(g.card_plays)?g.card_plays:(g.game_data?.card_plays||[]);
   const executedActions=plays.filter(x=>x.status==="executed").length;
   const executionActionsByGroup={};plays.filter(x=>x.status==="executed").forEach(x=>{const group=playerGroup.get(String(x.player||""));if(group)executionActionsByGroup[group]=(executionActionsByGroup[group]||0)+1;});
   const perGamePhases={};
   times.forEach(t=>{const name=String(t.phase||"Unknown").replace(/_/g," ");const x=perGamePhases[name]||(perGamePhases[name]={total:0,samples:0});x.total+=Number(t.seconds)||0;x.samples++;});
   const decisions=Array.isArray(g.decision_timings)?g.decision_timings:(g.game_data?.decision_timings||[]);
-  const playerGroup=new Map(ps.map(p=>[p.name,String(p.initial_control||p.control||"").toLowerCase()==="human"?"Human":String(p.difficulty||"Unknown").toUpperCase()+" AI"]));
   const playerDecisionStats={};
   decisions.forEach(d=>{const player=String(d.player||"").trim(),group=playerGroup.get(player);if(!group)return;const phaseName=String(d.phase||"Unknown").replace(/_/g," ");const key=group+"|"+phaseName;const x=playerDecisionStats[key]||(playerDecisionStats[key]={seconds:0,count:0});x.seconds+=Number(d.seconds)||0;if(String(d.decision||"").toLowerCase()!=="animation")x.count++;});
   const roundsPlayed=Math.max(0,Number(g.rounds_completed)||0);
