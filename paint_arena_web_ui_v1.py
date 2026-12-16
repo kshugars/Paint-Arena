@@ -11,6 +11,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import paint_arena_human_playtest_v1 as h
 import paint_arena_external_agent_ledger as ledger_module
+import paint_arena_hard_ai as hard_ai_module
 
 LEDGER_PERSONALITY_LABELS = {
     'ledger_normal': 'Medium Baseline',
@@ -21,6 +22,7 @@ LEDGER_PERSONALITY_LABELS = {
     'ledger_demolitionist': 'Medium Demolitionist',
 }
 EXTERNAL_AGENT_LABELS = dict(LEDGER_PERSONALITY_LABELS)
+HARD_PERSONALITY_LABELS = {'hard_normal':'Hard Tactician','hard_rusher':'Hard Executioner','hard_turtle':'Hard Fortress','hard_banker':'Hard Conservator','hard_zone_holder':'Hard Sentinel','hard_demolitionist':'Hard Blastmaster'}
 # Legacy benchmark label retained for compatibility with older integration checks: Ledger (Claude).
 
 class LedgerPersonalityAgent:
@@ -33,6 +35,10 @@ class LedgerPersonalityAgent:
 
     def plan_actions_for_player(self, game, player):
         return self.plan_fn(game, player)
+
+
+def make_hard_search_agent(personality):
+    return hard_ai_module.GuardedAgent(hard_ai_module.HardAgent(personality), LedgerPersonalityAgent(personality))
 
 HTML=r'''<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paint Arena Playtest</title><link rel="icon" type="image/webp" href="/assets/startplayer.webp"><link rel="apple-touch-icon" href="/assets/startplayer.webp">
@@ -587,7 +593,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
   <label>Boards<div id="batchboardschoices" class="batch-profile-choices"></div><select id="batchboards" multiple size="6" hidden><option value="keep" selected>Keep</option><option value="bloom" selected>Bloom</option><option value="whirl" selected>Whirl</option><option value="tree" selected>Tree</option><option value="funnel" selected>Funnel</option><option value="spark" selected>Spark</option></select></label>
   <label>Player counts<div id="batchcountschoices" class="batch-profile-choices"></div><select id="batchcounts" multiple size="5" hidden><option value="2" selected>2 players</option><option value="3" selected>3 players</option><option value="4">4 players</option><option value="5">5 players</option><option value="6">6 players</option></select></label>
   <label>Team colors<div id="batchcolorschoices" class="batch-profile-choices"></div><select id="batchcolors" multiple size="6" hidden><option value="blue" selected>Blue</option><option value="red" selected>Red</option><option value="orange" selected>Orange</option><option value="yellow" selected>Yellow</option><option value="green" selected>Green</option><option value="white" selected>White</option></select></label>
-  <label>AI difficulty<br><select id="batchdifficulty" onchange="updateBatchProfiles()"><option value="medium" selected>Medium</option><option value="easy">Easy</option></select></label>
+  <label>AI difficulty<br><select id="batchdifficulty" onchange="updateBatchProfiles()"><option value="medium" selected>Medium</option><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
   <label class="batch-personality-field">AI personalities (select at least 2)<div id="batchprofilechoices" class="batch-profile-choices" aria-label="AI personalities"></div><select id="batchprofile" multiple size="7" hidden></select></label>
  </div>
  <p class="muted batch-note">Tournament mode: Easy and Medium AI personalities compete against one another. Each game pits different selected personalities against one another. The runner cycles through board and team combinations, rotates seating, and balances personality combinations. Select at least as many personalities as the largest player count.</p>
@@ -829,7 +835,7 @@ function particlePath(ax,ay,bx,by,index,seed){
  return {mx:(ax+bx)/2+nx*mid,my:(ay+by)/2+ny*mid,ex:bx+nx*end,ey:by+ny*end};
 }
 const allColors=['blue','red','white','orange','yellow','green'];
-const profileLabels={random:'Easy Random',aggressive:'Easy Aggressive',strategic:'Easy Strategic',balanced:'Easy Balanced',specialist:'Easy Specialist',defensive:'Easy Defensive',opportunistic:'Easy Opportunistic','energy efficient':'Easy Energy Efficient',ledger_normal:'Medium Baseline',ledger_rusher:'Medium Rusher',ledger_turtle:'Medium Turtle',ledger_banker:'Medium Banker',ledger_zone_holder:'Medium Zone Holder',ledger_demolitionist:'Medium Demolitionist'};
+const profileLabels={random:'Easy Random',aggressive:'Easy Aggressive',strategic:'Easy Strategic',balanced:'Easy Balanced',specialist:'Easy Specialist',defensive:'Easy Defensive',opportunistic:'Easy Opportunistic','energy efficient':'Easy Energy Efficient',ledger_normal:'Medium Baseline',ledger_rusher:'Medium Rusher',ledger_turtle:'Medium Turtle',ledger_banker:'Medium Banker',ledger_zone_holder:'Medium Zone Holder',ledger_demolitionist:'Medium Demolitionist',hard_normal:'Hard Tactician',hard_rusher:'Hard Executioner',hard_turtle:'Hard Fortress',hard_banker:'Hard Conservator',hard_zone_holder:'Hard Sentinel',hard_demolitionist:'Hard Blastmaster'};
 function profileDisplayName(key){return profileLabels[key]||String(key||'').replace(/^ledger_/,'').replace(/_/g,' ');}
 const abilityColors={STAMINA:'#ef4444',ACCURACY:'#22c55e',SNEAKY:'#f97316',SMART:'#3b82f6',FAST:'#eab308',DODGE:'#a855f7'};
 const boardOrder=['keep','bloom','whirl','tree','funnel','spark'];
@@ -894,8 +900,9 @@ const mediumProfiles=[
  ['random','Medium Random'],['ledger_normal','Medium Baseline'],['ledger_rusher','Medium Rusher'],['ledger_turtle','Medium Turtle'],
  ['ledger_banker','Medium Banker'],['ledger_zone_holder','Medium Zone Holder'],['ledger_demolitionist','Medium Demolitionist']
 ];
+const hardProfiles=[['random','Hard Random'],['hard_normal','Hard Tactician'],['hard_rusher','Hard Executioner'],['hard_turtle','Hard Fortress'],['hard_banker','Hard Conservator'],['hard_zone_holder','Hard Sentinel'],['hard_demolitionist','Hard Blastmaster']];
 function profileChoices(selected,difficulty){
- let list=difficulty==='medium'?mediumProfiles:easyProfiles;
+ let list=difficulty==='hard'?hardProfiles:(difficulty==='medium'?mediumProfiles:easyProfiles);
  return list.map(([v,label])=>v==='random'?`<option value="random" ${v===selected?'selected':''}><i>Random</i></option>`:`<option value="${v}" ${v===selected?'selected':''}>${label}</option>`).join('');
 }
 let setupLayoutCache={};
@@ -936,10 +943,12 @@ function buildSetupRows(){
    <div class="seat-control-group difficulty-group" id="difficultywrap${i}">
     <div class="seat-control-label">AI DIFFICULTY</div>
     <div class="segmented-control three-way" role="group" aria-label="AI difficulty">
-     <button type="button" id="difficulty-easy-${i}" class="segment-option" onclick="setSeatOption(${i},'difficulty',false)">Easy</button>
-     <button type="button" id="difficulty-medium-${i}" class="segment-option active" onclick="setSeatOption(${i},'difficulty',true)">Medium</button>
+     <button type="button" id="difficulty-easy-${i}" class="segment-option" onclick="setSeatOption(${i},'difficulty','easy')">Easy</button>
+     <button type="button" id="difficulty-medium-${i}" class="segment-option active" onclick="setSeatOption(${i},'difficulty','medium')">Medium</button>
+     <button type="button" id="difficulty-hard-${i}" class="segment-option" onclick="setSeatOption(${i},'difficulty','hard')">Hard</button>
     </div>
     <input type="checkbox" id="difficulty${i}" checked hidden onchange="updateSeatProfiles(${i})">
+    <input type="checkbox" id="harddifficulty${i}" hidden onchange="updateSeatProfiles(${i})">
    </div>
    <div class="field profile-field" id="profilewrap${i}"><input id="humanname${i}" type="text" value="human" maxlength="24" aria-label="Human player name"><select id="profile${i}" style="display:none">${profileChoices(prof,'medium')}</select></div>
   </div>`;
@@ -949,15 +958,16 @@ function buildSetupRows(){
  $('seed').value=String(Math.floor(Math.random()*900000000)+100000000);
  updateBoardRecommendation();loadSetupPreview();
 }
-function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,$('difficulty'+i).checked?'medium':'easy');if(![...el.options].some(o=>o.value===old))el.value='random';}
+function seatDifficulty(i){return $('harddifficulty'+i).checked?'hard':($('difficulty'+i).checked?'medium':'easy');}
+function updateSeatProfiles(i){let el=$('profile'+i);if(!el)return;let old=el.value;el.innerHTML=profileChoices(old,seatDifficulty(i));if(![...el.options].some(o=>o.value===old))el.value='random';}
 function refreshSeatControls(i){
- const on=$('enabled'+i).checked,ai=$('control'+i).checked,medium=$('difficulty'+i).checked;
+ const on=$('enabled'+i).checked,ai=$('control'+i).checked,difficulty=seatDifficulty(i);
  $('seat-'+allColors[i]).style.opacity=on?'1':'.55';
  $('enabled-off-'+i).classList.toggle('active',!on);$('enabled-on-'+i).classList.toggle('active',on);
  $('control-human-'+i).classList.toggle('active',!ai);$('control-ai-'+i).classList.toggle('active',ai);
- $('difficulty-easy-'+i).classList.toggle('active',!medium);$('difficulty-medium-'+i).classList.toggle('active',medium);
+ $('difficulty-easy-'+i).classList.toggle('active',difficulty==='easy');$('difficulty-medium-'+i).classList.toggle('active',difficulty==='medium');$('difficulty-hard-'+i).classList.toggle('active',difficulty==='hard');
  $('control-human-'+i).disabled=!on;$('control-ai-'+i).disabled=!on;
- $('difficulty-easy-'+i).disabled=!on||!ai;$('difficulty-medium-'+i).disabled=!on||!ai;
+ $('difficulty-easy-'+i).disabled=!on||!ai;$('difficulty-medium-'+i).disabled=!on||!ai;$('difficulty-hard-'+i).disabled=!on||!ai;
  $('difficultywrap'+i).style.display=ai?'':'none';
  $('profile'+i).disabled=!on||!ai;$('humanname'+i).disabled=!on||ai;
  $('profile'+i).style.display=ai?'':'none';$('humanname'+i).style.display=ai?'none':'';
@@ -966,7 +976,7 @@ function refreshSeatControls(i){
 function setSeatOption(i,kind,value){
  if(kind==='enabled')$('enabled'+i).checked=!!value;
  else if(kind==='control')$('control'+i).checked=!!value;
- else if(kind==='difficulty'){$('difficulty'+i).checked=!!value;updateSeatProfiles(i);}
+ else if(kind==='difficulty'){$('difficulty'+i).checked=value==='medium';$('harddifficulty'+i).checked=value==='hard';updateSeatProfiles(i);}
  if(kind==='control')toggleProfile(i);else toggleSeat(i);
 }
 function toggleSeat(i){refreshSeatControls(i);}
@@ -975,7 +985,7 @@ async function startGame(){
  let players=[];
  for(let i=0;i<6;i++){
   if(!$('enabled'+i).checked)continue;
-  players.push({color:allColors[i],control:$('control'+i).checked?'ai':'human',difficulty:$('difficulty'+i).checked?'medium':'easy',profile:$('profile'+i).value,player_name:$('control'+i).checked?'':($('humanname'+i).value.trim()||'human')});
+  players.push({color:allColors[i],control:$('control'+i).checked?'ai':'human',difficulty:seatDifficulty(i),profile:$('profile'+i).value,player_name:$('control'+i).checked?'':($('humanname'+i).value.trim()||'human')});
  }
  let n=players.length,colorsUsed=players.map(p=>p.color);
  if(n<2||n>6){$('setupmsg').textContent='Turn on between 2 and 6 players.';return;}
