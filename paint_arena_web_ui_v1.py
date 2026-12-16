@@ -1660,7 +1660,8 @@ def game_worker(config,seed,generation,bridge=None):
   specs=config['players']; n=len(specs)
   for spec in specs:
    if spec.get('control')=='ai' and str(spec.get('profile','')).lower()=='random':
-    choices=list(LEDGER_PERSONALITY_LABELS) if str(spec.get('difficulty','easy')).lower()=='medium' else list(h.PROFILES)
+    difficulty=str(spec.get('difficulty','easy')).lower()
+    choices=list(HARD_PERSONALITY_LABELS) if difficulty=='hard' else (list(LEDGER_PERSONALITY_LABELS) if difficulty=='medium' else list(h.PROFILES))
     spec['profile']=rng.choice(choices)
   faster_movement=bool(config.get('faster_movement',False))
   if n not in (2,3,4,5,6): raise ValueError('Choose between 2 and 6 players.')
@@ -1683,20 +1684,23 @@ def game_worker(config,seed,generation,bridge=None):
   human_names={p.name for p,spec in zip(players,specs) if spec['control']=='human'}
   hard_names={p.name for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] in LEDGER_PERSONALITY_LABELS}
   hard_profiles={p.name:spec['profile'] for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] in LEDGER_PERSONALITY_LABELS}
-  easy_profiles={p.name:h.PROFILES[spec['profile']] for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] not in LEDGER_PERSONALITY_LABELS}
+  search_names={p.name for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] in HARD_PERSONALITY_LABELS}
+  search_profiles={p.name:spec['profile'] for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] in HARD_PERSONALITY_LABELS}
+  easy_profiles={p.name:h.PROFILES[spec['profile']] for p,spec in zip(players,specs) if spec['control']=='ai' and spec['profile'] not in LEDGER_PERSONALITY_LABELS and spec['profile'] not in HARD_PERSONALITY_LABELS}
   profiles=dict(easy_profiles)
-  external_agents={}
-  for name,key in hard_profiles.items():
-   personality=key.removeprefix('ledger_')
-   external_agents[name]=LedgerPersonalityAgent(personality)
+  external_agents={name:LedgerPersonalityAgent(key.removeprefix('ledger_')) for name,key in hard_profiles.items()}
+  search_agents={name:make_hard_search_agent(key.removeprefix('hard_')) for name,key in search_profiles.items()}
   set_stage('CREATING_GAME_ENGINE')
   game=h.ENGINE.PaintArenaGame(board,players,first_player_index=int(config.get('first_player_index',rng.randrange(len(players))))%len(players),rng=rng)
   game.ai_profiles=profiles
   game.faster_movement=faster_movement
-  game.external_agent_names=set(hard_names)
+  game.external_agent_names=set(hard_names)|set(search_names)
   game.agent_labels={name:LEDGER_PERSONALITY_LABELS[key] for name,key in hard_profiles.items()}
+  game.agent_labels.update({name:HARD_PERSONALITY_LABELS[key] for name,key in search_profiles.items()})
   game.external_agents=external_agents
+  game.execution_agents=dict(search_agents)
   game.agent_versions={name:ledger_module.get_agent_diagnostics().get('version','submitted') for name in hard_profiles}
+  game.agent_versions.update({name:'Hard Search AI '+str(hard_ai_module.AGENT_VERSION) for name in search_profiles})
   def update_player_control(player_name,control):
    player=next((p for p in players if p.name==player_name),None)
    spec=next((x for x in specs if player and str(x.get('color','')).lower()==player.color),None)
