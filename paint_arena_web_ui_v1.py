@@ -2264,7 +2264,7 @@ class Handler(BaseHTTPRequestHandler):
      date_to=query.get('to',[''])[0]
      rows=[];offset=0;page_size=100;target=250
      while len(rows)<target:
-      req=urllib.request.Request(endpoint+'?'+params+'&limit='+str(page_size),headers={**headers,'Range':str(offset)+'-'+str(offset+page_size-1),'Prefer':'count=none'},method='GET')
+      req=urllib.request.Request(endpoint+'?'+params+'&limit='+str(page_size)+'&offset='+str(offset),headers={**headers,'Prefer':'count=none'},method='GET')
       with urllib.request.urlopen(req,timeout=25) as response:page=json.loads(response.read().decode('utf-8'))
       if not page:break
       offset+=len(page)
