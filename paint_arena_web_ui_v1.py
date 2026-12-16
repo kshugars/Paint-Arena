@@ -707,7 +707,7 @@ function renderStatistics(games){
   });
   const finalPoints=new Map(ps.map(p=>[p.name,Number((standings.find(x=>x.player===p.name||x.name===p.name||String(x.color||"").toLowerCase()===String(p.color||"").toLowerCase())||{}).points)||0]));
   const winNames=new Set([winnerFor(g)]);
-  const availabilitySeen=new Set(),playedSeen=new Set();
+  const availabilitySeen=new Set(),availableCardsByRound=new Map(),playedSeen=new Set();
   const cardRecord=name=>cards[name]||(cards[name]={availableRounds:0,playedRounds:0,executed:0,respawn:0,outcomes:new Map()});
   const outcomeFor=(record,player)=>{const key=String(g.game_id||g.inserted_at||g.ended_at||"game")+"|"+player;if(!record.outcomes.has(key))record.outcomes.set(key,{selected:false,points:finalPoints.get(player),won:winNames.has(player)});return record.outcomes.get(key);};
   plays.forEach(play=>{
@@ -716,15 +716,18 @@ function renderStatistics(games){
    const key=player+"|"+round;
    if(play.available_card_counts&&typeof play.available_card_counts==="object"&&!availabilitySeen.has(key)){
     availabilitySeen.add(key);
+    const available=new Set();
     Object.entries(play.available_card_counts).forEach(([card,count])=>{
-     if(Number(count)>0){const cr=cardRecord(String(card).toUpperCase());cr.availableRounds++;outcomeFor(cr,player);}
+     if(Number(count)>0){const cardName=String(card).toUpperCase();available.add(cardName);const cr=cardRecord(cardName);cr.availableRounds++;outcomeFor(cr,player);}
     });
+    availableCardsByRound.set(key,available);
    }
    const cardKey=key+"|"+name;
    const status=String(play.status||"").toLowerCase();
-   // An executed card was necessarily selected, even if the telemetry no longer
-   // retains an intermediate "planned" record for that player-round.
-   if(play.selected===true||["planned","selected","executed","played","complete","completed"].includes(status)){
+   const wasSelected=play.selected===true||["planned","selected","executed","played","complete","completed"].includes(status);
+   // Only count a selection when the same player-round has a matching availability snapshot.
+   // This keeps the play-rate numerator within its measured opportunity denominator.
+   if(wasSelected&&availableCardsByRound.get(key)?.has(name)){
     const outcome=outcomeFor(r,player);outcome.selected=true;
     if(!playedSeen.has(cardKey)){playedSeen.add(cardKey);r.playedRounds++;}
    }
@@ -745,15 +748,14 @@ function renderStatistics(games){
   const selectedScore=selected.reduce((n,x)=>n+(Number(x.points)||0),0),otherScore=notSelected.reduce((n,x)=>n+(Number(x.points)||0),0);
   const winAdv=selected.length&&notSelected.length?(100*selectedWins/selected.length-100*otherWins/notSelected.length):null;
   const scoreAdv=selected.length&&notSelected.length?(selectedScore/selected.length-otherScore/notSelected.length):null;
-  let assessment="Not enough data";
-  if(selected.length>=20&&notSelected.length>=20){
-   if(winAdv>=8||scoreAdv>=1.5)assessment="Potentially strong";
-   else if(winAdv<=-8||scoreAdv<=-1.5)assessment="Potentially weak";
-   else assessment="Likely balanced";
-  }
-  return '<tr><td>'+esc(k)+'</td><td>'+(v.availableRounds?avg(100*v.playedRounds,v.availableRounds)+'%':'—')+'</td><td>'+v.playedRounds+'</td><td>'+(v.executed?avg(100*v.respawn,v.executed)+'%':'—')+'</td><td>'+selected.length+'</td><td>'+notSelected.length+'</td><td>'+(winAdv===null?'—':(winAdv>0?'+':'')+winAdv.toFixed(1)+' pp')+'</td><td>'+(scoreAdv===null?'—':(scoreAdv>0?'+':'')+scoreAdv.toFixed(1))+'</td><td>'+assessment+'</td></tr>';
+  const enough=selected.length>=20&&notSelected.length>=20;
+  const imbalance=enough?Math.max(selected.length,notSelected.length)/Math.min(selected.length,notSelected.length):null;
+  const sampleLabel=!enough?"Insufficient":imbalance>3?"Imbalanced":"Usable";
+  const winImpact=!enough?"Not enough data":winAdv>=8?"Positive":winAdv<=-8?"Negative":"Neutral";
+  const scoreImpact=!enough?"Not enough data":scoreAdv>=1.5?"Positive":scoreAdv<=-1.5?"Negative":"Neutral";
+  return '<tr><td>'+esc(k)+'</td><td>'+(v.availableRounds?avg(100*v.playedRounds,v.availableRounds)+'%':'—')+'</td><td>'+v.playedRounds+'</td><td>'+(v.executed?avg(100*v.respawn,v.executed)+'%':'—')+'</td><td>'+selected.length+'</td><td>'+notSelected.length+'</td><td>'+sampleLabel+(imbalance!==null?' ('+imbalance.toFixed(1)+'×)':'')+'</td><td>'+(winAdv===null?'—':(winAdv>0?'+':'')+winAdv.toFixed(1)+' pp')+'</td><td>'+winImpact+'</td><td>'+(scoreAdv===null?'—':(scoreAdv>0?'+':'')+scoreAdv.toFixed(1))+'</td><td>'+scoreImpact+'</td></tr>';
  }).join("");
- html+=section("Card balance",'<p class="muted">Play rate = player-rounds where the card was selected ÷ player-rounds where it was available. Respawn use = executed card assignments to units awaiting respawn. Win and score advantages compare player-games where the card was selected at least once against player-games where it was available but never selected. These are useful balance signals, not proof of causation: player skill, board, opponents, and game situation can affect results. An assessment requires at least 20 selected and 20 unselected player-games; otherwise it remains Not enough data. Older games without card-availability records are excluded.</p>'+rowsTable(["Card","Play rate when available","Rounds selected","Respawn use","Games selected","Games not selected","Win-rate advantage","Score advantage","Assessment"],cardRows||'<tr><td colspan="9">No card-use data recorded yet.</td></tr>'));
+ html+=section("Card balance",'<p class="muted">Play rate = player-rounds where the card was selected ÷ player-rounds with a recorded availability snapshot showing that card. Selections without a matching availability record are excluded from play rate and selected/unselected comparisons. Respawn use = executed card assignments to units awaiting respawn. Win and score impacts compare player-games where the card was selected at least once against games where it was available but never selected; they are separate signals, not proof of causation. Each impact needs at least 20 selected and 20 unselected player-games. Samples with a greater than 3:1 size imbalance are flagged. Historical games without availability snapshots cannot contribute to these comparisons.</p>'+rowsTable(["Card","Play rate when available","Rounds selected","Respawn use","Games selected","Games not selected","Sample balance","Win-rate advantage","Win impact","Score advantage","Score impact"],cardRows||'<tr><td colspan="11">No card-use data recorded yet.</td></tr>'));
  $("statisticscontent").innerHTML=html;
 }
 async function loadStatistics(){
