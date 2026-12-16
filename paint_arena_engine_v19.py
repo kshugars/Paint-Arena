@@ -356,8 +356,8 @@ class PaintArenaGame:
    elif card=="FLAG": sim.resolve_flag(p); self.log("EXECUTION",p.name,"Flag scored",points=2)
    elif card=="GRENADE":
     token=a.grenade_token if a.grenade_token is not None else u.position
-   agent=getattr(self,'execution_agents',{}).get(p.name)
-   if a.grenade_token is None and agent is not None:
+    agent=getattr(self,'execution_agents',{}).get(p.name)
+    if a.grenade_token is None and agent is not None:
     token=agent.choose_grenade_token(self,p,u) or token
     thrower_position=list(u.position) if u.position is not None else None
     target_positions={f"{pp.name}:{uu.number}":list(uu.position)
