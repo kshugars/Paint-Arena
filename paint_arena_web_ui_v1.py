@@ -2452,7 +2452,8 @@ class Handler(BaseHTTPRequestHandler):
      print(f'[Paint Arena] CONTACT_DATABASE_ERROR {type(exc).__name__}: {exc}',flush=True)
      self._json({'error':'The contact service is temporarily unavailable. Please try again later.'},503);return
     body_text=f"New Paint Arena contact message\n\nFrom: {name}"+(f"\nReply-to: {email}" if email else '')+f"\n\n{message}"
-    mail_payload={'from':sender,'to':[recipient],'subject':subject,'text':body_text}\n    if email:mail_payload['reply_to']=email
+    mail_payload={'from':sender,'to':[recipient],'subject':subject,'text':body_text}
+    if email:mail_payload['reply_to']=email
     request=urllib.request.Request('https://api.resend.com/emails',data=json.dumps(mail_payload).encode('utf-8'),headers={'Authorization':'Bearer '+api_key,'Content-Type':'application/json','Accept':'application/json','User-Agent':'PaintArena/1.0 (contact form)'},method='POST')
     try:
      with urllib.request.urlopen(request,timeout=15) as response:
