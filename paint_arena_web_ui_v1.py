@@ -716,6 +716,7 @@ function renderStatistics(games){
   const relevant=[{label:"Human",yes:ps.some(p=>String(p.initial_control||p.control||"").toLowerCase()==="human")},{label:"Hard AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="hard")},{label:"Medium AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="medium")},{label:"Easy AI",yes:ps.some(p=>String(p.difficulty||"").toLowerCase()==="easy")}].filter(x=>x.yes).map(x=>x.label);
   const plays=Array.isArray(g.card_plays)?g.card_plays:(g.game_data?.card_plays||[]);
   const executedActions=plays.filter(x=>x.status==="executed").length;
+  const executionActionsByGroup={};plays.filter(x=>x.status==="executed").forEach(x=>{const group=playerGroup.get(String(x.player||""));if(group)executionActionsByGroup[group]=(executionActionsByGroup[group]||0)+1;});
   const perGamePhases={};
   times.forEach(t=>{const name=String(t.phase||"Unknown").replace(/_/g," ");const x=perGamePhases[name]||(perGamePhases[name]={total:0,samples:0});x.total+=Number(t.seconds)||0;x.samples++;});
   const decisions=Array.isArray(g.decision_timings)?g.decision_timings:(g.game_data?.decision_timings||[]);
@@ -725,7 +726,7 @@ function renderStatistics(games){
   const roundsPlayed=Math.max(0,Number(g.rounds_completed)||0);
   relevant.forEach(group=>{
    const groupPlayers=ps.filter(p=>playerGroup.get(p.name)===group).length;
-   Object.entries(perGamePhases).forEach(([name,x])=>{const key=group+" · "+name,r=phase[key]||(phase[key]={total:0,games:0,rounds:0,actions:0,playerSeconds:0,playerActions:0,playerRoundSlots:0});r.total+=x.total;r.games++;r.rounds+=x.samples;if(name.toLowerCase().includes("execution"))r.actions+=executedActions;const d=playerDecisionStats[group+"|"+name];if(d){r.playerSeconds+=d.seconds;r.playerActions+=d.count;}r.playerRoundSlots+=groupPlayers*x.samples;});
+   Object.entries(perGamePhases).forEach(([name,x])=>{const key=group+" · "+name,r=phase[key]||(phase[key]={total:0,games:0,rounds:0,actions:0,playerSeconds:0,playerActions:0,playerRoundSlots:0});r.total+=x.total;r.games++;r.rounds+=x.samples;if(name.toLowerCase().includes("execution")){r.actions+=executedActions;r.playerActions+=executionActionsByGroup[group]||0;}const d=playerDecisionStats[group+"|"+name];if(d){r.playerSeconds+=d.seconds;if(!name.toLowerCase().includes("execution"))r.playerActions+=d.count;}r.playerRoundSlots+=groupPlayers*x.samples;});
    const key=group+" · Full game",r=phase[key]||(phase[key]={total:0,games:0,rounds:0,actions:0,playerSeconds:0,playerActions:0,playerRoundSlots:0});r.total+=Number(g.duration_seconds)||0;r.games++;const groupDecisionRows=Object.entries(playerDecisionStats).filter(([k])=>k.startsWith(group+"|"));r.playerSeconds+=groupDecisionRows.reduce((n,[,v])=>n+v.seconds,0);r.playerActions+=groupDecisionRows.reduce((n,[,v])=>n+v.count,0);r.playerRoundSlots+=groupPlayers*roundsPlayed;
   });
   const finalPoints=new Map(ps.map(p=>[p.name,Number((standings.find(x=>x.player===p.name||x.name===p.name||String(x.color||"").toLowerCase()===String(p.color||"").toLowerCase())||{}).points)||0]));
