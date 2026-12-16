@@ -593,10 +593,10 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
   <label>Boards<div id="batchboardschoices" class="batch-profile-choices"></div><select id="batchboards" multiple size="6" hidden><option value="keep" selected>Keep</option><option value="bloom" selected>Bloom</option><option value="whirl" selected>Whirl</option><option value="tree" selected>Tree</option><option value="funnel" selected>Funnel</option><option value="spark" selected>Spark</option></select></label>
   <label>Player counts<div id="batchcountschoices" class="batch-profile-choices"></div><select id="batchcounts" multiple size="5" hidden><option value="2" selected>2 players</option><option value="3" selected>3 players</option><option value="4">4 players</option><option value="5">5 players</option><option value="6">6 players</option></select></label>
   <label>Team colors<div id="batchcolorschoices" class="batch-profile-choices"></div><select id="batchcolors" multiple size="6" hidden><option value="blue" selected>Blue</option><option value="red" selected>Red</option><option value="orange" selected>Orange</option><option value="yellow" selected>Yellow</option><option value="green" selected>Green</option><option value="white" selected>White</option></select></label>
-  <label>AI difficulty<br><select id="batchdifficulty" onchange="updateBatchProfiles()"><option value="medium" selected>Medium</option><option value="easy">Easy</option><option value="hard">Hard</option><option value="mixed">Hard vs Medium</option></select></label>
+  <label>AI difficulty<br><select id="batchdifficulty" onchange="updateBatchProfiles()"><option value="medium" selected>Medium</option><option value="easy">Easy</option><option value="hard">Hard</option><option value="mixed">Any difficulty mix</option></select></label>
   <label class="batch-personality-field">AI personalities (select at least 2)<div id="batchprofilechoices" class="batch-profile-choices" aria-label="AI personalities"></div><select id="batchprofile" multiple size="7" hidden></select></label>
  </div>
- <p class="muted batch-note">Tournament mode: Easy, Medium, or Hard AI personalities compete against one another. Choose Hard vs Medium to mix the new search-based Hard agents with the original Medium Ledger agents in the same games. The runner cycles through board and team combinations, rotates seating, and balances personality combinations. Select at least as many personalities as the largest player count.</p>
+ <p class="muted batch-note">Tournament mode: choose any combination of Easy, Medium, and Hard personalities. The runner cycles through board and team combinations, rotates seating, and balances personality combinations. Select at least as many personalities as the largest player count.</p>
  <div class="row" style="margin:12px 0"><button id="batchstart" class="primary" onclick="startBatchSimulations()">Start batch</button><button id="batchstop" onclick="stopBatchSimulations()" disabled>Stop batch</button><span id="batchmessage" class="muted"></span></div>
  <div id="batchresults" class="history-overview"><p class="muted">No batch has been run in this session.</p></div>
 </section>
@@ -902,7 +902,7 @@ const mediumProfiles=[
 ];
 const hardProfiles=[['random','Hard Random'],['hard_normal','Hard Tactician'],['hard_rusher','Hard Executioner'],['hard_turtle','Hard Fortress'],['hard_banker','Hard Conservator'],['hard_zone_holder','Hard Sentinel'],['hard_demolitionist','Hard Blastmaster']];
 function profileChoices(selected,difficulty){
- let list=difficulty==='mixed'?[...mediumProfiles.filter(x=>x[0]!=='random'),...hardProfiles.filter(x=>x[0]!=='random')]:(difficulty==='hard'?hardProfiles:(difficulty==='medium'?mediumProfiles:easyProfiles));
+ let list=difficulty==='mixed'?[...easyProfiles.filter(x=>x[0]!=='random'),...mediumProfiles.filter(x=>x[0]!=='random'),...hardProfiles.filter(x=>x[0]!=='random')]:(difficulty==='hard'?hardProfiles:(difficulty==='medium'?mediumProfiles:easyProfiles));
  return list.map(([v,label])=>v==='random'?`<option value="random" ${v===selected?'selected':''}><i>Random</i></option>`:`<option value="${v}" ${v===selected?'selected':''}>${label}</option>`).join('');
 }
 let setupLayoutCache={};
@@ -2141,13 +2141,13 @@ class BatchSimulationManager:
   difficulty=str(payload.get('difficulty','medium')).lower();profiles=[str(x).lower() for x in payload.get('profiles',[]) if str(x).lower()!='random']
   if not boards or not counts:return False,'Choose at least one board and player count.'
   if not colors or len(set(colors))!=len(colors) or any(n>len(colors) for n in counts):return False,'Select enough unique team colors for every selected player count.'
-  if difficulty not in ('easy','medium','hard','mixed'):return False,'Invalid AI difficulty. Choose Easy, Medium, Hard, or Hard vs Medium.'
-  allowed=(set(HARD_PERSONALITY_LABELS)|set(LEDGER_PERSONALITY_LABELS)) if difficulty=='mixed' else (set(HARD_PERSONALITY_LABELS) if difficulty=='hard' else (set(LEDGER_PERSONALITY_LABELS) if difficulty=='medium' else set(h.PROFILES)))
+  if difficulty not in ('easy','medium','hard','mixed'):return False,'Invalid AI difficulty. Choose Easy, Medium, Hard, or Any difficulty mix.'
+  allowed=(set(h.PROFILES)|set(HARD_PERSONALITY_LABELS)|set(LEDGER_PERSONALITY_LABELS)) if difficulty=='mixed' else (set(HARD_PERSONALITY_LABELS) if difficulty=='hard' else (set(LEDGER_PERSONALITY_LABELS) if difficulty=='medium' else set(h.PROFILES)))
   profiles=list(dict.fromkeys(p for p in profiles if p in allowed))
   if len(profiles)<2:return False,'Select at least two AI personalities for a tournament.'
   if any(n>len(profiles) for n in counts):return False,'Select at least as many personalities as the largest player count.'
-  color_combinations={n:list(itertools.combinations(colors,n)) for n in counts};profile_combinations={n:[c for c in itertools.combinations(profiles,n) if difficulty!='mixed' or (any(p in HARD_PERSONALITY_LABELS for p in c) and any(p in LEDGER_PERSONALITY_LABELS for p in c))] for n in counts}
-  if any(not profile_combinations[n] for n in counts):return False,'For Hard vs Medium, select at least one Hard and one Medium personality, and choose player counts that can include both.'
+  color_combinations={n:list(itertools.combinations(colors,n)) for n in counts};profile_combinations={n:list(itertools.combinations(profiles,n)) for n in counts}
+  if any(not profile_combinations[n] for n in counts):return False,'No valid personality combinations are available for the selected player counts.'
   combo_indices={n:0 for n in counts};profile_indices={n:0 for n in counts};configs=[]
   for i in range(games):
    n=counts[i%len(counts)];board=boards[i%len(boards)]
@@ -2155,7 +2155,7 @@ class BatchSimulationManager:
    color_offset=i%len(base);selected_colors=base[color_offset:]+base[:color_offset]
    profile_options=profile_combinations[n];selected_profiles=list(profile_options[profile_indices[n]%len(profile_options)]);profile_indices[n]+=1
    profile_offset=(i//max(1,len(color_options)))%len(selected_profiles);selected_profiles=selected_profiles[profile_offset:]+selected_profiles[:profile_offset]
-   players=[{'color':color,'control':'ai','difficulty':('hard' if selected_profiles[pos] in HARD_PERSONALITY_LABELS else 'medium') if difficulty=='mixed' else difficulty,'profile':selected_profiles[pos]} for pos,color in enumerate(selected_colors)]
+   players=[{'color':color,'control':'ai','difficulty':('hard' if selected_profiles[pos] in HARD_PERSONALITY_LABELS else ('medium' if selected_profiles[pos] in LEDGER_PERSONALITY_LABELS else 'easy')) if difficulty=='mixed' else difficulty,'profile':selected_profiles[pos]} for pos,color in enumerate(selected_colors)]
    configs.append({'board':board,'players':players,'first_player_index':i%len(selected_colors),'faster_movement':False})
   with self.lock:
    if self.state.get('running'):return False,'A batch is already running.'
