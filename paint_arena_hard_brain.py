@@ -323,10 +323,6 @@ def do_shot(ctx, s, info, u, rate, dice, tick, excluded=-1, forced=None):
     """Fire one shot; returns the target unit (or -1 when nothing is legal)."""
     ranked = ranked_targets(ctx, s, info, u, rate, excluded)
     if not ranked:
-        # A shot with no legal target still consumes an action in the real game.
-        # Charge that lost opportunity in simulated plans so search prefers a
-        # useful movement, energy, ability, or scoring action instead.
-        s.pts[ctx.owner[u]] -= 2.5
         return -1
     choice = ranked[0]
     if forced is not None:
@@ -367,7 +363,8 @@ def act(ctx, s, info, card, u, lefts, shoot_later, dice, tick, choice=None,
     me = ctx.owner[u]
     if C.IS_MOVE[card]:
         if card == C.SHOOT_MOVE and not shot_done:
-            do_shot(ctx, s, info, u, 2, dice, tick)
+            if do_shot(ctx, s, info, u, 2, dice, tick) < 0:
+                s.pts[me] -= 1.0  # movement still makes this a partially useful action
         dest = choice
         if dest is None:
             options = C.move_options(ctx, s, u, card)
@@ -379,13 +376,18 @@ def act(ctx, s, info, card, u, lefts, shoot_later, dice, tick, choice=None,
             C.place(s, u, dest)
         C.move_energy(ctx, s, u, card)
         if card == C.MOVE_SHOOT:
-            do_shot(ctx, s, info, u, 2, dice, tick)
+            if do_shot(ctx, s, info, u, 2, dice, tick) < 0:
+                s.pts[me] -= 1.0  # movement still makes this a partially useful action
     elif card == C.SHOOT:
-        do_shot(ctx, s, info, u, 1, dice, tick, forced=choice)
+        if do_shot(ctx, s, info, u, 1, dice, tick, forced=choice) < 0:
+            s.pts[me] -= 2.5  # the standalone shooting action was completely wasted
     elif card == C.QUICK_SHOT:
         first = do_shot(ctx, s, info, u, 2, dice, tick, forced=choice)
         if first >= 0:
-            do_shot(ctx, s, info, u, 2, dice, tick + 5, excluded=first)
+            if do_shot(ctx, s, info, u, 2, dice, tick + 5, excluded=first) < 0:
+                s.pts[me] -= 0.75  # only the second half of the card was wasted
+        else:
+            s.pts[me] -= 2.5
     elif card == C.REST:
         C.gain_energy(ctx, s, u, 3)
     elif card == C.THINK:
