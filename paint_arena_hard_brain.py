@@ -60,6 +60,10 @@ class RoundInfo:
         # shot_fraction[p] = share of p's unrevealed cards that can shoot.
         self.shot_fraction = shot_fraction
         self.policies = policies or [POLICY] * ctx.np
+        # Stable per-round team assignments are supplied by HardAgent. Search
+        # simulations share this mapping so hypothetical movement cannot cause
+        # a unit to switch destinations from one branch to another.
+        self.team_goals = {}
         q = POLICY["fire_q"]
         self.press = [[1.0 - (1.0 - q) ** (left * frac) for left in range(12)]
                       for frac in shot_fraction]
@@ -198,12 +202,15 @@ def press_now(info, ctx, lefts, me):
 
 
 def _team_scoring_goals(ctx, s, info, player):
-    """Assign living teammates distinct useful scoring cells for this round horizon.
+    """Assign teammates distinct scoring cells using real walking distances.
 
-    This is deliberately lightweight and is recomputed from the public position
-    as actions resolve. A global nearest-pair assignment prevents every unit
-    from independently chasing the same attractive hex.
+    The first assignment for a round is retained in RoundInfo. This prevents
+    replanning and hypothetical branches from repeatedly swapping destinations.
     """
+    cached = info.team_goals.get(player)
+    if cached is not None:
+        return cached
+
     cb = ctx.cb
     rounds = (info.rnd, info.rnd + 1, info.rnd + 2)
     targets = []
@@ -218,21 +225,25 @@ def _team_scoring_goals(ctx, s, info, player):
     units = [u for u in ctx.units[player] if s.pos[u] >= 0]
     goals = {}
     if not units or not targets:
+        info.team_goals[player] = goals
         return goals
 
-    # Greedily take the globally best unit/target pair, then remove both.
-    # Teams have few units, so this is fast and gives distinct destinations.
+    # Greedy global matching, now based on shortest legal walking routes.
+    # Unreachable targets are excluded rather than attracting units across walls.
     pairs = []
     for unit in units:
         start = s.pos[unit]
         for cell, reward in targets:
-            # Reward makes an imminent scoring hex attractive without
-            # overwhelming the actual travel distance.
-            cost = cb.dist[start][cell] - min(2.5, reward * 0.45)
-            pairs.append((cost, unit, cell))
+            distance = cb.wdist[start][cell]
+            if distance >= 99:
+                continue
+            # Imminent scoring value matters, but cannot erase a major route
+            # disadvantage as the old straight-line metric sometimes did.
+            cost = distance - min(2.0, reward * 0.35)
+            pairs.append((cost, distance, unit, cell))
     pairs.sort()
     used_units, used_cells = set(), set()
-    for _, unit, cell in pairs:
+    for _, _, unit, cell in pairs:
         if unit in used_units or cell in used_cells:
             continue
         goals[unit] = cell
@@ -240,8 +251,8 @@ def _team_scoring_goals(ctx, s, info, player):
         used_cells.add(cell)
         if len(used_units) == len(units):
             break
+    info.team_goals[player] = goals
     return goals
-
 
 def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
                         followup_card=None):
@@ -271,20 +282,33 @@ def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
         # cell. The assignment is shared by all teammates, not chosen in
         # isolation for each unit.
         if goal is not None:
-            value += 0.70 * (cb.dist[start][goal] - cb.dist[d][goal])
+            # Measure progress along the actual legal route, not straight-line
+            # geometry. A small reversal cost reduces oscillation while still
+            # allowing tactical detours for shots, survival, or scoring now.
+            before = cb.wdist[start][goal]
+            after = cb.wdist[d][goal]
+            if before < 99 and after < 99:
+                progress = before - after
+                value += 1.05 * progress
+                if progress < 0:
+                    value -= 0.35 * (-progress)
+                elif progress == 0 and d != start:
+                    value -= 0.10
+            else:
+                value -= 2.5
 
-        # Mildly discourage crowding a teammate's immediate neighborhood.
-        # This is intentionally small: adjacent units can still be useful
-        # for coordinated scoring, protection, and close-range attacks.
+        # Discourage bottleneck crowding using walking distance, so a wall or
+        # barrel cannot make two apparently distant teammates share a corridor.
+        # Keep this modest: adjacency can still be tactically useful.
         crowd = 0.0
         for teammate in ctx.units[me]:
             if teammate == u or s.pos[teammate] < 0:
                 continue
-            distance = cb.dist[d][s.pos[teammate]]
+            distance = cb.wdist[d][s.pos[teammate]]
             if distance == 1:
-                crowd += 0.18
+                crowd += 0.22
             elif distance == 2:
-                crowd += 0.06
+                crowd += 0.08
         value -= crowd
 
         if followup_card is not None and C.IS_MOVE[followup_card]:
