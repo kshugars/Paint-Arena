@@ -450,7 +450,7 @@ def simulate(ctx, s, info, order, queues, start, dice, turn=0):
 
 
 def make_queue(actions):
-    """[(card, unit)] -> [(card, unit, unit_shoots_later)]."""
+    """[(card, unit)] -> [(card, unit, unit_shoots_later, next_move_card)]."""
     out = []
     shooters = set()
     next_move = {}
