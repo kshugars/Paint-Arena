@@ -197,6 +197,52 @@ def press_now(info, ctx, lefts, me):
             for p in range(ctx.np)]
 
 
+def _team_scoring_goals(ctx, s, info, player):
+    """Assign living teammates distinct useful scoring cells for this round horizon.
+
+    This is deliberately lightweight and is recomputed from the public position
+    as actions resolve. A global nearest-pair assignment prevents every unit
+    from independently chasing the same attractive hex.
+    """
+    cb = ctx.cb
+    rounds = (info.rnd, info.rnd + 1, info.rnd + 2)
+    targets = []
+    for cell, colour in enumerate(cb.color):
+        if colour < 0:
+            continue
+        reward = sum(ctx.sched[r][colour] * weight
+                     for r, weight in zip(rounds, (1.0, 0.55, 0.25))
+                     if r < len(ctx.sched))
+        if reward > 0:
+            targets.append((cell, reward))
+    units = [u for u in ctx.units[player] if s.pos[u] >= 0]
+    goals = {}
+    if not units or not targets:
+        return goals
+
+    # Greedily take the globally best unit/target pair, then remove both.
+    # Teams have few units, so this is fast and gives distinct destinations.
+    pairs = []
+    for unit in units:
+        start = s.pos[unit]
+        for cell, reward in targets:
+            # Reward makes an imminent scoring hex attractive without
+            # overwhelming the actual travel distance.
+            cost = cb.dist[start][cell] - min(2.5, reward * 0.45)
+            pairs.append((cost, unit, cell))
+    pairs.sort()
+    used_units, used_cells = set(), set()
+    for _, unit, cell in pairs:
+        if unit in used_units or cell in used_cells:
+            continue
+        goals[unit] = cell
+        used_units.add(unit)
+        used_cells.add(cell)
+        if len(used_units) == len(units):
+            break
+    return goals
+
+
 def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
                         followup_card=None):
     """All legal destinations for a move card, best first: [(score, cell)]."""
@@ -210,6 +256,8 @@ def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
     shoot_now = card == C.MOVE_SHOOT
     live, flat = _cell_tables(ctx, info.rnd, weights)
     lose = weights["risk"] * (weights["unit"] + 2.0 if s.ab[u] else weights["unit"])
+    goals = _team_scoring_goals(ctx, s, info, me)
+    goal = goals.get(u)
     ranked = []
     for d in options:
         alive = exposure(ctx, s, u, d, press, occ | (1 << d))
@@ -218,6 +266,26 @@ def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
             value += weights["move_shot"] * best_shot_from(ctx, s, info, u, d, occ | (1 << d), 2, weights)
         elif shoot_later:
             value += weights["shot"] * best_shot_from(ctx, s, info, u, d, occ | (1 << d), 1, weights)
+        # Reward progress toward this unit's distinct team-assigned scoring
+        # cell. The assignment is shared by all teammates, not chosen in
+        # isolation for each unit.
+        if goal is not None:
+            value += 0.70 * (cb.dist[start][goal] - cb.dist[d][goal])
+
+        # Mildly discourage crowding a teammate's immediate neighborhood.
+        # This is intentionally small: adjacent units can still be useful
+        # for coordinated scoring, protection, and close-range attacks.
+        crowd = 0.0
+        for teammate in ctx.units[me]:
+            if teammate == u or s.pos[teammate] < 0:
+                continue
+            distance = cb.dist[d][s.pos[teammate]]
+            if distance == 1:
+                crowd += 0.18
+            elif distance == 2:
+                crowd += 0.06
+        value -= crowd
+
         if followup_card is not None and C.IS_MOVE[followup_card]:
             # Look through this move to the same unit's next planned move. The
             # first square still matters (opponents may act before the follow-up),
