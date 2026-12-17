@@ -339,6 +339,24 @@ def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
             else:
                 value -= 2.5
 
+            # Penalize a destination whose only shortest-route exits are
+            # currently occupied by teammates. This catches narrow funnel
+            # bottlenecks that a simple radius-based crowd penalty misses.
+            if 0 < after < 99:
+                next_steps = [n for n in cb.nb[d]
+                              if cb.wdist[n][goal] == after - 1]
+                if next_steps:
+                    blocked = sum(
+                        1 for n in next_steps
+                        if s.at[n] >= 0 and s.at[n] != u
+                        and ctx.owner[s.at[n]] == me
+                    )
+                    if blocked:
+                        fraction = blocked / len(next_steps)
+                        value -= 0.45 * fraction
+                        if blocked == len(next_steps):
+                            value -= 0.45
+
         # Discourage bottleneck crowding using walking distance, so a wall or
         # barrel cannot make two apparently distant teammates share a corridor.
         # Keep this modest: adjacency can still be tactically useful.
