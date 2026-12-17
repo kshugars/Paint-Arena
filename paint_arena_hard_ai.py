@@ -688,6 +688,7 @@ class HardAgent:
         scenarios = self._rest_scenarios(pos, info, revealed, pools, cursor, count, rng)
         mine = B.make_queue(queue)
         later = mine[current][2]
+        followup_card = mine[current][3]
         totals = [0.0] * len(options)
         alive = list(range(len(options)))
         lefts = [ctx.action_count - cursor_after[p] for p in range(ctx.np)]
@@ -700,7 +701,8 @@ class HardAgent:
                 end = pos.state.copy()
                 # a Shoot & Move destination is only chosen after its shot
                 B.act(ctx, end, info, card, uid, lefts, later, sc.dice, current * 7 + 1,
-                      choice=options[i], shot_done=True)
+                      choice=options[i], shot_done=True,
+                      followup_card=followup_card)
                 B.simulate(ctx, end, info, order, queues, cursor_after, sc.dice, turn)
                 totals[i] += self._score(pos, end, pos.state)
             done = j + 1
@@ -727,8 +729,11 @@ class HardAgent:
         ctx = pos.ctx
         info = self._info(pos, pools)
         lefts = [ctx.action_count - cursor_after[p] for p in range(ctx.np)]
-        later = B.make_queue(queue)[current][2]
-        ranked = B.ranked_destinations(ctx, pos.state, info, uid, card_id, lefts, later)
+        current_queue = B.make_queue(queue)
+        later = current_queue[current][2]
+        followup_card = current_queue[current][3]
+        ranked = B.ranked_destinations(ctx, pos.state, info, uid, card_id, lefts,
+                                       later, followup_card=followup_card)
         if not ranked:
             return []
         top = ranked[:self.settings["exec_options"]]
@@ -778,6 +783,7 @@ class HardAgent:
                                          self.settings["exec_scenarios"], rng)
         mine = B.make_queue(queue)
         later = mine[current][2]
+        followup_card = mine[current][3]
         lefts = [ctx.action_count - cursor_after[p] for p in range(ctx.np)]
         second_shot = card == C.QUICK_SHOT and not excluded
         skip = -1
@@ -798,7 +804,8 @@ class HardAgent:
                 if second_shot:
                     B.do_shot(ctx, end, info, uid, 2, sc.dice, current * 7 + 6, excluded=target)
                 if card == C.SHOOT_MOVE:
-                    ranked = B.ranked_destinations(ctx, end, info, uid, card, lefts, later)
+                    ranked = B.ranked_destinations(ctx, end, info, uid, card, lefts,
+                                                   later, followup_card=followup_card)
                     if ranked and ranked[0][1] != end.pos[uid]:
                         C.place(end, uid, ranked[0][1])
                     C.move_energy(ctx, end, uid, card)
