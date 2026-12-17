@@ -267,13 +267,30 @@ class HexBoard:
 
     @staticmethod
     def _segment_intersects(a, b, c, d, eps=1e-8) -> bool:
+        """Whether two closed segments touch, cross, or overlap collinearly.
+
+        A grenade ray is blocked even when it travels directly along a wall.
+        Treating parallel segments as non-intersecting (or ignoring endpoint
+        contact) incorrectly allowed rays to skim a wall edge.
+        """
         def cross(u, v): return u[0] * v[1] - u[1] * v[0]
-        r = (b[0]-a[0], b[1]-a[1]); s = (d[0]-c[0], d[1]-c[1])
-        den = cross(r, s)
-        if abs(den) < eps: return False
-        ca = (c[0]-a[0], c[1]-a[1])
-        t = cross(ca, s) / den; u = cross(ca, r) / den
-        return eps < t < 1-eps and -eps <= u <= 1+eps
+        def orient(p, q, r):
+            return cross((q[0]-p[0], q[1]-p[1]),
+                         (r[0]-p[0], r[1]-p[1]))
+        def on_segment(p, q, r):
+            return (min(p[0], r[0])-eps <= q[0] <= max(p[0], r[0])+eps
+                    and min(p[1], r[1])-eps <= q[1] <= max(p[1], r[1])+eps)
+
+        o1 = orient(a, b, c); o2 = orient(a, b, d)
+        o3 = orient(c, d, a); o4 = orient(c, d, b)
+        if (((o1 > eps and o2 < -eps) or (o1 < -eps and o2 > eps))
+                and ((o3 > eps and o4 < -eps) or (o3 < -eps and o4 > eps))):
+            return True
+        if abs(o1) <= eps and on_segment(a, c, b): return True
+        if abs(o2) <= eps and on_segment(a, d, b): return True
+        if abs(o3) <= eps and on_segment(c, a, d): return True
+        if abs(o4) <= eps and on_segment(c, b, d): return True
+        return False
 
     def _shared_edge_segment(self, a: Hex, b: Hex):
         # Find the two common vertices of adjacent pointy-top hexes.
