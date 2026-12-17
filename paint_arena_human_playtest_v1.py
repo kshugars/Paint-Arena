@@ -205,16 +205,18 @@ def _all_movement_paths(game, unit, card):
             new_path = path + [nxt]
             paths.append(new_path)
             queue.append((nxt, new_path))
-    # Stable, readable ordering; include shorter paths and staying still.
-    return sorted(paths, key=lambda p: (len(p), p))
+    # A move must cover the maximum legal distance. Keep all equally long
+    # routes so the player can choose direction, but never offer a shorter move.
+    max_length = max((len(path) for path in paths), default=0)
+    return sorted((path for path in paths if len(path) == max_length), key=lambda p: p)
 
 
 def _prompt_human_move(game, player, unit, card):
     paths = _all_movement_paths(game, unit, card)
-    if not paths:
-        print("No movement is available.")
+    if not paths or not paths[0]:
+        print("No movement is available; resolve any remaining part of the action.")
         return []
-    print(f"\n{card} for U{unit.number} at {_coord(unit.position)}. Choose a legal path:")
+    print(f"\n{card} for U{unit.number} at {_coord(unit.position)}. Choose a maximum-distance legal path:")
     for i, path in enumerate(paths, 1):
         label = "stay" if not path else " -> ".join(_coord(x) for x in path)
         print(f"  {i}. {label}")
