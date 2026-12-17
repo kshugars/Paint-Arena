@@ -246,6 +246,7 @@ def _team_scoring_goals(ctx, s, info, player):
 def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
                         followup_card=None):
     """All legal destinations for a move card, best first: [(score, cell)]."""
+    cb = ctx.cb
     me = ctx.owner[u]
     weights = info.policies[me]
     press = press_now(info, ctx, lefts, me)
