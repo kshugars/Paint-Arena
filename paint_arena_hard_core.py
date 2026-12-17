@@ -59,6 +59,25 @@ class CBoard:
                     and sim.edge_key(a, b) not in walls)
 
         self.nb = [tuple(ix[d] for d in sim.neighbors(c) if legal(c, d)) for c in cells]
+
+        # All-pairs walking distance through legal board edges. Unlike
+        # hex_distance, this respects walls, barrels, and board boundaries.
+        self.wdist = []
+        for source in range(n):
+            distances = [99] * n
+            distances[source] = 0
+            frontier = [source]
+            head = 0
+            while head < len(frontier):
+                cur = frontier[head]
+                head += 1
+                next_distance = distances[cur] + 1
+                for nxt in self.nb[cur]:
+                    if distances[nxt] > next_distance:
+                        distances[nxt] = next_distance
+                        frontier.append(nxt)
+            self.wdist.append(distances)
+
         self.ray = []
         for c in cells:
             row = []
