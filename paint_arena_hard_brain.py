@@ -30,7 +30,7 @@ WEIGHTS_FILE = os.path.join(HERE, "paint_arena_hard_weights.json")
 POLICY = {
     "now": 1.00,        # points this round if the unit is still there at scoring
     "next": 0.42,       # points next round for sitting on a next-round colour
-    "next2": 0.12,
+    "next2": 0.20,
     "near": 0.55,       # closeness to a colour that scores this round
     "near_next": 0.30,  # closeness to a colour that scores next round
     "risk": 1.00,       # cost of being shot, per unit of expected loss
@@ -155,14 +155,17 @@ def _cell_tables(ctx, rnd, weights):
         live, keep, flat = [], [], []
         for cell in range(cb.n):
             k = cb.color[cell]
-            best_now = best_next = 0.0
+            best_now = best_next = best_next2 = 0.0
             for colour in range(3):
                 d = cb.cdist[colour][cell]
                 if d < 5:
                     best_now = max(best_now, now[colour] * _NEAR[d])
                     if d:
                         best_next = max(best_next, nxt[colour] * _NEAR[d])
-            base = weights["near"] * best_now + weights["near_next"] * best_next
+                        best_next2 = max(best_next2, after[colour] * _NEAR[d])
+            base = (weights["near"] * best_now
+                    + weights["near_next"] * best_next
+                    + weights["next2"] * best_next2)
             here = keep_value = 0.0
             if k >= 0:
                 here = weights["now"] * now[k]
@@ -194,7 +197,8 @@ def press_now(info, ctx, lefts, me):
             for p in range(ctx.np)]
 
 
-def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None):
+def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
+                        followup_card=None):
     """All legal destinations for a move card, best first: [(score, cell)]."""
     me = ctx.owner[u]
     weights = info.policies[me]
@@ -214,6 +218,18 @@ def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None)
             value += weights["move_shot"] * best_shot_from(ctx, s, info, u, d, occ | (1 << d), 2, weights)
         elif shoot_later:
             value += weights["shot"] * best_shot_from(ctx, s, info, u, d, occ | (1 << d), 1, weights)
+        if followup_card is not None and C.IS_MOVE[followup_card]:
+            # Look through this move to the same unit's next planned move. The
+            # first square still matters (opponents may act before the follow-up),
+            # but the second destination is the main positional objective.
+            trial = s.copy()
+            C.place(trial, u, d)
+            C.move_energy(ctx, trial, u, card)
+            follow_options = C.move_options(ctx, trial, u, followup_card)
+            second = ranked_destinations(ctx, trial, info, u, followup_card,
+                                         lefts, False, follow_options)
+            if second:
+                value = 0.35 * value + second[0][0]
         ranked.append((value, d))
     ranked.sort(key=lambda x: (-x[0], x[1]))
     return ranked
@@ -346,7 +362,7 @@ def do_grenade(ctx, s, token, u, dice, tick):
 
 
 def act(ctx, s, info, card, u, lefts, shoot_later, dice, tick, choice=None,
-        shot_done=False):
+        shot_done=False, followup_card=None):
     """Resolve one action card. `choice` forces the player's live decision:
     a destination cell, a shot target unit, or a grenade cell. `shot_done`
     marks a Shoot & Move whose shot has already been resolved."""
@@ -369,7 +385,8 @@ def act(ctx, s, info, card, u, lefts, shoot_later, dice, tick, choice=None,
         if dest is None:
             options = C.move_options(ctx, s, u, card)
             if len(options) > 1:
-                dest = ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options)[0][1]
+                dest = ranked_destinations(ctx, s, info, u, card, lefts, shoot_later,
+                                            options, followup_card)[0][1]
             else:
                 dest = options[0]
         if dest != s.pos[u]:
@@ -423,11 +440,12 @@ def simulate(ctx, s, info, order, queues, start, dice, turn=0):
         q = queues[p]
         if i >= len(q):
             continue
-        card, u, later = q[i]
+        card, u, later, followup_card = q[i]
         cursor[p] = i + 1
         lefts[p] -= 1
         remaining -= 1
-        act(ctx, s, info, card, u, lefts, later, dice, i * 7 + 1)
+        act(ctx, s, info, card, u, lefts, later, dice, i * 7 + 1,
+            followup_card=followup_card)
     return s
 
 
@@ -435,10 +453,13 @@ def make_queue(actions):
     """[(card, unit)] -> [(card, unit, unit_shoots_later)]."""
     out = []
     shooters = set()
+    next_move = {}
     for card, u in reversed(actions):
-        out.append((card, u, u in shooters))
+        out.append((card, u, u in shooters, next_move.get(u)))
         if C.IS_SHOOT[card]:
             shooters.add(u)
+        if C.IS_MOVE[card]:
+            next_move[u] = card
     out.reverse()
     return out
 
