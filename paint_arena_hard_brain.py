@@ -323,6 +323,10 @@ def do_shot(ctx, s, info, u, rate, dice, tick, excluded=-1, forced=None):
     """Fire one shot; returns the target unit (or -1 when nothing is legal)."""
     ranked = ranked_targets(ctx, s, info, u, rate, excluded)
     if not ranked:
+        # A shot with no legal target still consumes an action in the real game.
+        # Charge that lost opportunity in simulated plans so search prefers a
+        # useful movement, energy, ability, or scoring action instead.
+        s.pts[ctx.owner[u]] -= 2.5
         return -1
     choice = ranked[0]
     if forced is not None:
