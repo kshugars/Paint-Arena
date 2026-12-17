@@ -289,6 +289,16 @@ class HardAgent:
         # scoring ground late, energy anywhere.
         keyed = []
         for card, u in chosen:
+            # Close-range shots can remove an enemy before its next action.
+            # Resolve those early rather than letting a low-value action take
+            # the slot while the adjacent kill opportunity disappears.
+            urgent_adjacent_shot = False
+            if card in (C.SHOOT, C.QUICK_SHOT) and state.st[u] == C.ON_BOARD:
+                cell = state.pos[u]
+                urgent_adjacent_shot = any(
+                    state.pos[t] >= 0 and ctx.owner[t] != p
+                    and ctx.cb.dist[cell][state.pos[t]] == 1
+                    for t in range(ctx.nu))
             if card >= C.AB_ACC:
                 key = 0.2
             elif card in (C.SHOOT, C.QUICK_SHOT, C.GRENADE):
@@ -297,6 +307,8 @@ class HardAgent:
                 key = 0.55
             else:
                 key = 0.5
+            if urgent_adjacent_shot:
+                key = -0.35
             keyed.append((key + rng.random() * 0.7, card, u))
         keyed.sort()
         return [(card, u) for _, card, u in keyed]
