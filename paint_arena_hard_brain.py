@@ -228,29 +228,71 @@ def _team_scoring_goals(ctx, s, info, player):
         info.team_goals[player] = goals
         return goals
 
-    # Greedy global matching, now based on shortest legal walking routes.
-    # Unreachable targets are excluded rather than attracting units across walls.
-    pairs = []
+    # Minimum-cost one-to-one assignment. This avoids the locally attractive
+    # but globally poor pairings that the previous greedy matcher could make.
+    # Dummy columns let a unit remain unassigned if every real target is cut off.
+    n = len(units)
+    m = len(targets)
+    columns = max(m, n)
+    unreachable = 100000.0
+    costs = []
     for unit in units:
         start = s.pos[unit]
+        row = []
         for cell, reward in targets:
             distance = cb.wdist[start][cell]
             if distance >= 99:
-                continue
-            # Imminent scoring value matters, but cannot erase a major route
-            # disadvantage as the old straight-line metric sometimes did.
-            cost = distance - min(2.0, reward * 0.35)
-            pairs.append((cost, distance, unit, cell))
-    pairs.sort()
-    used_units, used_cells = set(), set()
-    for _, _, unit, cell in pairs:
-        if unit in used_units or cell in used_cells:
-            continue
-        goals[unit] = cell
-        used_units.add(unit)
-        used_cells.add(cell)
-        if len(used_units) == len(units):
-            break
+                row.append(unreachable)
+            else:
+                row.append(distance - min(2.0, reward * 0.35) + cell * 0.00001)
+        row.extend([50.0] * (columns - m))
+        costs.append(row)
+
+    # Hungarian algorithm for n <= columns, O(n^2 * columns).
+    u_pot = [0.0] * (n + 1)
+    v_pot = [0.0] * (columns + 1)
+    matched = [0] * (columns + 1)
+    way = [0] * (columns + 1)
+    for i in range(1, n + 1):
+        matched[0] = i
+        j0 = 0
+        minv = [float("inf")] * (columns + 1)
+        used = [False] * (columns + 1)
+        while True:
+            used[j0] = True
+            i0 = matched[j0]
+            delta = float("inf")
+            j1 = 0
+            for j in range(1, columns + 1):
+                if not used[j]:
+                    cur = costs[i0 - 1][j - 1] - u_pot[i0] - v_pot[j]
+                    if cur < minv[j]:
+                        minv[j] = cur
+                        way[j] = j0
+                    if minv[j] < delta:
+                        delta = minv[j]
+                        j1 = j
+            for j in range(columns + 1):
+                if used[j]:
+                    u_pot[matched[j]] += delta
+                    v_pot[j] -= delta
+                else:
+                    minv[j] -= delta
+            j0 = j1
+            if matched[j0] == 0:
+                break
+        while True:
+            j1 = way[j0]
+            matched[j0] = matched[j1]
+            j0 = j1
+            if j0 == 0:
+                break
+
+    for j in range(1, columns + 1):
+        i = matched[j]
+        if i and j <= m and costs[i - 1][j - 1] < unreachable:
+            goals[units[i - 1]] = targets[j - 1][0]
+
     info.team_goals[player] = goals
     return goals
 
