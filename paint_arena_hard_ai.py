@@ -142,6 +142,8 @@ class HardAgent:
         self.last_diagnostics = {}
         self._bid_cache = {}
         self._exec_cache = {}
+        self._goal_cache_key = None
+        self._goal_cache_value = None
 
     # ------------------------------------------------------------------
     # shared pieces
@@ -157,7 +159,17 @@ class HardAgent:
             shots += sum(0.5 for c in pool if c == C.GRENADE)
             fraction.append(shots / len(pool))
         policies = [self.policy if p == pos.me else B.POLICY for p in range(ctx.np)]
-        return B.RoundInfo(ctx, pos.rnd, fraction, policies)
+        info = B.RoundInfo(ctx, pos.rnd, fraction, policies)
+
+        # Freeze this agent's team's scoring destinations for the round. The
+        # cache survives fresh execution-planning contexts after each action,
+        # eliminating goal churn between consecutive decisions.
+        cache_key = (id(pos.game), pos.rnd, pos.me)
+        if cache_key != self._goal_cache_key:
+            self._goal_cache_key = cache_key
+            self._goal_cache_value = B._team_scoring_goals(ctx, pos.state, info, pos.me)
+        info.team_goals[pos.me] = self._goal_cache_value
+        return info
 
     def _score(self, pos, end, start):
         """Value of an end-of-round state (scores the round first)."""
