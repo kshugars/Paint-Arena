@@ -196,6 +196,11 @@ class HardAgent:
         table = {}
         sched = ctx.sched[pos.rnd]
         press = B.press_now(info, ctx, lefts, p)
+        # Value movement as a setup for a later shot as well as for its
+        # immediate destination. Full round simulations decide the trade-off.
+        has_shot_followup = any(c in pool for c in (C.SHOOT, C.QUICK_SHOT))
+        move_cards = [c for c in set(pool) if C.IS_MOVE[c]]
+        has_move_followup = bool(move_cards)
         for u in units:
             here = None
             shot1 = shot2 = None
@@ -212,7 +217,8 @@ class HardAgent:
                         table[card, u] = -5.0
                     continue
                 if C.IS_MOVE[card]:
-                    ranked = B.ranked_destinations(ctx, state, info, u, card, lefts, False)
+                    ranked = B.ranked_destinations(ctx, state, info, u, card, lefts,
+                                                   has_shot_followup and card != C.SHOOT_MOVE)
                     v = ranked[0][0] - here + 0.6
                     if card == C.SHOOT_MOVE:
                         if shot2 is None:
@@ -226,6 +232,18 @@ class HardAgent:
                         shot1 = B.best_shot_from(ctx, state, info, u, start, occ, 1,
                                                  info.policies[p])
                     v = shot1 + 0.2
+                    # Encourage the search to consider moving into a firing
+                    # lane before spending a later Shoot card.
+                    if has_move_followup:
+                        setup = 0.0
+                        for move_card in move_cards:
+                            for dest in C.move_options(ctx, state, u, move_card):
+                                if dest == start:
+                                    continue
+                                setup = max(setup, B.best_shot_from(
+                                    ctx, state, info, u, dest, occ | (1 << dest),
+                                    1, info.policies[p]))
+                        v += 0.35 * setup
                 elif card == C.QUICK_SHOT:
                     if shot2 is None:
                         shot2 = B.best_shot_from(ctx, state, info, u, start, occ, 2,
