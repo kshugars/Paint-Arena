@@ -83,26 +83,32 @@ DEFAULT_PARAMS = {
 
 PERSONALITIES = {
     "normal": {"label": "Baseline",
-               "blurb": "Balanced accountant; the reference personality (formerly 'Ledger').",
-               "params": {}},
+               "blurb": "Balanced planner that values scoring, useful attacks, and timely initiative.",
+               "params": {"kill_mult": 1.15, "risk_mult": 0.92, "stale": 0.84,
+                          "energy_mult": 0.95, "order_weight": 0.68,
+                          "ability_mult": 1.08, "cell_mult": 1.28,
+                          "flag_value": 2.15, "shot_mult": 1.12,
+                          "grenade_mult": 1.08}},
     "rusher": {"label": "Rusher",
-               "blurb": "Kills first, accepts retaliation, wants early slots to strike first.",
-               "params": {"kill_mult": 1.6, "risk_mult": 0.5, "shot_mult": 1.3,
-                          "order_weight": 0.9, "cell_mult": 0.8}},
+               "blurb": "Prioritizes eliminations and earlier action order, but still contests scoring spaces.",
+               "params": {"kill_mult": 1.55, "risk_mult": 0.68, "shot_mult": 1.38,
+                          "order_weight": 1.0, "cell_mult": 0.98}},
     "turtle": {"label": "Turtle",
-               "blurb": "Protects units and respawn track; fights only on near-certain terms.",
-               "params": {"risk_mult": 1.8, "loss_mult": 1.5, "kill_mult": 0.6,
-                          "ptry": 0.45, "order_weight": 0.3}},
+               "blurb": "Protects units and respawn progress while still moving toward scoring spaces.",
+               "params": {"risk_mult": 1.55, "loss_mult": 1.32, "kill_mult": 0.78,
+                          "ptry": 0.46, "order_weight": 0.42, "cell_mult": 1.22}},
     "banker": {"label": "Banker",
-               "blurb": "Hoards energy for the energy track; bids only for clear bargains.",
-               "params": {"energy_mult": 2.5, "bid_cost_mult": 2.0, "order_weight": 0.1}},
+               "blurb": "Values energy and efficient bids, without ignoring board position.",
+               "params": {"energy_mult": 1.85, "bid_cost_mult": 1.48,
+                          "order_weight": 0.28, "cell_mult": 1.18}},
     "zone_holder": {"label": "Zone Holder",
-                    "blurb": "Holds scoring cells and flags; avoids optional fights.",
-                    "params": {"cell_mult": 1.6, "flag_value": 2.6, "shot_mult": 0.5,
-                               "kill_mult": 0.8}},
+                    "blurb": "Prioritizes scoring spaces and flags, with enough combat value to defend them.",
+                    "params": {"cell_mult": 1.82, "flag_value": 2.8, "shot_mult": 0.82,
+                               "kill_mult": 0.94}},
     "demolitionist": {"label": "Demolitionist",
-                      "blurb": "Loves grenades; tolerates friendly fire for multi-kills.",
-                      "params": {"grenade_mult": 2.0, "ff_mult": 0.5, "kill_mult": 1.1}},
+                      "blurb": "Seeks valuable grenade opportunities but accounts for friendly fire.",
+                      "params": {"grenade_mult": 1.85, "ff_mult": 0.65,
+                                 "kill_mult": 1.22, "shot_mult": 1.08}},
 }
 ALIASES = {"ledger": "normal", "ledger_normal": "normal", "baseline": "normal"}
 
@@ -458,8 +464,13 @@ def _build_world(game, player, ctx):
     key = _home_key_factory(w.board, player.color)
     w.frame = _cartesian_frame(w.board, player.color)  # rotation-symmetric tie-breaks
     w.spawn_order = sorted(w.board.starting_spaces.get(player.color, set()), key=key)
-    cols = set(w.active) | set(w.next1)
+    cols = set(w.active) | set(w.next1) | set(w.next2)
     w.target_cells = [c for c, col in w.board.scoring_colors.items() if col in cols]
+    w.near_term_targets = [
+        (c, 1.0 if col in w.active else (0.55 if col in w.next1 else 0.28))
+        for c, col in w.board.scoring_colors.items()
+        if col in cols
+    ]
     w._cell_cache, w._exp_cache, w._gren_cache = {}, {}, {}
     return w
 
@@ -508,10 +519,14 @@ def _cell_value(w, pos, ab):
     n2 = w.next2.get(color, 0) if color else 0
     risk = _exposure(w, pos, ab)
     loss = c["loss_base"] + ((c["vab"] + 0.9) if ab else 0.0)
-    v = cur * (1 - risk) + 0.40 * n1 * (1 - 0.5 * risk) + 0.15 * n2
-    if w.target_cells:
-        d = min(sim.hex_distance(pos, t) for t in w.target_cells)
-        v += 0.14 * (3 - min(d, 3))
+    v = cur * (1 - risk) + 0.48 * n1 * (1 - 0.5 * risk) + 0.22 * n2
+    if w.near_term_targets:
+        # Approach value is weighted by how soon each color scores; this is
+        # just a handful of hex-distance lookups, not a path search.
+        approach = max(
+            (weight * (2.8 - min(sim.hex_distance(pos, target), 4))
+             for target, weight in w.near_term_targets), default=0.0)
+        v += 0.22 * approach
     v *= c["p"]["cell_mult"]
     v -= risk * loss * c["riskw"]
     w._cell_cache[key] = v
