@@ -345,11 +345,14 @@ def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
             after = cb.wdist[d][goal]
             if before < 99 and after < 99:
                 progress = before - after
-                value += 1.05 * progress
+                # Favor steady progress toward the unit's assigned scoring
+                # lane. Tactical shot/survival value is still added separately,
+                # so a genuine firing setup can justify a short detour.
+                value += 1.35 * progress
                 if progress < 0:
-                    value -= 0.35 * (-progress)
+                    value -= 0.65 * (-progress)
                 elif progress == 0 and d != start:
-                    value -= 0.10
+                    value -= 0.15
             else:
                 value -= 2.5
 
