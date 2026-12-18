@@ -2770,7 +2770,7 @@ class Handler(BaseHTTPRequestHandler):
     if bridge.room_code:
      authorized=self._seat_color(bridge,query.get('seat_token',[''])[0])==color
     else:
-     initial=B.initial_player_controls.get(player.name,'human')
+     initial=bridge.initial_player_controls.get(player.name,'human')
      current_control=next((x.get('control','human') for x in (bridge.config or {}).get('players',[]) if str(x.get('color','')).lower()==color),'human')
      authorized=(initial=='human' and str(current_control).lower()=='human')
     if not authorized:
