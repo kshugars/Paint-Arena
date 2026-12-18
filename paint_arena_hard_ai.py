@@ -29,7 +29,7 @@ import paint_arena_hard_core as C
 
 sim = engine.sim
 
-AGENT_VERSION = "3.0"
+AGENT_VERSION = "3.1"
 
 BASE_DECK = tuple(C.CARD_ID[c] for c in sorted(sim.PLAYER_ACTION_DECK.elements()))
 
@@ -651,6 +651,7 @@ class HardAgent:
             if u in ready_units and u not in seen_ready:
                 respawn_indices.append(i)
                 seen_ready.add(u)
+        respawn_cards = []
         if respawn_indices:
             best = list(best)
             respawn_set = set(respawn_indices)
@@ -669,8 +670,10 @@ class HardAgent:
             remaining_cards.sort(key=lambda card: (respawn_card_value(card), card))
             for i in respawn_indices:
                 if remaining_cards:
+                    assigned_card = remaining_cards.pop(0)
                     _, unit = best[i]
-                    best[i] = (remaining_cards.pop(0), unit)
+                    best[i] = (assigned_card, unit)
+                    respawn_cards.append(C.CARD_NAMES[assigned_card])
 
         actions = []
         for card, u in best:
@@ -686,6 +689,8 @@ class HardAgent:
         self.last_diagnostics = {
             "kind": "plan", "seconds": round(time.perf_counter() - started, 4),
             "evaluations": evals, "value": round(mean, 3),
+            "respawn_slots": len(respawn_indices),
+            "respawn_cards": respawn_cards,
         }
         return actions
 
