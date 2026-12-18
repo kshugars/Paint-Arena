@@ -591,7 +591,7 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
  #executioncardcontent .execution-card-stack img:first-child{width:66px!important;height:66px!important}
  #executioncardcontent .execution-card-stack img:last-child{width:min(34vw,150px)!important;max-width:100%!important}
  #executiondice{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important}
- #summarycontent{position:static!important;order:3!important;flex:1 0 100%!important;width:100%!important;max-width:none!important;max-height:none!important;transform:none!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0!important}
+ #summarycontent.summary-side-content{position:static!important;order:3!important;flex:1 0 100%!important;width:100%!important;max-width:none!important;max-height:none!important;transform:none!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0!important}
 }
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><div class="header-actions"><button class="header-button" type="button" onclick="openInstructions()">Instructions</button><button class="header-button" type="button" onclick="openContact()">Contact</button><button id="joingame" class="header-button" type="button" onclick="joinGame()">Join Game</button><span id="roomcodebadge" class="room-code-badge" style="display:none"></span><button id="newgame" class="header-button" onclick="newGame()" style="display:none">New Game</button></div></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
@@ -826,7 +826,7 @@ function particlePath(ax,ay,bx,by,index,seed){
 const allColors=['blue','red','white','orange','yellow','green'];
 const profileLabels={random:'Easy Random',aggressive:'Easy Aggressive',strategic:'Easy Strategic',balanced:'Easy Balanced',specialist:'Easy Specialist',defensive:'Easy Defensive',opportunistic:'Easy Opportunistic','energy efficient':'Easy Energy Efficient',ledger_normal:'Medium Baseline',ledger_rusher:'Medium Rusher',ledger_turtle:'Medium Turtle',ledger_banker:'Medium Banker',ledger_zone_holder:'Medium Zone Holder',ledger_demolitionist:'Medium Demolitionist',hard_normal:'Hard Tactician',hard_rusher:'Hard Executioner',hard_turtle:'Hard Fortress',hard_banker:'Hard Conservator',hard_zone_holder:'Hard Sentinel',hard_demolitionist:'Hard Blastmaster'};
 function profileDisplayName(key){return profileLabels[key]||String(key||'').replace(/^ledger_/,'').replace(/_/g,' ');}
-const abilityColors={STAMINA:'#ef4444',ACCURACY:'#22c55e',SNEAKY:'#f97316',SMART:'#3b82f6',FAST:'#eab308',DODGE:'#a855f7'};
+const abilityColors={STAMINA:'#ef4444',ACCURACY:'#22c55e',SNEAKY:'#f59e0b',SMART:'#4f46e5',FAST:'#ffe000',DODGE:'#d946ef'};
 const boardOrder=['keep','bloom','whirl','tree','funnel','spark'];
 const teamLabel={blue:'Blue',red:'Red',white:'White',orange:'Brown',yellow:'Tan',green:'Green'};
 const logoName={orange:'brown',yellow:'tan'};
@@ -1247,7 +1247,7 @@ function summaryTeamRow(x,gameEnd,winner=false){
  const detail=[metric('score_red',b.red,'Red scoring'),metric('score_green',b.green,'Green scoring'),metric('score_blue',b.blue,'Blue scoring'),metric('track_energy',b.energy,'Energy track'),metric('track_kills',b.kill,'Kill track'),metric('track_respawn',b.respawn,'Respawn track'),metric('track_abilities',b.ability,'Ability track')].join('');
  return `<div class="summary-team"><div class="summary-team-head"><img src="/assets/team_banners/${logo}.webp" alt="${name} team banner">${winner?'<b>🏆</b>':''}<span>${gameEnd?x.points:(x.round_points>=0?'+':'')+x.round_points} VP</span></div><div class="summary-detail">${detail}</div></div>`;
 }
-function renderPrompt(p){let signature=p?JSON.stringify(p):'__no_prompt__';if(signature===renderedPromptSignature)return;renderedPromptSignature=signature;let box=$('promptbody');$('prompttitle').textContent=p?p.title:'Waiting for game';const cardPanel=$('executioncardpanel');if(p&&(p.kind==='round_summary'||p.kind==='game_summary')){box.parentElement.style.display='none';cardPanel.style.display='none';const isRound=p.kind==='round_summary',summaryHost=$('summarycontent');summaryHost.style.display='block'; summaryHost.classList.add('summary-side-content');summaryHost.innerHTML=`<h2>${isRound?'Round summary':'Game summary'}</h2><div class="summary-inline">${isRound?`<h3>Round ${Number(p.data.round||0)+1} scoring</h3>${[...p.data.standings].sort((a,b)=>(b.round_points||0)-(a.round_points||0)).map(x=>summaryTeamRow(x,false)).join('')}`:`<h3>Game complete</h3>${[...p.data.standings].sort((a,b)=>b.points-a.points).map((x,i)=>summaryTeamRow(x,true,i===0)).join('')}<div class="muted">${esc(p.data.result)}</div>`}<button class="primary" onclick="answer({yes:true})">OK</button></div>`;return;}else{$('summarycontent').style.display='none'; $('summarycontent').classList.remove('summary-side-content');$('executioncardcontent').style.display=state?.phase==='EXECUTION'?'block':'none';box.parentElement.style.display='';if(cardPanel&&!['BIDDING','PLANNING','EXECUTION'].includes(state?.phase))cardPanel.style.display='none';}if(!p){box.innerHTML='<span class="muted">Game is processing…</span>';return;}let d=p.data||{};let html='';
+function renderPrompt(p){let signature=p?JSON.stringify(p):'__no_prompt__';if(signature===renderedPromptSignature)return;renderedPromptSignature=signature;let box=$('promptbody');$('prompttitle').textContent=p?p.title:'Waiting for game';const cardPanel=$('executioncardpanel');if(p&&(p.kind==='round_summary'||p.kind==='game_summary')){box.parentElement.style.display='none';cardPanel.style.display='none';const isRound=p.kind==='round_summary',summaryHost=$('summarycontent');summaryHost.style.display='block'; summaryHost.classList.toggle('summary-side-content',isRound);summaryHost.innerHTML=`<h2>${isRound?`Round ${Number(p.data.round||0)+1} summary`:'Game summary'}</h2><div class="summary-inline">${isRound?[...p.data.standings].sort((a,b)=>(b.round_points||0)-(a.round_points||0)).map(x=>summaryTeamRow(x,false)).join(''):`${[...p.data.standings].sort((a,b)=>b.points-a.points).map((x,i)=>summaryTeamRow(x,true,i===0)).join('')}<div class="muted">${esc(p.data.result)}</div>`}<button class="primary" onclick="answer({yes:true})">OK</button></div>`;return;}else{$('summarycontent').style.display='none'; $('summarycontent').classList.remove('summary-side-content');$('executioncardcontent').style.display=state?.phase==='EXECUTION'?'block':'none';box.parentElement.style.display='';if(cardPanel&&!['BIDDING','PLANNING','EXECUTION'].includes(state?.phase))cardPanel.style.display='none';}if(!p){box.innerHTML='<span class="muted">Game is processing…</span>';return;}let d=p.data||{};let html='';
  if(p.kind==='bid'){html=`<div class="muted">Energy available: ${d.energy}</div>`;}else if(p.kind==='plan_wait'){html=`<div class="muted">${esc(d.message||'Waiting for the other human players to finish planning.')}</div>`;}else if(p.kind==='plan'){html=`<div class="plan-intro"><b>Build your action plan</b><span>Click a unit square to choose a unit. Click the card area above or below it to choose an action card. Fill ${d.action_count} slots, then lock in your plan on the planning board.</span></div><div id="planstatus" class="plan-status">Select a unit and card for each active slot.</div>`;}
  else if(p.kind==='respawn'){html=`<div class="muted">Click one of the bright cyan highlighted starting spaces on the board to place Unit ${d.unit}. Occupied spaces are unavailable. You can also use a button below.</div><div class="unitlist">${d.spaces.map((pos,i)=>`<div class="choice"><span>Starting space ${i+1} · (${pos[0]}, ${pos[1]})</span><button class="primary" onclick="answer({position:[${pos[0]},${pos[1]}]})">Respawn here</button></div>`).join('')}</div>`;}
  else if(p.kind==='move'){let maxLen=Math.max(0,...d.paths.map(x=>x.length));let legalPaths=d.paths.filter(path=>path.length===maxLen);html=`<div class="muted">${esc(d.card)} · Unit ${d.unit} · ${legalPaths.length} legal maximum-distance path${legalPaths.length===1?'':'s'}</div><div class="muted">Choose a highlighted destination directly on the board.</div>`;}
@@ -1776,7 +1776,9 @@ def game_worker(config,seed,generation,bridge=None):
      publish_visual({'kind':'move','player':player.name,'unit':unit.number,'path':full_path},2.25)
    return path
   deferred_eliminated_units=[]
+  shot_animation_preplayed=False
   def shoot(this,player,unit,target_name=None,target_no=None,dice_rate=1,excluded=None):
+   nonlocal shot_animation_preplayed
    if player.name in human_names:
     selected=human_shot(this,player,unit,dice_rate,excluded)
     if selected is None:
@@ -1802,6 +1804,7 @@ def game_worker(config,seed,generation,bridge=None):
     target_obj.position=target_position_before
     deferred_eliminated_units.append(target_obj)
    if shot:
+    shot_animation_preplayed=True
     d=shot.data or {}; base={'kind':'shot','player':player.name,'unit':unit.number,'from':list(d.get('shooter_position') or []),'to':list(d.get('target_position') or []),'target':d.get('target'),'target_key':f'{target_name}:{target_no}','action_card':(active_action_card or {}).get('action_card','SHOOT'),'action_color':(active_action_card or {}).get('action_color','#16a34a')}
     faces=list(d.get('faces') or [])
     dice_results=[]
@@ -1809,12 +1812,18 @@ def game_worker(config,seed,generation,bridge=None):
      dice_results.append(face)
      publish_visual(dict(base,stage='die',face=face,die_index=die_index,die_total=len(faces),dice_results=list(dice_results)),0.5)
     publish_visual(dict(base,stage='result',hit=bool(d.get('hit')),blocked=bool(d.get('blocked_face_caused_miss')),dice_results=list(dice_results)),1.5)
+    # Quick Shot resolves its second target only after the first target has been
+    # removed from the board display as well as from the game state.
+    if active_action_card and active_action_card.get('action_card')=='QUICK_SHOT' and bool(d.get('killed')) and target_obj is not None:
+     target_obj.position=None
+     if target_obj in deferred_eliminated_units: deferred_eliminated_units.remove(target_obj)
    return result
   game._choose_move_path=__import__('types').MethodType(choose_move,game)
   game._shoot=__import__('types').MethodType(shoot,game)
   def step_execute(this,player,action):
-   nonlocal active_action_card, movement_animation_preplayed
+   nonlocal active_action_card, movement_animation_preplayed, shot_animation_preplayed
    movement_animation_preplayed=False
+   shot_animation_preplayed=False
    ensure_current()
    with B.cv:
     B.current_action_player=player.name; B.cv.notify_all()
@@ -1984,6 +1993,9 @@ def game_worker(config,seed,generation,bridge=None):
            'at':list(at),'results':d.get('results',{})}
    # Deliberately no text fallback over units; use symbol/dice graphics only.
    if active_action_card and vis: vis.update(active_action_card)
+   # _shoot already displayed each shot at the point it occurred. Replaying the
+   # final shot here would make SHOOT_AND_MOVE appear to shoot after moving.
+   if shot_animation_preplayed and vis and vis.get('kind')=='shot': vis=None
    if vis and not grenade_event:
     vis['expires']=time.time()+2.5
     with B.cv: B.visual=vis; B.cv.notify_all()
