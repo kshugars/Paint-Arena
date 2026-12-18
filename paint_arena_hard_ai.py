@@ -866,9 +866,27 @@ class HardAgent:
         ctx = pos.ctx
         info = self._info(pos, pools)
         ranked = B.safe_tokens(ctx, pos.state, info, uid)
-        options = [token for _, token in ranked[:self.settings["exec_options"]]]
-        priors = {t: v for v, t in ranked}
-        token = self._decide(game, player, unit, options, priors=priors)
+        if not ranked:
+            return None
+
+        # Grenade placement is first and foremost a tactical hit-pattern
+        # decision.  The live look-ahead may break ties between placements,
+        # but must not replace a strictly better expected blast with one that
+        # hits fewer/less valuable opponents or needlessly exposes teammates.
+        # B.ranked_tokens scores each unit using its actual blast hit
+        # probability, victim value, and the friendly-fire penalty; safe_tokens
+        # has already removed placements that are strictly dominated per unit.
+        best_value = ranked[0][0]
+        tied = [
+            token for value, token in ranked
+            if best_value - value <= 1e-9
+        ]
+        options = tied[:self.settings["exec_options"]]
+        if len(options) == 1:
+            token = options[0]
+        else:
+            priors = {t: best_value for t in options}
+            token = self._decide(game, player, unit, options, priors=priors)
         return ctx.cb.cells[token]
 
     def choose_respawn_space(self, game, player, unit):
