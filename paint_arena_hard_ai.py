@@ -53,12 +53,16 @@ STYLES = {
     "rusher": {"policy": {"kill": 1.45, "risk": 0.65, "move_shot": 1.3, "shot": 1.4},
                "kill_bonus": 2.2, "card_bonus": {"SHOOT": 0.8, "QUICK_SHOT": 1.6,
                                                  "MOVE_AND_SHOOT": 1.2}},
-    "turtle": {"policy": {"risk": 1.9, "unit": 1.4},
-               "loss_penalty": 2.5},
+    "turtle": {"policy": {"risk": 1.9, "unit": 1.4, "now": 1.12,
+                          "near_next": 1.30, "next": 1.18, "next2": 1.35},
+               "loss_penalty": 3.2},
     "banker": {"energy_bonus": 0.22, "bid_tax": 0.45},
-    "zone_holder": {"policy": {"now": 1.2, "near": 1.35, "next": 1.3, "kill": 0.85},
-                    "cell_bonus": 1.1, "card_bonus": {"FLAG": 1.5}},
-    "demolitionist": {"policy": {"ff": 0.65}, "grenade_bonus": 5.0,
+    "zone_holder": {"policy": {"now": 1.28, "near": 1.42, "next": 1.45,
+                               "near_next": 1.35, "next2": 1.40, "kill": 0.85},
+                    "cell_bonus": 1.5, "card_bonus": {"FLAG": 1.5}},
+    "demolitionist": {"policy": {"ff": 0.65, "kill": 1.22,
+                                 "kill_cell": 1.20, "kill_ability": 1.15},
+                      "grenade_bonus": 7.0,
                       "card_bonus": {"GRENADE": 9.0}},
 }
 
@@ -634,6 +638,40 @@ class HardAgent:
                 ranked.append((0.75 * fresh + 0.25 * search_mean, plan))
             ranked.sort(key=lambda x: -x[0])
             mean, best = ranked[0]
+        # A ready unit's first assigned action is the respawn action: the
+        # engine places the unit and consumes that card without executing it.
+        # Keep the chosen respawn timing, but assign its card only after the
+        # useful actions have been selected. This leaves the lowest-value
+        # otherwise-unused card in the respawn slot instead of wasting Dive,
+        # Quick Shot, or another card the plan could use elsewhere.
+        ready_units = {u for u in ctx.units[me] if pos.state.st[u] == C.READY}
+        respawn_indices = []
+        seen_ready = set()
+        for i, (card, u) in enumerate(best):
+            if u in ready_units and u not in seen_ready:
+                respawn_indices.append(i)
+                seen_ready.add(u)
+        if respawn_indices:
+            best = list(best)
+            respawn_set = set(respawn_indices)
+            remaining_cards = list(pool)
+            for i, (card, _) in enumerate(best):
+                if i not in respawn_set:
+                    remaining_cards.remove(card)
+            value_table = self._card_values(pos, pos.state, info, me, pool)
+            active_units = [u for u in ctx.units[me] if pos.state.st[u] == C.ON_BOARD]
+
+            def respawn_card_value(card):
+                if not active_units:
+                    return 0.0
+                return max(value_table.get((card, u), 0.0) for u in active_units)
+
+            remaining_cards.sort(key=lambda card: (respawn_card_value(card), card))
+            for i in respawn_indices:
+                if remaining_cards:
+                    _, unit = best[i]
+                    best[i] = (remaining_cards.pop(0), unit)
+
         actions = []
         for card, u in best:
             action = engine.PlannedAction(C.CARD_NAMES[card], (u % ctx.upp) + 1)
