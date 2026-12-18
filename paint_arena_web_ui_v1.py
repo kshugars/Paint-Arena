@@ -593,6 +593,30 @@ header .app-logo{height:88px!important;max-width:min(72vw,700px)!important}
  #executiondice{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important}
  #summarycontent.summary-side-content{position:static!important;order:3!important;flex:1 0 100%!important;width:100%!important;max-width:none!important;max-height:none!important;transform:none!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0!important}
 }
+
+/* v2.2.96: endgame summary sizing/transparency and larger planning-board art */
+#summarycontent.board-summary-overlay:not(.summary-side-content){
+  width:max-content!important;
+  max-width:min(440px,calc(100% - 24px))!important;
+  background:rgba(255,255,255,.78)!important;
+  padding:12px!important;
+}
+#summarycontent .summary-team{
+  background:rgba(255,255,255,.70)!important;
+  border-color:rgba(150,160,174,.55)!important;
+}
+#summarycontent .summary-team-head,
+#summarycontent .summary-detail{
+  background:rgba(255,255,255,.42)!important;
+}
+#planboardview .plan-slot.unit-slot img{
+  width:112%!important;height:112%!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;
+}
+#planboardview .plan-slot.card-slot img{
+  width:108%!important;height:108%!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;
+}
 </style></head><body>
 <header><img class="app-logo" src="/assets/ui/logo.webp" alt="Paint Arena"><div class="header-actions"><button class="header-button" type="button" onclick="openInstructions()">Instructions</button><button class="header-button" type="button" onclick="openContact()">Contact</button><button id="joingame" class="header-button" type="button" onclick="joinGame()">Join Game</button><span id="roomcodebadge" class="room-code-badge" style="display:none"></span><button id="newgame" class="header-button" onclick="newGame()" style="display:none">New Game</button></div></header><span id="phase" hidden></span><span id="gamesubtitle" hidden></span>
 <section id="setup" class="panel" style="max-width:1100px;margin:18px auto;padding:20px">
@@ -1293,7 +1317,9 @@ function submitBid(){answer({slot:Number($('slot').value),bid:Number($('bid').va
    const boardNum=boardKey.startsWith('board1')?1:2;
    const slotCenters=bidBoardLayout(boardKey);
    const bidOffset=boardKey.startsWith('board1_')?{x:70,y:-35}:boardKey==='board2_front'?{x:0,y:-140/3}:{x:-70,y:-35};
-   const slotAdjust={board1_front:[{x:-84,y:0},{x:-28,y:0},{x:0,y:0}],board2_back:[{x:-28,y:0}],board1_back:[{x:0,y:28},{x:0,y:28}],board2_front:[{x:0,y:28},{x:0,y:28},{x:0,y:28}]}[boardKey]||[];
+   // Fine alignment offsets are incremental from the original artwork centers.
+   // One bid-cell box is about 140 board units wide/high.
+   const slotAdjust={board1_front:[{x:-37,y:0},{x:0,y:0},{x:0,y:0}],board2_back:[{x:0,y:0}],board1_back:[{x:0,y:0},{x:0,y:4}],board2_front:[{x:0,y:4},{x:0,y:4},{x:0,y:4}]}[boardKey]||[];
    const asset=`/assets/bidboards/${boardKey}.webp`;
    html+=`<div class="bid-board ${selection.length===1?'single':''}"><div class="bid-board-canvas"><img class="board-art" src="${asset}" alt="Bid board ${boardNum} ${boardKey.endsWith('back')?'back':'front'}">`;
    for(let j=0;j<slotCount;j++){
@@ -1349,7 +1375,9 @@ function renderPlanBoard(s){
   const row=i<4?0:1,col=i%4,x=slotX[col]+slotShift,y=ys[row]-(row?bottomUp:0),active=i<window.planCount,a=window.planAssignments[i]||{};
   const unit=window.planUnits.find(u=>Number(u.number)===Number(a.unit));
   const unitSrc=unit?`/assets/tiles/${team}_${unit.number}.webp`:'';
-  const unusedNoChit=!active?`/assets/no_chits/${team}_${i-window.planCount+1}.webp`:'';
+  // NO counters belong to the final three unit positions, not to the
+  // ordinal position among all unused actions. Render only if that slot is unused.
+  const unusedNoChit=(!active&&i>=5)?`/assets/no_chits/${team}_${i-4}.webp`:'';
   const cardSrc=a.card?(a.source==='bid'?`/assets/cards/bid_${planCardSlug(a.card)}.webp`:`/assets/cards/hand_${team}_${planCardSlug(a.card)}.webp`):'';
   html+=`<button class="plan-slot unit-slot ${active?'':'inactive'} ${unusedNoChit?'no-chit':unit?'':'empty'}" data-label="Unit ${i+1}" style="left:${x/2999*100}%;top:${y/1199*100}%" ${readonly?'disabled':''} onclick="openPlanPicker(${i},'unit')" title="Choose unit for action ${i+1}">${unitSrc?`<img src="${unitSrc}" alt="Unit ${unit.number}">`:unusedNoChit?`<img src="${unusedNoChit}" alt="Unused action slot">`:``}</button>`;
   const cy=row===0?topCardY:bottomCardY;
