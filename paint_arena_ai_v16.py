@@ -41,13 +41,15 @@ class AIProfile:
     safety_weight: float
     aggression: float
 
-AGGRESSIVE = AIProfile("Aggressive", 0.75, 1.8, 0.35, 0.25, 1.0)
-STRATEGIC  = AIProfile("Strategic", 1.8, 0.65, 1.0, 1.25, 0.25)
-BALANCED   = AIProfile("Balanced", 1.2, 1.1, 0.7, 0.8, 0.6)
-SPECIALIST = AIProfile("Specialist", 0.85, 1.05, 1.55, 1.35, 0.45)
-DEFENSIVE = AIProfile("Defensive", 1.05, 0.40, 0.95, 2.00, 0.12)
-OPPORTUNISTIC = AIProfile("Opportunistic", 1.35, 1.35, 0.65, 0.65, 0.78)
-ENERGY_EFFICIENT = AIProfile("Energy Efficient", 1.05, 0.45, 2.10, 1.15, 0.18)
+# Easy profiles are deliberately heuristic, but avoid extreme weights that
+# make a personality ignore scoring or combat entirely.
+AGGRESSIVE = AIProfile("Aggressive", 0.95, 1.65, 0.40, 0.45, 0.95)
+STRATEGIC  = AIProfile("Strategic", 1.65, 0.85, 0.90, 1.05, 0.40)
+BALANCED   = AIProfile("Balanced", 1.35, 1.15, 0.75, 0.80, 0.65)
+SPECIALIST = AIProfile("Specialist", 1.10, 1.00, 1.35, 1.15, 0.50)
+DEFENSIVE = AIProfile("Defensive", 1.35, 0.65, 1.00, 1.65, 0.25)
+OPPORTUNISTIC = AIProfile("Opportunistic", 1.45, 1.25, 0.70, 0.75, 0.78)
+ENERGY_EFFICIENT = AIProfile("Energy Efficient", 1.25, 0.65, 1.80, 1.10, 0.30)
 PROFILES = {p.name.lower(): p for p in (
     AGGRESSIVE, STRATEGIC, BALANCED, SPECIALIST, DEFENSIVE,
     OPPORTUNISTIC, ENERGY_EFFICIENT
@@ -144,6 +146,20 @@ def _position_value(profile: AIProfile, board: HexBoard, player: Player,
     if scoring:
         nearest=min(hex_distance(pos,c) for c in scoring)
         value += profile.scoring_weight*(2.4-min(nearest,4))*0.55
+    # A small, inexpensive setup bonus for cells that score in the next
+    # two rounds. This helps avoid spending the whole game chasing only the
+    # currently active color.
+    future_targets=[]
+    for future_round in range(round_no+1,min(9,round_no+3)):
+        future_colors=set(scoring_values.get(future_round,{}))
+        if future_colors:
+            future_targets.extend((cell,1.0/(future_round-round_no))
+                                  for cell,col in board.scoring_colors.items()
+                                  if col in future_colors)
+    if future_targets:
+        approach=max((weight*(2.2-min(hex_distance(pos,cell),4))
+                      for cell,weight in future_targets),default=0.0)
+        value += profile.scoring_weight*0.16*approach
     enemies=[u for _,u in living_enemies(player,players) if u.position is not None]
     if enemies:
         distances=[hex_distance(pos,u.position) for u in enemies]
@@ -213,6 +229,17 @@ def _make_position_evaluator(profile: AIProfile, board: HexBoard, player: Player
         if scoring:
             nearest = min(hex_distance(pos, cell) for cell in scoring)
             value += profile.scoring_weight * (2.4 - min(nearest, 4)) * 0.55
+        future_targets = [
+            (cell, 1.0 / (future_round - round_no))
+            for future_round in range(round_no + 1, min(9, round_no + 3))
+            for cell, color in board.scoring_colors.items()
+            if color in scoring_values.get(future_round, {})
+        ]
+        if future_targets:
+            approach = max(
+                (weight * (2.2 - min(hex_distance(pos, cell), 4))
+                 for cell, weight in future_targets), default=0.0)
+            value += profile.scoring_weight * 0.16 * approach
         if enemies:
             distances = [hex_distance(pos, enemy.position) for enemy in enemies]
             nearest = min(distances)
