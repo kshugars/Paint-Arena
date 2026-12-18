@@ -144,6 +144,8 @@ class HardAgent:
         self._exec_cache = {}
         self._goal_cache_key = None
         self._goal_cache_value = None
+        self._movement_cache_key = None
+        self._movement_history = {}
 
     # ------------------------------------------------------------------
     # shared pieces
@@ -169,6 +171,14 @@ class HardAgent:
             self._goal_cache_key = cache_key
             self._goal_cache_value = B._team_scoring_goals(ctx, pos.state, info, pos.me)
         info.team_goals[pos.me] = self._goal_cache_value
+
+        # Keep a short per-unit movement history across the separate contexts
+        # created for each live action in this round.
+        movement_key = (id(pos.game), pos.rnd, pos.me)
+        if movement_key != self._movement_cache_key:
+            self._movement_cache_key = movement_key
+            self._movement_history = {}
+        info.recent_positions = self._movement_history
         return info
 
     def _score(self, pos, end, start):
@@ -211,7 +221,8 @@ class HardAgent:
         # Value movement as a setup for a later shot as well as for its
         # immediate destination. Full round simulations decide the trade-off.
         has_shot_followup = any(c in pool for c in (C.SHOOT, C.QUICK_SHOT))
-        move_cards = [c for c in set(pool) if C.IS_MOVE[c]]
+        move_cards = [c for c in set(pool)
+                      if c in (C.RUN, C.STEP, C.WALK, C.DIVE)]
         has_move_followup = bool(move_cards)
         for u in units:
             here = None
@@ -255,7 +266,9 @@ class HardAgent:
                                 setup = max(setup, B.best_shot_from(
                                     ctx, state, info, u, dest, occ | (1 << dest),
                                     1, info.policies[p]))
-                        v += 0.35 * setup
+                        # Make a same-unit move-then-shoot combination
+                        # competitive with shooting from the current cell.
+                        v += 0.90 * setup
                 elif card == C.QUICK_SHOT:
                     if shot2 is None:
                         shot2 = B.best_shot_from(ctx, state, info, u, start, occ, 2,
@@ -300,17 +313,21 @@ class HardAgent:
         # Plausible ordering: abilities and ready shots early, moves onto
         # scoring ground late, energy anywhere.
         keyed = []
+        moving_units = {
+            u for card, u in chosen
+            if card in (C.RUN, C.STEP, C.WALK, C.DIVE)
+        }
+        shooting_units = {
+            u for card, u in chosen
+            if card in (C.SHOOT, C.QUICK_SHOT)
+        }
         for card, u in chosen:
-            # Close-range shots can remove an enemy before its next action.
-            # Resolve those early rather than letting a low-value action take
-            # the slot while the adjacent kill opportunity disappears.
-            urgent_adjacent_shot = False
+            # A real legal shot now takes priority; otherwise, if this unit
+            # has both a move and a shot, move it into a firing lane first.
+            legal_shot_now = False
             if card in (C.SHOOT, C.QUICK_SHOT) and state.st[u] == C.ON_BOARD:
-                cell = state.pos[u]
-                urgent_adjacent_shot = any(
-                    state.pos[t] >= 0 and ctx.owner[t] != p
-                    and ctx.cb.dist[cell][state.pos[t]] == 1
-                    for t in range(ctx.nu))
+                rate = 2 if card == C.QUICK_SHOT else 1
+                legal_shot_now = bool(C.shot_targets(ctx, state, u, rate))
             if card >= C.AB_ACC:
                 key = 0.2
             elif card in (C.SHOOT, C.QUICK_SHOT, C.GRENADE):
@@ -319,7 +336,14 @@ class HardAgent:
                 key = 0.55
             else:
                 key = 0.5
-            if urgent_adjacent_shot:
+
+            if card in (C.SHOOT, C.QUICK_SHOT) and u in moving_units:
+                key = -0.35 if legal_shot_now else 1.10
+            elif card in (C.RUN, C.STEP, C.WALK, C.DIVE) and u in shooting_units:
+                key = 0.10
+            elif legal_shot_now:
+                # A currently available shot can disappear before this player
+                # acts again, so use the legal target test rather than distance.
                 key = -0.35
             keyed.append((key + rng.random() * 0.7, card, u))
         keyed.sort()
@@ -758,6 +782,11 @@ class HardAgent:
         priors = {d: s for s, d in ranked}
         dest = self._decide(game, player, unit, options, priors=priors)
         path = C.move_path(ctx, pos.state, uid, card_id, dest)
+        if path:
+            history = self._movement_history.setdefault(uid, [])
+            history.append(pos.state.pos[uid])
+            history.extend(path)
+            del history[:-5]
         return [ctx.cb.cells[i] for i in path]
 
     def choose_shot_target(self, game, player, unit, dice_rate, excluded=None):
