@@ -211,6 +211,12 @@ def _make_position_evaluator(profile: AIProfile, board: HexBoard, player: Player
     }
     scoring = [c for c, color in board.scoring_colors.items()
                if color in active_colors]
+    future_targets = [
+        (cell, 1.0 / (future_round - round_no))
+        for future_round in range(round_no + 1, min(9, round_no + 3))
+        for cell, color in board.scoring_colors.items()
+        if color in scoring_values.get(future_round, {})
+    ]
     enemies = [u for _, u in living_enemies(player, players)
                if u.position is not None]
     occupied_all = occupied_cells(players) if enemies else set()
@@ -229,12 +235,6 @@ def _make_position_evaluator(profile: AIProfile, board: HexBoard, player: Player
         if scoring:
             nearest = min(hex_distance(pos, cell) for cell in scoring)
             value += profile.scoring_weight * (2.4 - min(nearest, 4)) * 0.55
-        future_targets = [
-            (cell, 1.0 / (future_round - round_no))
-            for future_round in range(round_no + 1, min(9, round_no + 3))
-            for cell, color in board.scoring_colors.items()
-            if color in scoring_values.get(future_round, {})
-        ]
         if future_targets:
             approach = max(
                 (weight * (2.2 - min(hex_distance(pos, cell), 4))
