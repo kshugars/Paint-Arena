@@ -64,6 +64,9 @@ class RoundInfo:
         # simulations share this mapping so hypothetical movement cannot cause
         # a unit to switch destinations from one branch to another.
         self.team_goals = {}
+        # Actual movement decisions made earlier this round. HardAgent keeps
+        # this short history across fresh execution contexts to prevent loops.
+        self.recent_positions = {}
         q = POLICY["fire_q"]
         self.press = [[1.0 - (1.0 - q) ** (left * frac) for left in range(12)]
                       for frac in shot_fraction]
@@ -213,12 +216,14 @@ def _team_scoring_goals(ctx, s, info, player):
 
     cb = ctx.cb
     rounds = (info.rnd, info.rnd + 1, info.rnd + 2)
+    # Keep meaningful destinations in view beyond the immediate scoring
+    # round, so units can prepare for the larger awards coming next.
     targets = []
     for cell, colour in enumerate(cb.color):
         if colour < 0:
             continue
         reward = sum(ctx.sched[r][colour] * weight
-                     for r, weight in zip(rounds, (1.0, 0.55, 0.25))
+                     for r, weight in zip(rounds, (1.0, 0.75, 0.50))
                      if r < len(ctx.sched))
         if reward > 0:
             targets.append((cell, reward))
@@ -323,6 +328,15 @@ def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
         # Reward progress toward this unit's distinct team-assigned scoring
         # cell. The assignment is shared by all teammates, not chosen in
         # isolation for each unit.
+        # Penalize revisiting a cell this unit occupied earlier in the round.
+        # This is deliberately softer than an absolute ban: a return can still
+        # be correct when it scores, escapes danger, or is the only legal move.
+        recent = info.recent_positions.get(u, ())
+        if d != start and d in recent[:-1]:
+            previous = max(i for i, cell in enumerate(recent[:-1]) if cell == d)
+            age = len(recent) - 1 - previous
+            value -= 2.4 if age <= 2 else 1.1
+
         if goal is not None:
             # Measure progress along the actual legal route, not straight-line
             # geometry. A small reversal cost reduces oscillation while still
@@ -382,6 +396,16 @@ def ranked_destinations(ctx, s, info, u, card, lefts, shoot_later, options=None,
             second = ranked_destinations(ctx, trial, info, u, followup_card,
                                          lefts, False, follow_options)
             if second:
+                # Do not let the second move undo the first move's route.
+                # For RUN/DIVE this also catches stepping back onto an
+                # intermediate hex traversed by the first action.
+                first_path = C.move_path(ctx, s, u, card, d)
+                retraced = {start, *first_path[:-1]}
+                second = [
+                    (score - (2.4 if dest in retraced else 0.0), dest)
+                    for score, dest in second
+                ]
+                second.sort(key=lambda row: (-row[0], row[1]))
                 value = 0.35 * value + second[0][0]
         ranked.append((value, d))
     ranked.sort(key=lambda x: (-x[0], x[1]))
