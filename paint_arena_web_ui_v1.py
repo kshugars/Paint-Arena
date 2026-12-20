@@ -1692,13 +1692,10 @@ def game_worker(config,seed,generation,bridge=None):
   for spec in specs:
    color=spec['color'].lower();name=color.title();starts=board.starting_spaces[color]
    if len(starts)<unit_count: raise ValueError(f'{color.title()} has too few starting spaces for {n} players.')
-   # Assign unit numbers in each team's home-relative frame so mirrored seats map consistently.
-   hq=sum(q for q,_ in starts)/len(starts); hr=sum(r for _,r in starts)/len(starts)
-   fq,fr=-hq,-hr; norm=(fq*fq+fr*fr)**0.5
-   if norm<1e-9: fq,fr,norm=1.0,0.0,1.0
-   fq,fr=fq/norm,fr/norm; lq,lr=-fr,fq
-   ordered=sorted(starts,key=lambda pos:((pos[0]-hq)*fq+(pos[1]-hr)*fr,(pos[0]-hq)*lq+(pos[1]-hr)*lr))
-   units=[h.SIM.Unit(name,i+1,ordered[i]) for i in range(unit_count)]
+   # Keep unit numbering consistent across mirrored seats, but spread
+   # fewer than five units evenly across the five home spaces.
+   initial_positions=h.SIM.initial_starting_positions(board,color,unit_count)
+   units=[h.SIM.Unit(name,i+1,initial_positions[i]) for i in range(unit_count)]
    players.append(h.SIM.Player(name,color,energy=5,kill_track=0,respawn_track=32,ability_track=0,units=units))
   B.initial_player_controls={p.name:spec.get('control','ai') for p,spec in zip(players,specs)}
   human_names={p.name for p,spec in zip(players,specs) if spec['control']=='human'}

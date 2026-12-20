@@ -586,6 +586,43 @@ def return_from_respawn(player: Player, board: HexBoard, occupied: Set[Hex]):
         player.respawn_zone.remove(unit)
     return returned
 
+def initial_starting_positions(board: HexBoard, color: str, unit_count: int) -> List[Hex]:
+    """Return evenly spaced home positions for a team's initial deployment.
+
+    Unit numbering follows the established home-relative ordering. This helper
+    is only for initial setup; respawning continues to use owner-selected spaces.
+    """
+    start_count = 5
+    index_patterns = {
+        1: [2],
+        2: [0, 4],
+        3: [0, 2, 4],
+        4: [0, 1, 3, 4],
+        5: [0, 1, 2, 3, 4],
+    }
+    if unit_count not in index_patterns:
+        raise ValueError("Initial deployment requires between 1 and 5 units.")
+    starts = board.starting_spaces.get(color, set())
+    if len(starts) < start_count:
+        raise ValueError(f"{color.title()} must have five starting spaces.")
+    hq = sum(q for q, _ in starts) / len(starts)
+    hr = sum(r for _, r in starts) / len(starts)
+    fq, fr = -hq, -hr
+    norm = (fq * fq + fr * fr) ** 0.5
+    if norm < 1e-9:
+        fq, fr, norm = 1.0, 0.0, 1.0
+    fq, fr = fq / norm, fr / norm
+    lq, lr = -fr, fq
+    ordered = sorted(
+        starts,
+        key=lambda pos: (
+            (pos[0] - hq) * fq + (pos[1] - hr) * fr,
+            (pos[0] - hq) * lq + (pos[1] - hr) * lr,
+        ),
+    )
+    return [ordered[i] for i in index_patterns[unit_count]]
+
+
 def place_respawned_unit(
     player: Player, unit: Unit, board: HexBoard, occupied: Set[Hex],
     chosen_position: Optional[Hex] = None,
@@ -677,6 +714,19 @@ def run_smoke_tests():
         walls={edge_key(diagonal_line[0], diagonal_line[1])}
     )
     assert diagonal_board.grenade_wall_blocks((0,0),(2,-1))
+
+    # Initial deployment spreads units symmetrically across five home spaces.
+    starts = {(-2,0), (-1,0), (0,0), (1,0), (2,0)}
+    start_board = HexBoard(cells=set(starts), starting_spaces={"blue": starts})
+    assert initial_starting_positions(start_board, "blue", 5) == [
+        (-2,0), (-1,0), (0,0), (1,0), (2,0)]
+    assert initial_starting_positions(start_board, "blue", 4) == [
+        (-2,0), (-1,0), (1,0), (2,0)]
+    assert initial_starting_positions(start_board, "blue", 3) == [
+        (-2,0), (0,0), (2,0)]
+    assert initial_starting_positions(start_board, "blue", 2) == [
+        (-2,0), (2,0)]
+    assert initial_starting_positions(start_board, "blue", 1) == [(0,0)]
 
     # Verify cover, Dodge, Accuracy, kill and respawn bookkeeping.
     p1, p2 = Player("A","blue"), Player("B","green")
