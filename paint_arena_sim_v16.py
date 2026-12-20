@@ -715,6 +715,19 @@ def run_smoke_tests():
     )
     assert diagonal_board.grenade_wall_blocks((0,0),(2,-1))
 
+    # Initial deployment spreads units symmetrically across five home spaces.
+    starts = {(-2,0), (-1,0), (0,0), (1,0), (2,0)}
+    start_board = HexBoard(cells=set(starts), starting_spaces={"blue": starts})
+    assert initial_starting_positions(start_board, "blue", 5) == [
+        (-2,0), (-1,0), (0,0), (1,0), (2,0)]
+    assert initial_starting_positions(start_board, "blue", 4) == [
+        (-2,0), (-1,0), (1,0), (2,0)]
+    assert initial_starting_positions(start_board, "blue", 3) == [
+        (-2,0), (0,0), (2,0)]
+    assert initial_starting_positions(start_board, "blue", 2) == [
+        (-2,0), (2,0)]
+    assert initial_starting_positions(start_board, "blue", 1) == [(0,0)]
+
     # Verify cover, Dodge, Accuracy, kill and respawn bookkeeping.
     p1, p2 = Player("A","blue"), Player("B","green")
     shooter = Unit("A",1,(0,0),"ACCURACY")
