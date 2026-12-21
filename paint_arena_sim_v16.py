@@ -366,17 +366,16 @@ class HexBoard:
         return self.cover_between(line[0], line[-1])
 
     def cover_between(self, start: Hex, target: Hex) -> Optional[Hex]:
-        # A barrel provides cover only when it is directly adjacent to the
-        # target and its center lies on the actual center-to-center ray.
-        if hex_distance(start, target) < 2: return None
-        a, b = self._center(start), self._center(target)
-        vx, vy = b[0]-a[0], b[1]-a[1]; length2 = vx*vx + vy*vy
-        for barrel in self.barrels:
-            if hex_distance(barrel, target) != 1: continue
-            x, y = self._center(barrel); t = ((x-a[0])*vx+(y-a[1])*vy)/length2
-            px, py = a[0]+t*vx, a[1]+t*vy
-            if 0 < t < 1 and math.hypot(x-px, y-py) < 1e-6: return barrel
-        return None
+        # Cover follows the board's deterministic hex ray, not an infinitely
+        # thin Cartesian centerline. A barrel in the intervening hex directly
+        # adjacent to the target protects it, including at hex-edge tie angles.
+        if hex_distance(start, target) < 2:
+            return None
+        line = hex_line(start, target)
+        if len(line) < 3:
+            return None
+        candidate = line[-2]
+        return candidate if candidate in self.barrels else None
 
     def behind_cover(self, line: List[Hex]) -> bool:
         return self.cover_barrel(line) is not None
