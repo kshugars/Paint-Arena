@@ -136,16 +136,16 @@ def _position_value(profile: AIProfile, board: HexBoard, player: Player,
     scoring_values={2:{"green":2,"blue":2,"red":3},3:{"blue":3},4:{"green":3},5:{"red":3},6:{"blue":4,"red":5},7:{"green":4,"blue":5},8:{"green":4,"red":5}}
     color=board.scoring_colors.get(pos)
     if color in current_round_colors:
-        value += profile.scoring_weight*(3.0+scoring_values.get(round_no,{}).get(color,0)*0.75)
+        value += profile.scoring_weight*1.12*(3.0+scoring_values.get(round_no,{}).get(color,0)*0.75)
     # Prepare for the next scoring window; especially important for red spaces.
     for future_round in range(round_no+1,min(9,round_no+3)):
         future=scoring_values.get(future_round,{})
         if color in future:
-            value += profile.scoring_weight*future[color]*0.42/(future_round-round_no)
+            value += profile.scoring_weight*1.10*future[color]*0.42/(future_round-round_no)
     scoring=[c for c,col in board.scoring_colors.items() if col in current_round_colors]
     if scoring:
         nearest=min(hex_distance(pos,c) for c in scoring)
-        value += profile.scoring_weight*(2.4-min(nearest,4))*0.55
+        value += profile.scoring_weight*1.08*(2.4-min(nearest,4))*0.55
     # A small, inexpensive setup bonus for cells that score in the next
     # two rounds. This helps avoid spending the whole game chasing only the
     # currently active color.
@@ -159,7 +159,7 @@ def _position_value(profile: AIProfile, board: HexBoard, player: Player,
     if future_targets:
         approach=max((weight*(2.2-min(hex_distance(pos,cell),4))
                       for cell,weight in future_targets),default=0.0)
-        value += profile.scoring_weight*0.16*approach
+        value += profile.scoring_weight*1.08*0.16*approach
     enemies=[u for _,u in living_enemies(player,players) if u.position is not None]
     if enemies:
         distances=[hex_distance(pos,u.position) for u in enemies]
@@ -225,21 +225,21 @@ def _make_position_evaluator(profile: AIProfile, board: HexBoard, player: Player
         value = 0.0
         color = board.scoring_colors.get(pos)
         if color in active_colors:
-            value += profile.scoring_weight * (
+            value += profile.scoring_weight * 1.12 * (
                 3.0 + scoring_values.get(round_no, {}).get(color, 0) * 0.75)
         for future_round in range(round_no + 1, min(9, round_no + 3)):
             future = scoring_values.get(future_round, {})
             if color in future:
-                value += (profile.scoring_weight * future[color] * 0.42
+                value += (profile.scoring_weight * 1.10 * future[color] * 0.42
                           / (future_round - round_no))
         if scoring:
             nearest = min(hex_distance(pos, cell) for cell in scoring)
-            value += profile.scoring_weight * (2.4 - min(nearest, 4)) * 0.55
+            value += profile.scoring_weight * 1.08 * (2.4 - min(nearest, 4)) * 0.55
         if future_targets:
             approach = max(
                 (weight * (2.2 - min(hex_distance(pos, cell), 4))
                  for cell, weight in future_targets), default=0.0)
-            value += profile.scoring_weight * 0.16 * approach
+            value += profile.scoring_weight * 1.08 * 0.16 * approach
         if enemies:
             distances = [hex_distance(pos, enemy.position) for enemy in enemies]
             nearest = min(distances)

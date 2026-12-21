@@ -366,17 +366,16 @@ class HexBoard:
         return self.cover_between(line[0], line[-1])
 
     def cover_between(self, start: Hex, target: Hex) -> Optional[Hex]:
-        # A barrel provides cover only when it is directly adjacent to the
-        # target and its center lies on the actual center-to-center ray.
-        if hex_distance(start, target) < 2: return None
-        a, b = self._center(start), self._center(target)
-        vx, vy = b[0]-a[0], b[1]-a[1]; length2 = vx*vx + vy*vy
-        for barrel in self.barrels:
-            if hex_distance(barrel, target) != 1: continue
-            x, y = self._center(barrel); t = ((x-a[0])*vx+(y-a[1])*vy)/length2
-            px, py = a[0]+t*vx, a[1]+t*vy
-            if 0 < t < 1 and math.hypot(x-px, y-py) < 1e-6: return barrel
-        return None
+        # Cover follows the board's deterministic hex ray, not an infinitely
+        # thin Cartesian centerline. A barrel in the intervening hex directly
+        # adjacent to the target protects it, including at hex-edge tie angles.
+        if hex_distance(start, target) < 2:
+            return None
+        line = hex_line(start, target)
+        if len(line) < 3:
+            return None
+        candidate = line[-2]
+        return candidate if candidate in self.barrels else None
 
     def behind_cover(self, line: List[Hex]) -> bool:
         return self.cover_barrel(line) is not None
@@ -1458,8 +1457,53 @@ def validate_keep_json_integration(path: str) -> dict:
     }
 
 
+def validate_barrel_cover_hex_ray() -> dict:
+    """Regression test for a barrel occupying the intervening grenade hex."""
+    board = HexBoard(
+        cells={(-1, 0), (-2, 1), (-2, 2), (-3, 3)},
+        barrels={(-2, 2)},
+    )
+    line = hex_line((-1, 0), (-3, 3))
+    assert line == [(-1, 0), (-2, 1), (-2, 2), (-3, 3)]
+    assert board.cover_between((-1, 0), (-3, 3)) == (-2, 2)
+    assert board.behind_cover(line)
+
+    # Reproduce the reported seven-die grenade roll: six BLOCKED faces and
+    # one BLANK. A single BLOCKED face against a covered target makes it miss;
+    # BLANK faces do not override that result.
+    class FixedRng:
+        def __init__(self, faces):
+            self.faces = iter(faces)
+        def choice(self, _):
+            return next(self.faces)
+
+    recorded_faces = ["BLOCKED"] * 6 + ["BLANK"]
+    covered_result = resolve_shot(
+        7, behind_cover=True, rng=FixedRng(recorded_faces)
+    )
+    assert covered_result.faces == tuple(recorded_faces)
+    assert not covered_result.hit
+    assert "BLOCKED" in covered_result.reason
+
+    # The same roll without cover should hit, proving that BLOCKED only
+    # cancels an attack when cover is present.
+    open_result = resolve_shot(
+        7, behind_cover=False, rng=FixedRng(recorded_faces)
+    )
+    assert open_result.hit
+
+    return {
+        "grenade_hex_ray": line,
+        "cover_barrel": (-2, 2),
+        "recorded_roll": recorded_faces,
+        "covered_attack_missed": not covered_result.hit,
+        "passed": True,
+    }
+
+
 if __name__ == "__main__":
     import os
     default_keep_json = os.path.join(os.path.dirname(__file__), "keep_board_setup_v14.json")
     if os.path.exists(default_keep_json):
         print("Keep JSON integration v1.4:", validate_keep_json_integration(default_keep_json))
+    print("Barrel cover regression:", validate_barrel_cover_hex_ray())
