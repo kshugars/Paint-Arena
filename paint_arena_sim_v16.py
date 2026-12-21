@@ -1457,8 +1457,22 @@ def validate_keep_json_integration(path: str) -> dict:
     }
 
 
+def validate_barrel_cover_hex_ray() -> dict:
+    """Regression test for a barrel occupying the intervening grenade hex."""
+    board = HexBoard(
+        cells={(-1, 0), (-2, 1), (-2, 2), (-3, 3)},
+        barrels={(-2, 2)},
+    )
+    line = hex_line((-1, 0), (-3, 3))
+    assert line == [(-1, 0), (-2, 1), (-2, 2), (-3, 3)]
+    assert board.cover_between((-1, 0), (-3, 3)) == (-2, 2)
+    assert board.behind_cover(line)
+    return {"grenade_hex_ray": line, "cover_barrel": (-2, 2), "passed": True}
+
+
 if __name__ == "__main__":
     import os
     default_keep_json = os.path.join(os.path.dirname(__file__), "keep_board_setup_v14.json")
     if os.path.exists(default_keep_json):
         print("Keep JSON integration v1.4:", validate_keep_json_integration(default_keep_json))
+    print("Barrel cover regression:", validate_barrel_cover_hex_ray())
