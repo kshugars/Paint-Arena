@@ -2187,7 +2187,12 @@ class BatchSimulationManager:
    result['head_to_head']=dict(self.state.get('head_to_head',{}))
    result['context_stats']=dict(self.state.get('context_stats',{}))
   if current_bridge is not None:
-   live=current_bridge.snapshot();result['current_round']=min(8,int(live.get('round_index',0) or 0)+1);result['current_phase']=live.get('phase','STARTING')
+   with current_bridge.cv:
+    live_game=current_bridge.game;live_stage=current_bridge.stage
+   if live_game is not None:
+    result['current_round']=min(8,int(getattr(live_game,'round_index',0) or 0)+1);result['current_phase']=getattr(live_game,'phase','STARTING')
+   else:
+    result['current_round']=None;result['current_phase']=live_stage or 'STARTING'
   else:
    result['current_round']=None;result['current_phase']=None
   return result
