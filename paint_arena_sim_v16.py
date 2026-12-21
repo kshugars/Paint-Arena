@@ -1467,7 +1467,38 @@ def validate_barrel_cover_hex_ray() -> dict:
     assert line == [(-1, 0), (-2, 1), (-2, 2), (-3, 3)]
     assert board.cover_between((-1, 0), (-3, 3)) == (-2, 2)
     assert board.behind_cover(line)
-    return {"grenade_hex_ray": line, "cover_barrel": (-2, 2), "passed": True}
+
+    # Reproduce the reported seven-die grenade roll: six BLOCKED faces and
+    # one BLANK. A single BLOCKED face against a covered target makes it miss;
+    # BLANK faces do not override that result.
+    class FixedRng:
+        def __init__(self, faces):
+            self.faces = iter(faces)
+        def choice(self, _):
+            return next(self.faces)
+
+    recorded_faces = ["BLOCKED"] * 6 + ["BLANK"]
+    covered_result = resolve_shot(
+        7, behind_cover=True, rng=FixedRng(recorded_faces)
+    )
+    assert covered_result.faces == tuple(recorded_faces)
+    assert not covered_result.hit
+    assert "BLOCKED" in covered_result.reason
+
+    # The same roll without cover should hit, proving that BLOCKED only
+    # cancels an attack when cover is present.
+    open_result = resolve_shot(
+        7, behind_cover=False, rng=FixedRng(recorded_faces)
+    )
+    assert open_result.hit
+
+    return {
+        "grenade_hex_ray": line,
+        "cover_barrel": (-2, 2),
+        "recorded_roll": recorded_faces,
+        "covered_attack_missed": not covered_result.hit,
+        "passed": True,
+    }
 
 
 if __name__ == "__main__":
