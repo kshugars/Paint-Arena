@@ -76,11 +76,9 @@ def read_records(path):
 def write_records(path,records):
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(".tmp")
-    with tmp.open("w",encoding="utf-8",newline="
-") as f:
+    with tmp.open("w",encoding="utf-8",newline="\\n") as f:
         for seed in sorted(records):
-            f.write(json.dumps(records[seed],separators=(",",":"),sort_keys=True)+"
-")
+            f.write(json.dumps(records[seed],separators=(",",":"),sort_keys=True)+"\\n")
         f.flush();os.fsync(f.fileno())
     tmp.replace(path)
 
@@ -104,10 +102,8 @@ def run_one(app,row,per_seat,resume,start_index=0,game_count=None):
               "ai_profile":"mixed_hard_personalities","status":"failed","error":f"{type(e).__name__}: {e}"[:2500]}
             print(f"{row['config_id']} seed {seed} failed: {result['error']}",flush=True)
         part.parent.mkdir(parents=True,exist_ok=True)
-        with part.open("a",encoding="utf-8",newline="
-") as f:
-            f.write(json.dumps(result,separators=(",",":"),sort_keys=True)+"
-")
+        with part.open("a",encoding="utf-8",newline="\\n") as f:
+            f.write(json.dumps(result,separators=(",",":"),sort_keys=True)+"\\n")
             f.flush();os.fsync(f.fileno())
         print(f"{row['config_id']}: shard {start_index}-{end-1}; seed={seed}; {result['status']}",flush=True)
     return part
