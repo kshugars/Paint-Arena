@@ -72,9 +72,9 @@ def read_records(path):
 def write_records(path,records):
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(".tmp")
-    with tmp.open("w",encoding="utf-8",newline="\\n") as f:
+    with tmp.open("w",encoding="utf-8",newline="\n") as f:
         for seed in sorted(records):
-            f.write(json.dumps(records[seed],separators=(",",":"),sort_keys=True)+"\\n")
+            f.write(json.dumps(records[seed],separators=(",",":"),sort_keys=True)+"\n")
         f.flush();os.fsync(f.fileno())
     tmp.replace(path)
 
@@ -98,8 +98,8 @@ def run_one(app,row,per_seat,resume,start_index=0,game_count=None):
               "ai_profile":PROFILE,"status":"failed","error":f"{type(e).__name__}: {e}"[:2500]}
             print(f"{row['config_id']} seed {seed} failed: {result['error']}",flush=True)
         part.parent.mkdir(parents=True,exist_ok=True)
-        with part.open("a",encoding="utf-8",newline="\\n") as f:
-            f.write(json.dumps(result,separators=(",",":"),sort_keys=True)+"\\n")
+        with part.open("a",encoding="utf-8",newline="\n") as f:
+            f.write(json.dumps(result,separators=(",",":"),sort_keys=True)+"\n")
             f.flush();os.fsync(f.fileno())
         print(f"{row['config_id']}: shard {start_index}-{end-1}; seed={seed}; {result['status']}",flush=True)
     return part
@@ -145,7 +145,8 @@ def summarize():
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--config-id");p.add_argument("--games-per-player",type=int,default=10)
-    p.add_argument("--start-index",type=int,default=0);p.add_argument("--game-count",type=int)\n    p.add_argument("--validate-only",action="store_true");p.add_argument("--summarize-only",action="store_true")
+    p.add_argument("--start-index",type=int,default=0);p.add_argument("--game-count",type=int)
+    p.add_argument("--validate-only",action="store_true");p.add_argument("--summarize-only",action="store_true")
     p.add_argument("--no-resume",action="store_true")
     a=p.parse_args()
     if a.summarize_only: merge_parts(); print(summarize());return
