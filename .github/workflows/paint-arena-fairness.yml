@@ -1,5 +1,16 @@
 name: Paint Arena fairness simulations
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/paint-arena-fairness.yml'
+      - 'scripts/run_fairness_simulations.py'
+      - 'paint_arena_fairness_simulation_schedule_revised.csv'
+      - 'keep_board_setup_v14.json'
+      - 'bloom_board_setup_v1.json'
+      - 'whirl_board_setup_v1.json'
+      - 'tree_board_setup_v1.json'
+      - 'funnel_board_setup_v1.json'
+      - 'spark_board_setup_v1.json'
   workflow_dispatch:
     inputs:
       games_per_player:
@@ -31,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fairness-results
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'fairness-results' || github.head_ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -51,6 +62,7 @@ jobs:
           print("ids="+json.dumps(ids))
           PY
   simulate:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 360
@@ -84,7 +96,7 @@ jobs:
           retention-days: 30
   save-results:
     needs: [prepare, simulate]
-    if: ${{ always() && needs.prepare.result == 'success' }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
