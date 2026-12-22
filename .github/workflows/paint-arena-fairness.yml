@@ -38,7 +38,7 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
-      ids: ${{ steps.matrix.outputs.ids }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,16 +50,22 @@ jobs:
       - id: matrix
         env:
           CONFIG_ID: ${{ inputs.config_id }}
+          PER_SEAT: ${{ inputs.games_per_player }}
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import csv,json,os
           with open("paint_arena_fairness_simulation_schedule_revised.csv",newline="",encoding="utf-8-sig") as f:
-              ids=[r["config_id"] for r in csv.DictReader(f)]
+              rows=list(csv.DictReader(f))
           wanted=os.environ.get("CONFIG_ID","").strip()
-          if wanted:
-              if wanted not in ids: raise SystemExit("Unknown config ID: "+wanted)
-              ids=[wanted]
-          print("ids="+json.dumps(ids))
+          if wanted and wanted not in {r["config_id"] for r in rows}:
+              raise SystemExit("Unknown config ID: "+wanted)
+          matrix=[]
+          for row in rows:
+              if wanted and row["config_id"] != wanted: continue
+              total=int(row["player_count"])*int(os.environ["PER_SEAT"])
+              for start in range(0,total,20):
+                  matrix.append({"config_id":row["config_id"],"start_index":start,"game_count":min(20,total-start)})
+          print("matrix="+json.dumps(matrix))
           PY
   simulate:
     if: ${{ github.event_name == 'workflow_dispatch' }}
@@ -70,7 +76,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        config_id: ${{ fromJSON(needs.prepare.outputs.ids) }}
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,15 +89,15 @@ jobs:
           COUNT: ${{ inputs.games_per_player }}
           RESUME: ${{ inputs.resume }}
         run: |
-          args=(--config-id "${{ matrix.config_id }}" --games-per-player "$COUNT")
+          args=(--config-id "${{ matrix.config_id }}" --games-per-player "$COUNT" --start-index "${{ matrix.start_index }}" --game-count "${{ matrix.game_count }}")
           if [[ "$RESUME" != "true" ]]; then args+=(--no-resume); fi
           python scripts/run_fairness_simulations.py "${args[@]}"
       - name: Upload configuration results
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: fairness-${{ matrix.config_id }}
-          path: results/config_${{ matrix.config_id }}.jsonl
+          name: fairness-${{ matrix.config_id }}-${{ matrix.start_index }}
+          path: results/parts/part_${{ matrix.config_id }}_${{ matrix.start_index }}.jsonl
           if-no-files-found: ignore
           retention-days: 30
   save-results:
@@ -110,7 +116,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: fairness-*
-          path: results
+          path: results/parts
           merge-multiple: true
           if-no-artifact-found: warn
       - run: python scripts/run_fairness_simulations.py --summarize-only
