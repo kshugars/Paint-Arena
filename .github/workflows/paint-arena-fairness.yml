@@ -1,0 +1,131 @@
+name: Paint Arena fairness simulations
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/paint-arena-fairness.yml'
+      - 'scripts/run_fairness_simulations.py'
+      - 'paint_arena_fairness_simulation_schedule_revised.csv'
+      - 'keep_board_setup_v14.json'
+      - 'bloom_board_setup_v1.json'
+      - 'whirl_board_setup_v1.json'
+      - 'tree_board_setup_v1.json'
+      - 'funnel_board_setup_v1.json'
+      - 'spark_board_setup_v1.json'
+  workflow_dispatch:
+    inputs:
+      games_per_player:
+        description: "Games per occupied starting position (1 for a small test; 10 for full schedule)"
+        required: true
+        default: "1"
+        type: choice
+        options: ["1", "2", "5", "10"]
+      config_id:
+        description: "Optional single configuration ID (blank runs all 126)"
+        required: false
+        default: ""
+        type: string
+      resume:
+        description: "Skip already completed games stored in fairness-results"
+        required: true
+        default: true
+        type: boolean
+permissions:
+  contents: write
+concurrency:
+  group: paint-arena-fairness
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'fairness-results' || github.head_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/run_fairness_simulations.py --validate-only
+      - id: matrix
+        env:
+          CONFIG_ID: ${{ inputs.config_id || '' }}
+          PER_SEAT: ${{ inputs.games_per_player || '1' }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import csv,json,os
+          with open("paint_arena_fairness_simulation_schedule_revised.csv",newline="",encoding="utf-8-sig") as f:
+              rows=list(csv.DictReader(f))
+          wanted=os.environ.get("CONFIG_ID","").strip()
+          if wanted and wanted not in {r["config_id"] for r in rows}:
+              raise SystemExit("Unknown config ID: "+wanted)
+          matrix=[]
+          for row in rows:
+              if wanted and row["config_id"] != wanted: continue
+              total=int(row["player_count"])*int(os.environ["PER_SEAT"])
+              for start in range(0,total,20):
+                  matrix.append({"config_id":row["config_id"],"start_index":start,"game_count":min(20,total-start)})
+          print("matrix="+json.dumps(matrix))
+          PY
+  simulate:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fairness-results
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run configuration
+        env:
+          COUNT: ${{ inputs.games_per_player }}
+          RESUME: ${{ inputs.resume }}
+        run: |
+          args=(--config-id "${{ matrix.config_id }}" --games-per-player "$COUNT" --start-index "${{ matrix.start_index }}" --game-count "${{ matrix.game_count }}")
+          if [[ "$RESUME" != "true" ]]; then args+=(--no-resume); fi
+          python scripts/run_fairness_simulations.py "${args[@]}"
+      - name: Upload configuration results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fairness-${{ matrix.config_id }}-${{ matrix.start_index }}
+          path: results/parts/part_${{ matrix.config_id }}_${{ matrix.start_index }}.jsonl
+          if-no-files-found: ignore
+          retention-days: 30
+  save-results:
+    needs: [prepare, simulate]
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fairness-results
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect completed configurations
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fairness-*
+          path: results/parts
+          merge-multiple: true
+          continue-on-error: true
+      - run: python scripts/run_fairness_simulations.py --summarize-only
+      - name: Commit results on fairness-results only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/
+          if git diff --cached --quiet; then echo "No new results"; else
+            git commit -m "Save Paint Arena fairness simulation results"
+            git push origin HEAD:fairness-results
+          fi
