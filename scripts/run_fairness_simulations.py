@@ -75,9 +75,11 @@ def read_records(path):
 def write_records(path,records):
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(".tmp")
-    with tmp.open("w",encoding="utf-8",newline="\n") as f:
+    with tmp.open("w",encoding="utf-8",newline="
+") as f:
         for seed in sorted(records):
-            f.write(json.dumps(records[seed],separators=(",",":"),sort_keys=True)+"\n")
+            f.write(json.dumps(records[seed],separators=(",",":"),sort_keys=True)+"
+")
         f.flush();os.fsync(f.fileno())
     tmp.replace(path)
 
@@ -101,8 +103,10 @@ def run_one(app,row,per_seat,resume,start_index=0,game_count=None):
               "ai_profile":"mixed_hard_personalities","status":"failed","error":f"{type(e).__name__}: {e}"[:2500]}
             print(f"{row['config_id']} seed {seed} failed: {result['error']}",flush=True)
         part.parent.mkdir(parents=True,exist_ok=True)
-        with part.open("a",encoding="utf-8",newline="\n") as f:
-            f.write(json.dumps(result,separators=(",",":"),sort_keys=True)+"\n")
+        with part.open("a",encoding="utf-8",newline="
+") as f:
+            f.write(json.dumps(result,separators=(",",":"),sort_keys=True)+"
+")
             f.flush();os.fsync(f.fileno())
         print(f"{row['config_id']}: shard {start_index}-{end-1}; seed={seed}; {result['status']}",flush=True)
     return part
@@ -127,7 +131,8 @@ def merge_parts():
     except OSError: pass
 
 def summarize():
-    totals=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0})\n    personalities=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0,"rank":0})
+    totals=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0})
+    personalities=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0,"rank":0})
     for path in sorted(OUT.glob("config_*.jsonl")):
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line.strip(): continue
@@ -138,12 +143,19 @@ def summarize():
                 x["games"]+=1;x["points"]+=p["points"]
                 if g["winner_color"]==p["color"]:x["wins"]+=1
                 elif g["winner_color"]=="TIE":x["ties"]+=1
-    import csv
+                q=personalities[(p["ai_profile"],g["board"],g["player_count"])]
+                q["games"]+=1;q["points"]+=p["points"];q["rank"]+=p["rank"]
+                if g["winner_color"]==p["color"]:q["wins"]+=1
+                elif g["winner_color"]=="TIE":q["ties"]+=1
     with (OUT/"position_summary.csv").open("w",encoding="utf-8",newline="") as f:
         w=csv.writer(f);w.writerow(["board","player_count","team_color","games","wins","ties","win_rate_pct","average_points"])
         for (b,n,c),x in sorted(totals.items()):
             w.writerow([b,n,c,x["games"],x["wins"],x["ties"],round(100*x["wins"]/x["games"],2),round(x["points"]/x["games"],3)])
-    with (OUT/"personality_summary.csv").open("w",encoding="utf-8",newline="") as f:\n        w=csv.writer(f);w.writerow(["personality","board","player_count","games","wins","ties","win_rate_pct","average_points","average_rank"])\n        for (profile,b,n),x in sorted(personalities.items()):\n            w.writerow([profile,b,n,x["games"],x["wins"],x["ties"],round(100*x["wins"]/x["games"],2),round(x["points"]/x["games"],3),round(x["rank"]/x["games"],3)])\n    return OUT/"position_summary.csv"
+    with (OUT/"personality_summary.csv").open("w",encoding="utf-8",newline="") as f:
+        w=csv.writer(f);w.writerow(["personality","board","player_count","games","wins","ties","win_rate_pct","average_points","average_rank"])
+        for (profile,b,n),x in sorted(personalities.items()):
+            w.writerow([profile,b,n,x["games"],x["wins"],x["ties"],round(100*x["wins"]/x["games"],2),round(x["points"]/x["games"],3),round(x["rank"]/x["games"],3)])
+    return OUT/"position_summary.csv"
 
 def main():
     p=argparse.ArgumentParser()
