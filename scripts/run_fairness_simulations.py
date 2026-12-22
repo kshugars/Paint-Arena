@@ -61,15 +61,34 @@ def play(app,row,seed,index):
       "rounds_completed":game.round_index,"duration_seconds":elapsed,"standings":standings,"event_count":len(game.events),
       "ai_planning_metrics":list(bridge.planning_metrics)}
 
-def run_one(app,row,per_seat,resume):
-    OUT.mkdir(parents=True,exist_ok=True); path=OUT/f"config_{row['config_id']}.jsonl"
+def read_records(path):
     records={}
-    if resume and path.exists():
+    if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                x=json.loads(line);records[int(x["seed"])]=x
-    count=row["player_count"]*per_seat
-    for i in range(count):
+                item=json.loads(line);records[int(item["seed"])]=item
+    return records
+
+def write_records(path,records):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(".tmp")
+    with tmp.open("w",encoding="utf-8",newline="\\n") as f:
+        for seed in sorted(records):
+            f.write(json.dumps(records[seed],separators=(",",":"),sort_keys=True)+"\\n")
+        f.flush();os.fsync(f.fileno())
+    tmp.replace(path)
+
+def run_one(app,row,per_seat,resume,start_index=0,game_count=None):
+    OUT.mkdir(parents=True,exist_ok=True)
+    consolidated=OUT/f"config_{row['config_id']}.jsonl"
+    records=read_records(consolidated) if resume else {}
+    total=row["player_count"]*per_seat
+    end=total if game_count is None else min(total,start_index+game_count)
+    if start_index<0 or start_index>=total or end<=start_index:
+        raise ValueError(f"Invalid shard range {start_index}:{end} for {row['config_id']} ({total} games)")
+    part=OUT/"parts"/f"part_{row['config_id']}_{start_index:03d}.jsonl"
+    if part.exists(): part.unlink()
+    for i in range(start_index,end):
         seed=row["seed_start"]+i
         if records.get(seed,{}).get("status")=="complete": continue
         try: result=play(app,row,seed,i)
@@ -78,14 +97,31 @@ def run_one(app,row,per_seat,resume):
               "seed":seed,"first_player_index":i%row["player_count"],"starting_positions":row["positions"],
               "ai_profile":PROFILE,"status":"failed","error":f"{type(e).__name__}: {e}"[:2500]}
             print(f"{row['config_id']} seed {seed} failed: {result['error']}",flush=True)
-        records[seed]=result
-        tmp=path.with_suffix(".tmp")
-        with tmp.open("w",encoding="utf-8",newline="\n") as f:
-            for key in sorted(records): f.write(json.dumps(records[key],separators=(",",":"),sort_keys=True)+"\n")
+        part.parent.mkdir(parents=True,exist_ok=True)
+        with part.open("a",encoding="utf-8",newline="\\n") as f:
+            f.write(json.dumps(result,separators=(",",":"),sort_keys=True)+"\\n")
             f.flush();os.fsync(f.fileno())
-        tmp.replace(path)
-        print(f"{row['config_id']}: {sum(v.get('status')=='complete' for v in records.values())}/{count} complete",flush=True)
-    return path
+        print(f"{row['config_id']}: shard {start_index}-{end-1}; seed={seed}; {result['status']}",flush=True)
+    return part
+
+def merge_parts():
+    parts=OUT/"parts"
+    if not parts.exists(): return
+    for part in sorted(parts.glob("part_*.jsonl")):
+        if not part.is_file(): continue
+        for line in part.read_text(encoding="utf-8").splitlines():
+            if not line.strip(): continue
+            item=json.loads(line)
+            path=OUT/f"config_{item['config_id']}.jsonl"
+            records=read_records(path)
+            seed=int(item["seed"])
+            old=records.get(seed)
+            if old is None or old.get("status")!="complete" or item.get("status")=="complete":
+                records[seed]=item
+            write_records(path,records)
+        part.unlink()
+    try: parts.rmdir()
+    except OSError: pass
 
 def summarize():
     totals=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0})
@@ -109,10 +145,10 @@ def summarize():
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--config-id");p.add_argument("--games-per-player",type=int,default=10)
-    p.add_argument("--validate-only",action="store_true");p.add_argument("--summarize-only",action="store_true")
+    p.add_argument("--start-index",type=int,default=0);p.add_argument("--game-count",type=int)\n    p.add_argument("--validate-only",action="store_true");p.add_argument("--summarize-only",action="store_true")
     p.add_argument("--no-resume",action="store_true")
     a=p.parse_args()
-    if a.summarize_only: print(summarize());return
+    if a.summarize_only: merge_parts(); print(summarize());return
     if not 1<=a.games_per_player<=10:p.error("--games-per-player must be 1..10")
     rows=schedule();app=app_module();print(f"Validated {len(rows)} configurations / {validate(rows,app)} full-schedule games")
     if a.validate_only:return
@@ -120,7 +156,7 @@ def main():
     if not selected:p.error("Unknown configuration ID")
     # Benchmark records are kept in Git, not inserted into production Supabase history.
     app.save_configured_log=lambda *args,**kwargs:None
-    for r in selected: print("Saved",run_one(app,r,a.games_per_player,not a.no_resume))
+    for r in selected: print("Saved",run_one(app,r,a.games_per_player,not a.no_resume,a.start_index,a.game_count))
     print("Summary:",summarize())
 
 if __name__=="__main__":main()
