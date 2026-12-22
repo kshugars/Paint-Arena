@@ -49,8 +49,8 @@ jobs:
       - run: python scripts/run_fairness_simulations.py --validate-only
       - id: matrix
         env:
-          CONFIG_ID: ${{ inputs.config_id }}
-          PER_SEAT: ${{ inputs.games_per_player }}
+          CONFIG_ID: ${{ inputs.config_id || '' }}
+          PER_SEAT: ${{ inputs.games_per_player || '1' }}
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import csv,json,os
@@ -118,7 +118,7 @@ jobs:
           pattern: fairness-*
           path: results/parts
           merge-multiple: true
-          if-no-artifact-found: warn
+          continue-on-error: true
       - run: python scripts/run_fairness_simulations.py --summarize-only
       - name: Commit results on fairness-results only
         run: |
