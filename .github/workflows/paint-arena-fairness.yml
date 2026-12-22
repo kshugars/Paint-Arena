@@ -1,5 +1,16 @@
 name: Paint Arena fairness simulations
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/paint-arena-fairness.yml'
+      - 'scripts/run_fairness_simulations.py'
+      - 'paint_arena_fairness_simulation_schedule_revised.csv'
+      - 'keep_board_setup_v14.json'
+      - 'bloom_board_setup_v1.json'
+      - 'whirl_board_setup_v1.json'
+      - 'tree_board_setup_v1.json'
+      - 'funnel_board_setup_v1.json'
+      - 'spark_board_setup_v1.json'
   workflow_dispatch:
     inputs:
       games_per_player:
@@ -27,18 +38,18 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
-      ids: \${{ steps.matrix.outputs.ids }}
+      ids: ${{ steps.matrix.outputs.ids }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fairness-results
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'fairness-results' || github.head_ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python scripts/run_fairness_simulations.py --validate-only
       - id: matrix
         env:
-          CONFIG_ID: \${{ inputs.config_id }}
+          CONFIG_ID: ${{ inputs.config_id }}
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import csv,json,os
@@ -51,6 +62,7 @@ jobs:
           print("ids="+json.dumps(ids))
           PY
   simulate:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 360
@@ -58,7 +70,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        config_id: \${{ fromJSON(needs.prepare.outputs.ids) }}
+        config_id: ${{ fromJSON(needs.prepare.outputs.ids) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,23 +80,23 @@ jobs:
           python-version: "3.12"
       - name: Run configuration
         env:
-          COUNT: \${{ inputs.games_per_player }}
-          RESUME: \${{ inputs.resume }}
+          COUNT: ${{ inputs.games_per_player }}
+          RESUME: ${{ inputs.resume }}
         run: |
-          args=(--config-id "\${{ matrix.config_id }}" --games-per-player "$COUNT")
+          args=(--config-id "${{ matrix.config_id }}" --games-per-player "$COUNT")
           if [[ "$RESUME" != "true" ]]; then args+=(--no-resume); fi
-          python scripts/run_fairness_simulations.py "\${args[@]}"
+          python scripts/run_fairness_simulations.py "${args[@]}"
       - name: Upload configuration results
-        if: \${{ always() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: fairness-\${{ matrix.config_id }}
-          path: results/config_\${{ matrix.config_id }}.jsonl
+          name: fairness-${{ matrix.config_id }}
+          path: results/config_${{ matrix.config_id }}.jsonl
           if-no-files-found: ignore
           retention-days: 30
   save-results:
     needs: [prepare, simulate]
-    if: \${{ always() && needs.prepare.result == 'success' }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
