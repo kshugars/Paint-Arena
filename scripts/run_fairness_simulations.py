@@ -35,7 +35,7 @@ def validate(rows,app):
 
 def play(app,row,seed,index):
     colors=row["positions"]
-    assigned=[PROFILES[(index+seat)%len(PROFILES)] for seat in range(len(colors))]
+    rotation=(index//len(colors))%len(PROFILES)\n    assigned=[PROFILES[(rotation+seat)%len(PROFILES)] for seat in range(len(colors))]
     profile_by_color=dict(zip(colors,assigned))
     config={"board":row["board"],"players":[{"color":c,"control":"ai","difficulty":"hard","profile":profile_by_color[c]} for c in colors],
             "first_player_index":index%len(colors),"faster_movement":False}
