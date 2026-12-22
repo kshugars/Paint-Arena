@@ -1,1 +1,3 @@
 board,player_count,team_color,games,wins,ties,win_rate_pct,average_points
+keep,2,green,2,1,0,50.0,78.5
+keep,2,white,2,1,0,50.0,80.0

@@ -1,1 +1,3 @@
 personality,board,player_count,games,wins,ties,win_rate_pct,average_points,average_rank
+hard_normal,keep,2,2,1,0,50.0,78.5,1.5
+hard_rusher,keep,2,2,1,0,50.0,80.0,1.5
