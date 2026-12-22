@@ -27,14 +27,17 @@ def app_module():
 def validate(rows,app):
     missing=[f for f in BOARD_FILES.values() if not (ROOT/f).is_file()]
     if missing: raise RuntimeError("Missing board setup JSON: "+", ".join(missing))
-    missing_profiles=[p for p in PROFILES if p not in app.HARD_PERSONALITY_LABELS]\n    if missing_profiles: raise RuntimeError("Missing registered Hard personalities: "+", ".join(missing_profiles))
+    missing_profiles=[p for p in PROFILES if p not in app.HARD_PERSONALITY_LABELS]
+    if missing_profiles: raise RuntimeError("Missing registered Hard personalities: "+", ".join(missing_profiles))
     total=sum(r["player_count"]*r["games_per_player"] for r in rows)
     if total!=3960: raise RuntimeError(f"Expected 3960 games, got {total}")
     return total
 
 def play(app,row,seed,index):
     colors=row["positions"]
-    config={"board":row["board"],"players":[{"color":c,"control":"ai","difficulty":"hard","profile":PROFILE} for c in colors],
+    assigned=[PROFILES[(index+seat)%len(PROFILES)] for seat in range(len(colors))]
+    profile_by_color=dict(zip(colors,assigned))
+    config={"board":row["board"],"players":[{"color":c,"control":"ai","difficulty":"hard","profile":profile_by_color[c]} for c in colors],
             "first_player_index":index%len(colors),"faster_movement":False}
     bridge=app.Bridge()
     bridge.batch_mode=True; bridge.generation=1; bridge.started=True; bridge.worker_active=True
