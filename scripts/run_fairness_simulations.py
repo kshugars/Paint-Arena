@@ -128,6 +128,7 @@ def merge_parts():
     except OSError: pass
 
 def summarize():
+    OUT.mkdir(parents=True,exist_ok=True)
     totals=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0})
     personalities=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0,"rank":0})
     for path in sorted(OUT.glob("config_*.jsonl")):
