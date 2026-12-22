@@ -90,7 +90,7 @@ def run_one(app,row,per_seat,resume,start_index=0,game_count=None):
     end=total if game_count is None else min(total,start_index+game_count)
     if start_index<0 or start_index>=total or end<=start_index:
         raise ValueError(f"Invalid shard range {start_index}:{end} for {row['config_id']} ({total} games)")
-    part=OUT/"parts"/f"part_{row['config_id']}_{start_index:03d}.jsonl"
+    part=OUT/"parts"/f"part_{row['config_id']}_{start_index}.jsonl"
     if part.exists(): part.unlink()
     for i in range(start_index,end):
         seed=row["seed_start"]+i
