@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 SCHEDULE=ROOT/"paint_arena_fairness_simulation_schedule_revised.csv"
 OUT=ROOT/"results"
 BOARD_FILES={"keep":"keep_board_setup_v14.json","bloom":"bloom_board_setup_v1.json","whirl":"whirl_board_setup_v1.json","tree":"tree_board_setup_v1.json","funnel":"funnel_board_setup_v1.json","spark":"spark_board_setup_v1.json"}
-PROFILE="hard_normal"
+PROFILES=("hard_normal","hard_rusher","hard_turtle","hard_banker","hard_zone_holder","hard_demolitionist")
 
 def schedule():
     with SCHEDULE.open(encoding="utf-8-sig",newline="") as f: rows=list(csv.DictReader(f))
@@ -27,7 +27,7 @@ def app_module():
 def validate(rows,app):
     missing=[f for f in BOARD_FILES.values() if not (ROOT/f).is_file()]
     if missing: raise RuntimeError("Missing board setup JSON: "+", ".join(missing))
-    if "hard_normal" not in app.HARD_PERSONALITY_LABELS: raise RuntimeError("Hard Tactician is not registered")
+    missing_profiles=[p for p in PROFILES if p not in app.HARD_PERSONALITY_LABELS]\n    if missing_profiles: raise RuntimeError("Missing registered Hard personalities: "+", ".join(missing_profiles))
     total=sum(r["player_count"]*r["games_per_player"] for r in rows)
     if total!=3960: raise RuntimeError(f"Expected 3960 games, got {total}")
     return total
@@ -50,13 +50,13 @@ def play(app,row,seed,index):
     standings=[]
     for rank,p in enumerate(game.standings(),1):
         standings.append({"rank":rank,"player":p.name,"color":p.color,"points":p.points,"energy":p.energy,
-          "kill_track":p.kill_track,"respawn_track":p.respawn_track,"ability_track":p.ability_track,
+          "kill_track":p.kill_track,"respawn_track":p.respawn_track,"ability_track":p.ability_track,"ai_profile":profile_by_color[p.color],
           "score_breakdown":{"red":p.score_by_source.get("red_scoring_space",0),"green":p.score_by_source.get("green_scoring_space",0),
           "blue":p.score_by_source.get("blue_scoring_space",0),"energy":p.score_by_source.get("special_energy",0),
           "kill":p.score_by_source.get("special_kill",0),"respawn":p.score_by_source.get("special_respawn",0),
           "ability":p.score_by_source.get("special_ability",0)}})
     return {"config_id":row["config_id"],"board":row["board"],"player_count":row["player_count"],"seed":seed,
-      "first_player_index":config["first_player_index"],"starting_positions":colors,"ai_profile":PROFILE,
+      "first_player_index":config["first_player_index"],"starting_positions":colors,"ai_profile":"mixed_hard_personalities","profile_by_color":profile_by_color,
       "ai_version":str(app.hard_ai_module.AGENT_VERSION),"status":"complete","winner_color":winner.color if winner else "TIE",
       "rounds_completed":game.round_index,"duration_seconds":elapsed,"standings":standings,"event_count":len(game.events),
       "ai_planning_metrics":list(bridge.planning_metrics)}
@@ -95,7 +95,7 @@ def run_one(app,row,per_seat,resume,start_index=0,game_count=None):
         except Exception as e:
             result={"config_id":row["config_id"],"board":row["board"],"player_count":row["player_count"],
               "seed":seed,"first_player_index":i%row["player_count"],"starting_positions":row["positions"],
-              "ai_profile":PROFILE,"status":"failed","error":f"{type(e).__name__}: {e}"[:2500]}
+              "ai_profile":"mixed_hard_personalities","status":"failed","error":f"{type(e).__name__}: {e}"[:2500]}
             print(f"{row['config_id']} seed {seed} failed: {result['error']}",flush=True)
         part.parent.mkdir(parents=True,exist_ok=True)
         with part.open("a",encoding="utf-8",newline="\n") as f:
@@ -124,7 +124,7 @@ def merge_parts():
     except OSError: pass
 
 def summarize():
-    totals=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0})
+    totals=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0})\n    personalities=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0,"rank":0})
     for path in sorted(OUT.glob("config_*.jsonl")):
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line.strip(): continue
@@ -140,7 +140,7 @@ def summarize():
         w=csv.writer(f);w.writerow(["board","player_count","team_color","games","wins","ties","win_rate_pct","average_points"])
         for (b,n,c),x in sorted(totals.items()):
             w.writerow([b,n,c,x["games"],x["wins"],x["ties"],round(100*x["wins"]/x["games"],2),round(x["points"]/x["games"],3)])
-    return OUT/"position_summary.csv"
+    with (OUT/"personality_summary.csv").open("w",encoding="utf-8",newline="") as f:\n        w=csv.writer(f);w.writerow(["personality","board","player_count","games","wins","ties","win_rate_pct","average_points","average_rank"])\n        for (profile,b,n),x in sorted(personalities.items()):\n            w.writerow([profile,b,n,x["games"],x["wins"],x["ties"],round(100*x["wins"]/x["games"],2),round(x["points"]/x["games"],3),round(x["rank"]/x["games"],3)])\n    return OUT/"position_summary.csv"
 
 def main():
     p=argparse.ArgumentParser()
