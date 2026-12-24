@@ -82,18 +82,18 @@ def write_records(path,records):
         f.flush();os.fsync(f.fileno())
     tmp.replace(path)
 
-def run_one(app,row,per_seat,resume,start_index=0,game_count=None):
+def run_one(app,row,per_seat,resume,start_index=0,game_count=None,seed_offset=0,games_per_config=None):
     OUT.mkdir(parents=True,exist_ok=True)
     consolidated=OUT/f"config_{row['config_id']}.jsonl"
     records=read_records(consolidated) if resume else {}
-    total=row["player_count"]*per_seat
+    total=games_per_config if games_per_config is not None else row["player_count"]*per_seat
     end=total if game_count is None else min(total,start_index+game_count)
     if start_index<0 or start_index>=total or end<=start_index:
         raise ValueError(f"Invalid shard range {start_index}:{end} for {row['config_id']} ({total} games)")
     part=OUT/"parts"/f"part_{row['config_id']}_{start_index}.jsonl"
     if part.exists(): part.unlink()
     for i in range(start_index,end):
-        seed=row["seed_start"]+i
+        seed=row["seed_start"]+seed_offset+i
         if records.get(seed,{}).get("status")=="complete": continue
         try: result=play(app,row,seed,i)
         except Exception as e:
@@ -157,20 +157,22 @@ def summarize():
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--config-id");p.add_argument("--games-per-player",type=int,default=10)
+    p.add_argument("--config-id");p.add_argument("--games-per-player",type=int,default=10);p.add_argument("--games-per-config",type=int);p.add_argument("--seed-offset",type=int,default=0)
     p.add_argument("--start-index",type=int,default=0);p.add_argument("--game-count",type=int)
     p.add_argument("--validate-only",action="store_true");p.add_argument("--summarize-only",action="store_true")
     p.add_argument("--no-resume",action="store_true")
     a=p.parse_args()
     if a.summarize_only: merge_parts(); print(summarize());return
-    if not 1<=a.games_per_player<=10:p.error("--games-per-player must be 1..10")
+    if a.games_per_config is None and not 1<=a.games_per_player<=10:p.error("--games-per-player must be 1..10")
+    if a.games_per_config is not None and a.games_per_config<1:p.error("--games-per-config must be >= 1")
+    if a.seed_offset<0:p.error("--seed-offset must be >= 0")
     rows=schedule();app=app_module();print(f"Validated {len(rows)} configurations / {validate(rows,app)} full-schedule games")
     if a.validate_only:return
     selected=[r for r in rows if not a.config_id or r["config_id"]==a.config_id]
     if not selected:p.error("Unknown configuration ID")
     # Benchmark records are kept in Git, not inserted into production Supabase history.
     app.save_configured_log=lambda *args,**kwargs:None
-    for r in selected: print("Saved",run_one(app,r,a.games_per_player,not a.no_resume,a.start_index,a.game_count))
+    for r in selected: print("Saved",run_one(app,r,a.games_per_player,not a.no_resume,a.start_index,a.game_count,a.seed_offset,a.games_per_config))
     print("Summary:",summarize())
 
 if __name__=="__main__":main()
