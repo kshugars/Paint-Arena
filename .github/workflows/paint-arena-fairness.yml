@@ -13,19 +13,23 @@ on:
       - 'spark_board_setup_v1.json'
   workflow_dispatch:
     inputs:
-      games_per_player:
-        description: "Games per occupied starting position (1 for a small test; 10 for full schedule)"
+      target_games_per_config:
+        description: "Target total number of completed games for every configuration"
         required: true
-        default: "1"
-        type: choice
-        options: ["1", "2", "5", "10"]
+        default: "100"
+        type: number
+      seed_offset:
+        description: "Fresh seed offset; use a new offset for a separate independent batch"
+        required: true
+        default: "1000000"
+        type: string
       config_id:
         description: "Optional single configuration ID (blank runs all 126)"
         required: false
         default: ""
         type: string
       resume:
-        description: "Skip already completed games stored in fairness-results"
+        description: "Skip already completed games with matching fresh seeds"
         required: true
         default: true
         type: boolean
@@ -39,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      has_work: ${{ steps.matrix.outputs.has_work }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,25 +55,52 @@ jobs:
       - id: matrix
         env:
           CONFIG_ID: ${{ inputs.config_id || '' }}
-          PER_SEAT: ${{ inputs.games_per_player || '1' }}
+          TARGET: ${{ inputs.target_games_per_config || '100' }}
+          SEED_OFFSET: ${{ inputs.seed_offset || '1000000' }}
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import csv,json,os
           with open("paint_arena_fairness_simulation_schedule_revised.csv",newline="",encoding="utf-8-sig") as f:
               rows=list(csv.DictReader(f))
           wanted=os.environ.get("CONFIG_ID","").strip()
+          target=int(os.environ["TARGET"])
+          seed_offset=int(os.environ["SEED_OFFSET"])
+          if target < 1: raise SystemExit("Target games per configuration must be positive")
+          if seed_offset < 0: raise SystemExit("Seed offset must be nonnegative")
           if wanted and wanted not in {r["config_id"] for r in rows}:
               raise SystemExit("Unknown config ID: "+wanted)
           matrix=[]
           for row in rows:
               if wanted and row["config_id"] != wanted: continue
-              total=int(row["player_count"])*int(os.environ["PER_SEAT"])
-              for start in range(0,total,20):
-                  matrix.append({"config_id":row["config_id"],"start_index":start,"game_count":min(20,total-start)})
+              completed=set()
+              path="results/config_"+row["config_id"]+".jsonl"
+              if os.path.isfile(path):
+                  with open(path,encoding="utf-8") as f:
+                      for line in f:
+                          if not line.strip(): continue
+                          item=json.loads(line)
+                          if item.get("status")=="complete":
+                              completed.add(int(item["seed"]))
+              pending=[i for i in range(target) if int(row["seed_start"])+seed_offset+i not in completed]
+              start=None
+              run=[]
+              for idx in pending:
+                  if start is None or idx != run[-1]+1 or len(run)>=50:
+                      if run:
+                          matrix.append({"config_id":row["config_id"],"start_index":start,"game_count":len(run)})
+                      start=idx
+                      run=[idx]
+                  else:
+                      run.append(idx)
+              if run:
+                  matrix.append({"config_id":row["config_id"],"start_index":start,"game_count":len(run)})
+          if len(matrix)>256:
+              raise SystemExit(f"Matrix has {len(matrix)} jobs; reduce target or split the run (GitHub matrix limit is 256)")
           print("matrix="+json.dumps(matrix))
+          print("has_work="+("true" if matrix else "false"))
           PY
   simulate:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && needs.prepare.outputs.has_work == 'true' }}
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 360
@@ -86,10 +118,11 @@ jobs:
           python-version: "3.12"
       - name: Run configuration
         env:
-          COUNT: ${{ inputs.games_per_player }}
+          TARGET: ${{ inputs.target_games_per_config }}
+          SEED_OFFSET: ${{ inputs.seed_offset }}
           RESUME: ${{ inputs.resume }}
         run: |
-          args=(--config-id "${{ matrix.config_id }}" --games-per-player "$COUNT" --start-index "${{ matrix.start_index }}" --game-count "${{ matrix.game_count }}")
+          args=(--config-id "${{ matrix.config_id }}" --games-per-config "$TARGET" --seed-offset "$SEED_OFFSET" --start-index "${{ matrix.start_index }}" --game-count "${{ matrix.game_count }}")
           if [[ "$RESUME" != "true" ]]; then args+=(--no-resume); fi
           python scripts/run_fairness_simulations.py "${args[@]}"
       - name: Upload configuration results
