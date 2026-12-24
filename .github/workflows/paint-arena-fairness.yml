@@ -73,15 +73,21 @@ jobs:
           for row in rows:
               if wanted and row["config_id"] != wanted: continue
               completed=set()
+              fresh_completed=set()
               path="results/config_"+row["config_id"]+".jsonl"
+              fresh_start=int(row["seed_start"])+seed_offset
               if os.path.isfile(path):
                   with open(path,encoding="utf-8") as f:
                       for line in f:
                           if not line.strip(): continue
                           item=json.loads(line)
                           if item.get("status")=="complete":
-                              completed.add(int(item["seed"]))
-              pending=[i for i in range(target) if int(row["seed_start"])+seed_offset+i not in completed]
+                              seed=int(item["seed"])
+                              completed.add(seed)
+                              if fresh_start <= seed < fresh_start+target:
+                                  fresh_completed.add(seed-fresh_start)
+              needed=max(0,target-len(completed))
+              pending=[i for i in range(target) if i not in fresh_completed][:needed]
               start=None
               run=[]
               for idx in pending:
