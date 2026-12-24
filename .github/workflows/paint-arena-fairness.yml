@@ -16,7 +16,7 @@ on:
       target_games_per_config:
         description: "Target total number of completed games for every configuration"
         required: true
-        default: "100"
+        default: 100
         type: number
       seed_offset:
         description: "Fresh seed offset; use a new offset for a separate independent batch"
