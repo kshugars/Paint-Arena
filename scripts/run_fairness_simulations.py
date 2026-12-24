@@ -130,6 +130,7 @@ def merge_parts():
 def summarize():
     OUT.mkdir(parents=True,exist_ok=True)
     totals=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0})
+    configurations=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0})
     personalities=defaultdict(lambda:{"games":0,"wins":0,"ties":0,"points":0,"rank":0})
     for path in sorted(OUT.glob("config_*.jsonl")):
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -141,6 +142,11 @@ def summarize():
                 x["games"]+=1;x["points"]+=p["points"]
                 if g["winner_color"]==p["color"]:x["wins"]+=1
                 elif g["winner_color"]=="TIE":x["ties"]+=1
+                key=(g["config_id"],g["board"],g["player_count"],"|".join(g["starting_positions"]),p["color"])
+                z=configurations[key]
+                z["games"]+=1;z["points"]+=p["points"]
+                if g["winner_color"]==p["color"]:z["wins"]+=1
+                elif g["winner_color"]=="TIE":z["ties"]+=1
                 q=personalities[(p["ai_profile"],g["board"],g["player_count"])]
                 q["games"]+=1;q["points"]+=p["points"];q["rank"]+=p["rank"]
                 if g["winner_color"]==p["color"]:q["wins"]+=1
@@ -149,6 +155,10 @@ def summarize():
         w=csv.writer(f);w.writerow(["board","player_count","team_color","games","wins","ties","win_rate_pct","average_points"])
         for (b,n,c),x in sorted(totals.items()):
             w.writerow([b,n,c,x["games"],x["wins"],x["ties"],round(100*x["wins"]/x["games"],2),round(x["points"]/x["games"],3)])
+    with (OUT/"configuration_summary.csv").open("w",encoding="utf-8",newline="") as f:
+        w=csv.writer(f);w.writerow(["config_id","board","player_count","starting_positions","position_color","games","wins","ties","win_rate_pct","average_points"])
+        for (config_id,b,n,positions,color),x in sorted(configurations.items()):
+            w.writerow([config_id,b,n,positions,color,x["games"],x["wins"],x["ties"],round(100*x["wins"]/x["games"],2),round(x["points"]/x["games"],3)])
     with (OUT/"personality_summary.csv").open("w",encoding="utf-8",newline="") as f:
         w=csv.writer(f);w.writerow(["personality","board","player_count","games","wins","ties","win_rate_pct","average_points","average_rank"])
         for (profile,b,n),x in sorted(personalities.items()):
