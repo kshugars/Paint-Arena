@@ -159,7 +159,7 @@ class _Position:
         self.stable_order = tuple(sorted(range(ctx.np), key=lambda i: self.player_keys[i]))
         self.rnd = game.round_index + 1
         self.state = C.state_from_game(game, ctx)
-        self.first_next = (game.first_player_index + 1) % ctx.np
+        self.first_next = game.players.index(game.bidding_order()[1])
         self.bid_cards = [[C.CARD_ID[c.upper()] for c in game.bid_cards.get(p.name, [])]
                           for p in game.players]
         self.tables = {}
@@ -581,9 +581,12 @@ class HardAgent:
                 order[slot.number - 1] = p
                 placed.add(p)
         rest = [p for p in range(n) if p not in placed]
-        # fill free seats in bidding order
-        start = game.first_player_index
-        rest.sort(key=lambda p: (p - start) % n)
+        # Fill free slots using the engine's bidding order. In normal games this
+        # is the first-player rotation; diagnostic runs can supply a stable
+        # physical order without changing the Hard AI's slot prediction.
+        priority = {game.players.index(candidate): rank
+                    for rank, candidate in enumerate(game.bidding_order())}
+        rest.sort(key=lambda p: priority[p])
         for i in range(n):
             if order[i] is None:
                 order[i] = rest.pop(0)
