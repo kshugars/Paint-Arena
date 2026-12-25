@@ -42,6 +42,41 @@ def main():
         raise RuntimeError("Missing Hard profiles: " + ", ".join(missing))
     app.save_configured_log = lambda *args, **kwargs: None
 
+    # Keep the physical clockwise bidding/initiative order identical across
+    # all six permutations. The list order still changes, but it no longer
+    # changes the game's actual priority sequence.
+    import paint_arena_engine_v19 as engine
+    game_class = engine.PaintArenaGame
+    if not getattr(game_class, "_whirl_stable_order_patch", False):
+        original_init = game_class.__init__
+        original_cleanup = game_class.score_and_cleanup
+
+        def init_with_stable_order(self, *args, **kwargs):
+            original_init(self, *args, **kwargs)
+            self._whirl_priority_colors = tuple(colors)
+            self._whirl_first_color = self.players[self.first_player_index].color
+
+        def stable_bidding_order(self):
+            by_color = {player.color: player for player in self.players}
+            start = self._whirl_priority_colors.index(self._whirl_first_color)
+            order = self._whirl_priority_colors
+            return [by_color[color] for color in order[start:] + order[:start]]
+
+        def cleanup_with_stable_order(self):
+            original_first = self._whirl_first_color
+            original_cleanup(self)
+            next_index = (self._whirl_priority_colors.index(original_first) + 1) % len(self._whirl_priority_colors)
+            self._whirl_first_color = self._whirl_priority_colors[next_index]
+            self.first_player_index = next(
+                i for i, player in enumerate(self.players)
+                if player.color == self._whirl_first_color
+            )
+
+        game_class.__init__ = init_with_stable_order
+        game_class.bidding_order = stable_bidding_order
+        game_class.score_and_cleanup = cleanup_with_stable_order
+        game_class._whirl_stable_order_patch = True
+
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"part_{a.config_id}_{a.permutation_index}.jsonl"
     with path.open("w", encoding="utf-8") as f:
