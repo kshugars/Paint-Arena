@@ -11,6 +11,7 @@ on:
       - 'scripts/run_whirl_seat_order_test.py'
       - 'scripts/summarize_whirl_seat_order_test.py'
       - 'tests/test_hard_ai_order_invariance.py'
+      - 'paint_arena_fairness_simulation_schedule_revised.csv'
   push:
     branches: [whirl-seat-order-fix]
     paths:
@@ -42,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -112,5 +113,5 @@ jobs:
           git add results/whirl_seat_order_parts results/whirl_seat_order_test
           if git diff --cached --quiet; then echo "No result changes"; else
             git commit -m "Save paired Whirl seat-order diagnostic results"
-            git push origin "HEAD:${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
           fi
