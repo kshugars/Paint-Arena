@@ -22,6 +22,7 @@ on:
       - 'scripts/run_whirl_seat_order_test.py'
       - 'scripts/summarize_whirl_seat_order_test.py'
       - 'tests/test_hard_ai_order_invariance.py'
+      - 'paint_arena_fairness_simulation_schedule_revised.csv'
   workflow_dispatch:
     inputs:
       games_per_permutation:
@@ -50,7 +51,7 @@ jobs:
       - name: Compile changed Python modules
         run: |
           python -m py_compile paint_arena_hard_ai.py paint_arena_hard_brain.py paint_arena_hard_core.py scripts/run_whirl_seat_order_test.py scripts/summarize_whirl_seat_order_test.py tests/test_hard_ai_order_invariance.py
-          python -m unittest tests.test_hard_ai_order_invariance
+          python -m unittest discover -s tests -p 'test_hard_ai_order_invariance.py'
 
   simulate:
     needs: validate
@@ -65,7 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -92,7 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: true
       - uses: actions/setup-python@v5
         with:
