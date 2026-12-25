@@ -1,4 +1,4 @@
-name: Whirl seat-order diagnostic
+name: Whirl factorial fairness diagnostic
 
 on:
   pull_request:
@@ -15,16 +15,16 @@ on:
   workflow_dispatch:
     inputs:
       games_per_permutation:
-        description: "Paired seed blocks per configuration (21 balances first player exactly)"
+        description: "Fixed at 360 for complete crossing of 120 profile assignments and 3 first players"
         required: true
-        default: "21"
+        default: "360"
         type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: whirl-seat-order-diagnostic
+  group: whirl-factorial-diagnostic
   cancel-in-progress: true
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile changed Python modules
+      - name: Compile and test
         run: |
           python -m py_compile paint_arena_hard_ai.py paint_arena_hard_brain.py paint_arena_hard_core.py scripts/run_whirl_seat_order_test.py scripts/summarize_whirl_seat_order_test.py tests/test_hard_ai_order_invariance.py
           python -m unittest discover -s tests -p 'test_hard_ai_order_invariance.py'
@@ -59,9 +59,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run paired permutation block
+      - name: Run fully crossed seed block
         env:
-          GAMES: ${{ inputs.games_per_permutation || '21' }}
+          GAMES: ${{ inputs.games_per_permutation || '360' }}
         run: |
           python scripts/run_whirl_seat_order_test.py \
             --config-id "${{ matrix.config_id }}" \
@@ -70,8 +70,8 @@ jobs:
       - name: Upload result part
         uses: actions/upload-artifact@v4
         with:
-          name: whirl-${{ matrix.config_id }}-${{ matrix.permutation_index }}
-          path: results/whirl_seat_order_parts/part_${{ matrix.config_id }}_${{ matrix.permutation_index }}.jsonl
+          name: whirl-factorial-${{ matrix.config_id }}-${{ matrix.permutation_index }}
+          path: results/whirl_factorial_parts/part_${{ matrix.config_id }}_${{ matrix.permutation_index }}.jsonl
           if-no-files-found: error
           retention-days: 30
 
@@ -90,18 +90,18 @@ jobs:
       - name: Download completed parts
         uses: actions/download-artifact@v4
         with:
-          pattern: whirl-*
-          path: results/whirl_seat_order_parts
+          pattern: whirl-factorial-*
+          path: results/whirl_factorial_parts
           merge-multiple: true
           continue-on-error: true
       - name: Summarize results
         run: python scripts/summarize_whirl_seat_order_test.py
-      - name: Save results on this test branch
+      - name: Save results on diagnostic branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/whirl_seat_order_parts results/whirl_seat_order_test
+          git add results/whirl_factorial_parts results/whirl_factorial_test
           if git diff --cached --quiet; then echo "No result changes"; else
-            git commit -m "Save paired Whirl seat-order diagnostic results"
+            git commit -m "Save fully crossed Whirl factorial diagnostic"
             git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
           fi
