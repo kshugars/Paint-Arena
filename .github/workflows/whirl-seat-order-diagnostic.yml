@@ -1,6 +1,16 @@
 name: Whirl seat-order diagnostic
 
 on:
+  push:
+    branches: [whirl-seat-order-fix]
+    paths:
+      - '.github/workflows/whirl-seat-order-diagnostic.yml'
+      - 'paint_arena_hard_ai.py'
+      - 'paint_arena_hard_brain.py'
+      - 'paint_arena_hard_core.py'
+      - 'scripts/run_whirl_seat_order_test.py'
+      - 'scripts/summarize_whirl_seat_order_test.py'
+      - 'tests/test_hard_ai_order_invariance.py'
   workflow_dispatch:
     inputs:
       games_per_permutation:
@@ -28,7 +38,8 @@ jobs:
           python-version: "3.12"
       - name: Compile changed Python modules
         run: |
-          python -m py_compile paint_arena_hard_ai.py paint_arena_hard_brain.py paint_arena_hard_core.py scripts/run_whirl_seat_order_test.py scripts/summarize_whirl_seat_order_test.py
+          python -m py_compile paint_arena_hard_ai.py paint_arena_hard_brain.py paint_arena_hard_core.py scripts/run_whirl_seat_order_test.py scripts/summarize_whirl_seat_order_test.py tests/test_hard_ai_order_invariance.py
+          python -m unittest tests.test_hard_ai_order_invariance
 
   simulate:
     needs: validate
@@ -48,11 +59,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run paired permutation block
+        env:
+          GAMES: ${{ inputs.games_per_permutation || '21' }}
         run: |
           python scripts/run_whirl_seat_order_test.py \
             --config-id "${{ matrix.config_id }}" \
             --permutation-index "${{ matrix.permutation_index }}" \
-            --games "${{ inputs.games_per_permutation }}"
+            --games "$GAMES"
       - name: Upload result part
         uses: actions/upload-artifact@v4
         with:
