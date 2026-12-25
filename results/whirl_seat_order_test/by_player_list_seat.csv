@@ -1,0 +1,7 @@
+config_id,player_list_index,games,wins,win_rate_pct,average_points
+WHIRL-3P-01,0,126,43,34.13,64.5
+WHIRL-3P-01,1,126,42,33.33,63.02
+WHIRL-3P-01,2,126,41,32.54,60.88
+WHIRL-3P-02,0,126,46,36.51,70.21
+WHIRL-3P-02,1,126,38,30.16,68.86
+WHIRL-3P-02,2,126,42,33.33,67.89

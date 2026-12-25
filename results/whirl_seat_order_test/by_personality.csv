@@ -1,0 +1,13 @@
+config_id,personality,games,wins,win_rate_pct,average_points
+WHIRL-3P-01,hard_banker,66,28,42.42,68.33
+WHIRL-3P-01,hard_demolitionist,54,16,29.63,61.56
+WHIRL-3P-01,hard_normal,60,25,41.67,62.43
+WHIRL-3P-01,hard_rusher,66,20,30.3,60.61
+WHIRL-3P-01,hard_turtle,72,23,31.94,62.47
+WHIRL-3P-01,hard_zone_holder,60,14,23.33,61.0
+WHIRL-3P-02,hard_banker,66,22,33.33,71.7
+WHIRL-3P-02,hard_demolitionist,54,19,35.19,67.46
+WHIRL-3P-02,hard_normal,60,21,35.0,68.28
+WHIRL-3P-02,hard_rusher,66,27,40.91,69.73
+WHIRL-3P-02,hard_turtle,72,21,29.17,66.35
+WHIRL-3P-02,hard_zone_holder,60,16,26.67,70.43

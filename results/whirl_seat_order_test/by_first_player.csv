@@ -1,0 +1,7 @@
+config_id,first_player_color,games_as_first,wins_as_first,win_rate_when_first_pct
+WHIRL-3P-01,green,42,21,50.0
+WHIRL-3P-01,orange,42,16,38.1
+WHIRL-3P-01,red,42,16,38.1
+WHIRL-3P-02,blue,42,14,33.33
+WHIRL-3P-02,white,42,13,30.95
+WHIRL-3P-02,yellow,42,16,38.1
