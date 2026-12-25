@@ -12,17 +12,6 @@ on:
       - 'scripts/summarize_whirl_seat_order_test.py'
       - 'tests/test_hard_ai_order_invariance.py'
       - 'paint_arena_fairness_simulation_schedule_revised.csv'
-  push:
-    branches: [whirl-seat-order-fix]
-    paths:
-      - '.github/workflows/whirl-seat-order-diagnostic.yml'
-      - 'paint_arena_hard_ai.py'
-      - 'paint_arena_hard_brain.py'
-      - 'paint_arena_hard_core.py'
-      - 'scripts/run_whirl_seat_order_test.py'
-      - 'scripts/summarize_whirl_seat_order_test.py'
-      - 'tests/test_hard_ai_order_invariance.py'
-      - 'paint_arena_fairness_simulation_schedule_revised.csv'
   workflow_dispatch:
     inputs:
       games_per_permutation:
