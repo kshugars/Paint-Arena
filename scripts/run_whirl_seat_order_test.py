@@ -1,39 +1,34 @@
 #!/usr/bin/env python3
-"""Controlled Whirl 3-player seat-order test.
-
-Runs one of the two rotationally equivalent 3-player setups with a selected
-player-list permutation. Paired runs use identical seeds; profiles stay tied
-to colors, while player-list order and first-player color are balanced.
-"""
+"""Fully crossed Whirl 3-player diagnostic for seat, initiative, and AI profile effects."""
 from __future__ import annotations
 import argparse, csv, itertools, json, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEDULE = ROOT / "paint_arena_fairness_simulation_schedule_revised.csv"
-OUT = ROOT / "results" / "whirl_seat_order_parts"
+OUT = ROOT / "results" / "whirl_factorial_parts"
 PROFILES = ("hard_normal", "hard_rusher", "hard_turtle", "hard_banker", "hard_zone_holder", "hard_demolitionist")
+PROFILE_ASSIGNMENTS = tuple(itertools.permutations(PROFILES, 3))
 CONFIG_IDS = ("WHIRL-3P-01", "WHIRL-3P-02")
-SEED_BASE = 202699000000
+SEED_BASE = 202700000000
+GAMES_REQUIRED = len(PROFILE_ASSIGNMENTS) * 3  # every ordered profile triple crossed with every first player
 
 def load_rows():
     with SCHEDULE.open(encoding="utf-8-sig", newline="") as f:
-        rows = {r["config_id"]: r for r in csv.DictReader(f)}
-    return rows
+        return {r["config_id"]: r for r in csv.DictReader(f)}
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--config-id", required=True, choices=CONFIG_IDS)
     p.add_argument("--permutation-index", type=int, required=True, choices=range(6))
-    p.add_argument("--games", type=int, default=21)
+    p.add_argument("--games", type=int, default=GAMES_REQUIRED)
     a = p.parse_args()
-    if a.games < 1:
-        p.error("--games must be positive")
-    rows = load_rows()
-    row = rows[a.config_id]
+    if a.games != GAMES_REQUIRED:
+        p.error(f"Use exactly {GAMES_REQUIRED} seed blocks for the fully crossed design")
+    row = load_rows()[a.config_id]
     colors = json.loads(row["starting_positions_json"])
     permutations = list(itertools.permutations(colors))
-    order = list(permutations[a.permutation_index])
+    player_order = list(permutations[a.permutation_index])
 
     sys.path.insert(0, str(ROOT))
     import paint_arena_web_ui_v1 as app
@@ -42,9 +37,7 @@ def main():
         raise RuntimeError("Missing Hard profiles: " + ", ".join(missing))
     app.save_configured_log = lambda *args, **kwargs: None
 
-    # Keep the physical clockwise bidding/initiative order identical across
-    # all six permutations. The list order still changes, but it no longer
-    # changes the game's actual priority sequence.
+    # Keep physical bidding/initiative order fixed across all six list permutations.
     import paint_arena_engine_v19 as engine
     game_class = engine.PaintArenaGame
     if not getattr(game_class, "_whirl_stable_order_patch", False):
@@ -59,18 +52,15 @@ def main():
         def stable_bidding_order(self):
             by_color = {player.color: player for player in self.players}
             start = self._whirl_priority_colors.index(self._whirl_first_color)
-            order = self._whirl_priority_colors
-            return [by_color[color] for color in order[start:] + order[:start]]
+            cycle = self._whirl_priority_colors
+            return [by_color[color] for color in cycle[start:] + cycle[:start]]
 
         def cleanup_with_stable_order(self):
-            original_first = self._whirl_first_color
             original_cleanup(self)
-            next_index = (self._whirl_priority_colors.index(original_first) + 1) % len(self._whirl_priority_colors)
+            next_index = (self._whirl_priority_colors.index(self._whirl_first_color) + 1) % len(self._whirl_priority_colors)
             self._whirl_first_color = self._whirl_priority_colors[next_index]
-            self.first_player_index = next(
-                i for i, player in enumerate(self.players)
-                if player.color == self._whirl_first_color
-            )
+            self.first_player_index = next(i for i, player in enumerate(self.players)
+                                           if player.color == self._whirl_first_color)
 
         game_class.__init__ = init_with_stable_order
         game_class.bidding_order = stable_bidding_order
@@ -82,23 +72,18 @@ def main():
     with path.open("w", encoding="utf-8") as f:
         for i in range(a.games):
             seed = SEED_BASE + i
-            # Stable profile assignment per physical color and seed, identical
-            # across all six player-list permutations for this configuration.
-            profile_by_color = {
-                color: PROFILES[(i + sorted(colors).index(color)) % len(PROFILES)]
-                for color in colors
-            }
-            # Keep the same first-player color for all six permutations of a
-            # seed. With 21 seed blocks, each color is first in exactly seven
-            # blocks, so priority is both paired and exactly balanced.
+            # Cross all 120 ordered assignments of three distinct profiles from
+            # six, with each of the three starting colors first exactly once.
+            assignment = PROFILE_ASSIGNMENTS[i // 3]
+            profile_by_color = dict(zip(colors, assignment))
             first_color = colors[i % 3]
-            first_index = order.index(first_color)
+            first_index = player_order.index(first_color)
             config = {
                 "board": "whirl",
                 "players": [
                     {"color": c, "control": "ai", "difficulty": "hard",
                      "profile": profile_by_color[c]}
-                    for c in order
+                    for c in player_order
                 ],
                 "first_player_index": first_index,
                 "faster_movement": False,
@@ -112,7 +97,7 @@ def main():
             bridge.seed = seed
             bridge.config = config
             bridge.auto_execute = True
-            bridge.stage = "WHIRL_SEAT_ORDER_TEST"
+            bridge.stage = "WHIRL_FACTORIAL_TEST"
             started = time.perf_counter()
             app.game_worker(config, seed, 1, bridge)
             elapsed = round(time.perf_counter() - started, 4)
@@ -121,18 +106,16 @@ def main():
                 raise RuntimeError(f"{a.config_id} seed {seed}: {bridge.error}")
             if game is None or not game.game_over:
                 raise RuntimeError(f"{a.config_id} seed {seed}: game did not complete (stage={bridge.stage})")
-            standings = []
-            for rank, player in enumerate(game.standings(), 1):
-                standings.append({
-                    "rank": rank, "color": player.color, "points": player.points,
-                    "ai_profile": profile_by_color[player.color],
-                })
+            standings = [
+                {"rank": rank, "color": player.color, "points": player.points,
+                 "ai_profile": profile_by_color[player.color]}
+                for rank, player in enumerate(game.standings(), 1)
+            ]
             result = {
                 "config_id": a.config_id, "board": "whirl", "seed": seed,
                 "permutation_index": a.permutation_index,
-                "player_list_order": order, "first_player_index": first_index,
-                "first_player_color": first_color,
-                "profile_by_color": profile_by_color,
+                "player_list_order": player_order, "first_player_index": first_index,
+                "first_player_color": first_color, "profile_by_color": profile_by_color,
                 "winner_color": game.winner().color if game.winner() else "TIE",
                 "rounds_completed": game.round_index, "duration_seconds": elapsed,
                 "standings": standings, "status": "complete",
