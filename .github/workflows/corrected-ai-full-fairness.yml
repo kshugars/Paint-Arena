@@ -119,4 +119,35 @@ jobs:
           else
             git commit -m "Save corrected Hard AI fairness simulation results"
             git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Verify every scheduled game completed
+        run: |
+          python - <<'PY'
+          import csv, json, pathlib
+          root = pathlib.Path("results/corrected_ai_fairness")
+          with open("paint_arena_fairness_simulation_schedule_revised.csv", newline="", encoding="utf-8-sig") as f:
+              schedule = list(csv.DictReader(f))
+          missing, incomplete, failed = [], [], []
+          complete_total = 0
+          for row in schedule:
+              expected = 120 if int(row["player_count"]) >= 4 else 100
+              path = root / f"config_{row['config_id']}.jsonl"
+              if not path.exists():
+                  missing.append(row["config_id"])
+                  continue
+              records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+              complete = sum(x.get("status") == "complete" for x in records)
+              bad = sum(x.get("status") != "complete" for x in records)
+              complete_total += complete
+              if len(records) != expected or complete != expected:
+                  incomplete.append(f"{row['config_id']}: {complete}/{expected} complete ({len(records)} records)")
+              if bad:
+                  failed.append(f"{row['config_id']}: {bad} failed")
+          print(f"Completed games: {complete_total}/13560")
+          if missing or incomplete or failed:
+              print("Missing:", missing)
+              print("Incomplete:", incomplete)
+              print("Failed:", failed)
+              raise SystemExit("Fairness run is incomplete; inspect saved partial results.")
+          print("All 126 configurations and all 13,560 games completed.")
+          PY
           fi
