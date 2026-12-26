@@ -24,13 +24,13 @@ def app_module():
     import paint_arena_web_ui_v1 as app
     return app
 
-def validate(rows,app):
+def validate(rows,app,games_per_config=None):
     missing=[f for f in BOARD_FILES.values() if not (ROOT/f).is_file()]
     if missing: raise RuntimeError("Missing board setup JSON: "+", ".join(missing))
     missing_profiles=[p for p in PROFILES if p not in app.HARD_PERSONALITY_LABELS]
     if missing_profiles: raise RuntimeError("Missing registered Hard personalities: "+", ".join(missing_profiles))
-    total=sum(r["player_count"]*r["games_per_player"] for r in rows)
-    if total!=3960: raise RuntimeError(f"Expected 3960 games, got {total}")
+    total=sum(games_per_config if games_per_config is not None else r["player_count"]*r["games_per_player"] for r in rows)
+    if games_per_config is None and total!=3960: raise RuntimeError(f"Expected 3960 baseline games, got {total}")
     return total
 
 def play(app,row,seed,index):
@@ -168,15 +168,19 @@ def summarize():
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--config-id");p.add_argument("--games-per-player",type=int,default=10);p.add_argument("--games-per-config",type=int);p.add_argument("--seed-offset",type=int,default=0)
+    p.add_argument("--output-dir",default="results",help="Result directory, relative to repository root unless absolute")
     p.add_argument("--start-index",type=int,default=0);p.add_argument("--game-count",type=int)
     p.add_argument("--validate-only",action="store_true");p.add_argument("--summarize-only",action="store_true")
     p.add_argument("--no-resume",action="store_true")
     a=p.parse_args()
+    global OUT
+    output=Path(a.output_dir)
+    OUT=output if output.is_absolute() else ROOT/output
     if a.summarize_only: merge_parts(); print(summarize());return
     if a.games_per_config is None and not 1<=a.games_per_player<=10:p.error("--games-per-player must be 1..10")
     if a.games_per_config is not None and a.games_per_config<1:p.error("--games-per-config must be >= 1")
     if a.seed_offset<0:p.error("--seed-offset must be >= 0")
-    rows=schedule();app=app_module();print(f"Validated {len(rows)} configurations / {validate(rows,app)} full-schedule games")
+    rows=schedule();app=app_module();print(f"Validated {len(rows)} configurations / {validate(rows,app,a.games_per_config)} games at requested run size")
     if a.validate_only:return
     selected=[r for r in rows if not a.config_id or r["config_id"]==a.config_id]
     if not selected:p.error("Unknown configuration ID")
