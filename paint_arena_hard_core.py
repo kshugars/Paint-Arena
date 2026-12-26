@@ -214,6 +214,11 @@ class Ctx:
         self.owner = [u // units_per_player for u in range(self.nu)]
         self.units = [tuple(range(p * units_per_player, (p + 1) * units_per_player))
                       for p in range(self.np)]
+        self.player_keys = tuple(str(color).casefold() for color in self.colors)
+        self.unit_keys = tuple(
+            (self.player_keys[u // units_per_player], u % units_per_player + 1)
+            for u in range(self.nu)
+        )
         self.enemies = [tuple(u for u in range(self.nu) if self.owner[u] != p)
                         for p in range(self.np)]
         # sched[round 1..8] = (green, blue, red) points; zeros beyond the game.

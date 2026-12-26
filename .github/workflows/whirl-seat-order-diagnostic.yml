@@ -1,0 +1,107 @@
+name: Whirl factorial fairness diagnostic
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/whirl-seat-order-diagnostic.yml'
+      - 'paint_arena_hard_ai.py'
+      - 'paint_arena_hard_brain.py'
+      - 'paint_arena_hard_core.py'
+      - 'scripts/run_whirl_seat_order_test.py'
+      - 'scripts/summarize_whirl_seat_order_test.py'
+      - 'tests/test_hard_ai_order_invariance.py'
+      - 'paint_arena_fairness_simulation_schedule_revised.csv'
+  workflow_dispatch:
+    inputs:
+      games_per_permutation:
+        description: "Fixed at 360 for complete crossing of 120 profile assignments and 3 first players"
+        required: true
+        default: "360"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: whirl-factorial-diagnostic
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and test
+        run: |
+          python -m py_compile paint_arena_hard_ai.py paint_arena_hard_brain.py paint_arena_hard_core.py scripts/run_whirl_seat_order_test.py scripts/summarize_whirl_seat_order_test.py tests/test_hard_ai_order_invariance.py
+          python -m unittest discover -s tests -p 'test_hard_ai_order_invariance.py'
+
+  simulate:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        config_id: [WHIRL-3P-01, WHIRL-3P-02]
+        permutation_index: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run fully crossed seed block
+        env:
+          GAMES: ${{ inputs.games_per_permutation || '360' }}
+        run: |
+          python scripts/run_whirl_seat_order_test.py \
+            --config-id "${{ matrix.config_id }}" \
+            --permutation-index "${{ matrix.permutation_index }}" \
+            --games "$GAMES"
+      - name: Upload result part
+        uses: actions/upload-artifact@v4
+        with:
+          name: whirl-factorial-${{ matrix.config_id }}-${{ matrix.permutation_index }}
+          path: results/whirl_factorial_parts/part_${{ matrix.config_id }}_${{ matrix.permutation_index }}.jsonl
+          if-no-files-found: error
+          retention-days: 30
+
+  summarize:
+    if: ${{ always() && needs.validate.result == 'success' }}
+    needs: [validate, simulate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download completed parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: whirl-factorial-*
+          path: results/whirl_factorial_parts
+          merge-multiple: true
+          continue-on-error: true
+      - name: Summarize results
+        run: python scripts/summarize_whirl_seat_order_test.py
+      - name: Save results on diagnostic branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/whirl_factorial_parts results/whirl_factorial_test
+          if git diff --cached --quiet; then echo "No result changes"; else
+            git commit -m "Save fully crossed Whirl factorial diagnostic"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
+          fi

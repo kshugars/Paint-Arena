@@ -420,7 +420,9 @@ def ranked_targets(ctx, s, info, u, rate, excluded=-1):
     weights = info.policies[ctx.owner[u]]
     out = [(p * victim_value(ctx, s, info, t, weights), p, t)
            for p, t in C.shot_targets(ctx, s, u, rate, excluded)]
-    out.sort(key=lambda x: (-x[0], -x[1], x[2]))
+    # Unit indices are assigned in player-list order; use owner identity and
+    # unit number to make exact-value ties independent of that implementation detail.
+    out.sort(key=lambda x: (-x[0], -x[1], ctx.unit_keys[x[2]]))
     return out
 
 

@@ -78,6 +78,64 @@ def _seed(*parts):
     return zlib.crc32(repr(parts).encode())
 
 
+def _stable_player_key(player):
+    """Identity for deterministic AI behavior; never depends on player-list index."""
+    return str(getattr(player, "color", None) or player.name).strip().casefold()
+
+
+def _stable_game_signature(game):
+    """Canonical public game state, ordered by player identity rather than list position."""
+    rows = []
+    for player in sorted(game.players, key=_stable_player_key):
+        units = []
+        ready = getattr(player, "respawn_ready", ())
+        for unit in sorted(player.units, key=lambda item: item.number):
+            position = unit.position
+            if position is None:
+                position_key = None
+            else:
+                try:
+                    position_key = tuple(position)
+                except TypeError:
+                    position_key = (getattr(position, "q", None),
+                                    getattr(position, "r", None))
+            units.append((int(unit.number), bool(unit.alive), position_key,
+                          str(getattr(unit, "ability", None)), unit in ready))
+        rows.append((
+            _stable_player_key(player),
+            int(player.energy), int(player.kill_track), int(player.respawn_track),
+            int(player.ability_track), int(player.points), tuple(units),
+            tuple(sorted(str(card) for card in game.bid_cards.get(player.name, ()))),
+        ))
+    first = game.players[game.first_player_index]
+    slots = tuple(
+        (int(slot.number),
+         _stable_player_key(game.by_name[slot.bidder]) if slot.bidder else None,
+         slot.bid_value, tuple(slot.cards))
+        for slot in sorted(game.bid_slots.values(), key=lambda item: item.number)
+    )
+    return (int(game.round_index), _stable_player_key(first), tuple(rows), slots)
+
+
+def _stable_progress_signature(game):
+    """Only revealed actions are included; unrevealed opponent plans stay hidden."""
+    rows = []
+    for player in sorted(game.players, key=_stable_player_key):
+        cursor = game.action_cursor.get(player.name, 0)
+        revealed = tuple(
+            (str(action.card).upper(), int(action.unit_number))
+            for action in game.plans.get(player.name, ())[:cursor]
+        )
+        rows.append((_stable_player_key(player), int(cursor), revealed))
+    return tuple(rows)
+
+
+def _stable_unit_key(ctx, unit_index):
+    player_index = ctx.owner[unit_index]
+    return (str(ctx.colors[player_index]).casefold(),
+            unit_index % ctx.upp + 1)
+
+
 class _Scenario:
     """One guess at what the opponents will do, plus the dice used with it."""
 
@@ -96,9 +154,12 @@ class _Position:
         self.game = game
         self.ctx = ctx = C.ctx_from_game(game)
         self.me = game.players.index(player)
+        self.player_keys = tuple(_stable_player_key(p) for p in game.players)
+        self.player_key = self.player_keys[self.me]
+        self.stable_order = tuple(sorted(range(ctx.np), key=lambda i: self.player_keys[i]))
         self.rnd = game.round_index + 1
         self.state = C.state_from_game(game, ctx)
-        self.first_next = (game.first_player_index + 1) % ctx.np
+        self.first_next = game.players.index(game.bidding_order()[1])
         self.bid_cards = [[C.CARD_ID[c.upper()] for c in game.bid_cards.get(p.name, [])]
                           for p in game.players]
         self.tables = {}
@@ -301,12 +362,13 @@ class HardAgent:
         for i, card in enumerate(pool):
             for u in units:
                 gumbel = -math.log(-math.log(rng.random() * 0.999998 + 0.000001))
-                options.append((table[card, u] + noise * gumbel, i, card, u))
-        options.sort(reverse=True)
+                options.append((table[card, u] + noise * gumbel, i, card,
+                                _stable_unit_key(ctx, u), u))
+        options.sort(key=lambda row: (-row[0], row[1], row[2], row[3]))
         taken = set()
         per = dict(used)
         chosen = []
-        for _, i, card, u in options:
+        for _, i, card, _, u in options:
             if len(chosen) >= count:
                 break
             if i in taken or per.get(u, 0) >= 2:
@@ -349,16 +411,16 @@ class HardAgent:
                 # A currently available shot can disappear before this player
                 # acts again, so use the legal target test rather than distance.
                 key = -0.35
-            keyed.append((key + rng.random() * 0.7, card, u))
-        keyed.sort()
-        return [(card, u) for _, card, u in keyed]
+            keyed.append((key + rng.random() * 0.7, _stable_unit_key(ctx, u), card, u))
+        keyed.sort(key=lambda row: (row[0], row[1], row[2]))
+        return [(card, u) for _, _, card, u in keyed]
 
     def _scenarios(self, pos, info, count, rng, tag):
         """Sample complete opponent plans for a round that has not started."""
         ctx = pos.ctx
         state = pos.state
         tables = {}
-        for p in range(ctx.np):
+        for p in pos.stable_order:
             if p != pos.me:
                 pool = pos.pool_without(p, ())
                 tables[p] = (pool, pos.opponent_table(self, info, p, pool))
@@ -519,9 +581,12 @@ class HardAgent:
                 order[slot.number - 1] = p
                 placed.add(p)
         rest = [p for p in range(n) if p not in placed]
-        # fill free seats in bidding order
-        start = game.first_player_index
-        rest.sort(key=lambda p: (p - start) % n)
+        # Fill free slots using the engine's bidding order. In normal games this
+        # is the first-player rotation; diagnostic runs can supply a stable
+        # physical order without changing the Hard AI's slot prediction.
+        priority = {game.players.index(candidate): rank
+                    for rank, candidate in enumerate(game.bidding_order())}
+        rest.sort(key=lambda p: priority[p])
         for i in range(n):
             if order[i] is None:
                 order[i] = rest.pop(0)
@@ -581,15 +646,23 @@ class HardAgent:
         pos.bid_cards = assumed
         try:
             pool = list(BASE_DECK) + assumed[pos.me]
-            rng = random.Random(_seed("bid", game.round_index, pos.me, pos.state.pos,
-                                      pos.state.energy,
-                                      [game.bid_slots[n].cards for n in sorted(game.bid_slots)]))
+            bid_cards_by_player = tuple(
+                (pos.player_keys[p], tuple(sorted(pos.bid_cards[p])))
+                for p in pos.stable_order
+            )
+            rng = random.Random(_seed(
+                "bid", game.round_index, pos.player_key, _stable_game_signature(game),
+                bid_cards_by_player,
+                tuple((n, tuple(game.bid_slots[n].cards)) for n in sorted(game.bid_slots))
+            ))
             _, plan, _, _, _ = self._search(pos, order, pool, self.settings["bid_iterations"],
                                             self.settings["bid_scenarios"], seconds, rng)
             pools = [pos.pool_without(p, ()) for p in range(ctx.np)]
             info = self._info(pos, pools)
             # identical scenario seeds for every slot: differences are not luck
-            rng = random.Random(_seed("price", game.round_index, pos.me, pos.state.pos))
+            rng = random.Random(_seed(
+                "price", game.round_index, pos.player_key, _stable_game_signature(game)
+            ))
             count = max(8, self.settings["bid_scenarios"] * 3)
             scen = self._scenarios(pos, info, count, rng, "price")
         finally:
@@ -619,9 +692,14 @@ class HardAgent:
         order = [game.players.index(p) for p in
                  sorted(game.players, key=lambda p: game._slot_for(p.name))]
         pool = pos.pool_without(me, ())
-        rng = random.Random(_seed("plan", self.personality, pos.rnd, me, pos.state.pos,
-                                  pos.state.ab, pos.state.energy, sorted(pool),
-                                  [sorted(c) for c in pos.bid_cards]))
+        bid_cards_by_player = tuple(
+            (pos.player_keys[p], tuple(sorted(pos.bid_cards[p])))
+            for p in pos.stable_order
+        )
+        rng = random.Random(_seed(
+            "plan", self.personality, pos.rnd, pos.player_key,
+            _stable_game_signature(game), sorted(pool), bid_cards_by_player
+        ))
         mean, best, elite, info, evals = self._search(
             pos, order, pool, self.settings["plan_iterations"], self.settings["plan_scenarios"],
             self.settings["plan_seconds"], rng)
@@ -730,13 +808,13 @@ class HardAgent:
         ctx = pos.ctx
         state = pos.state
         tables = {}
-        for p in range(ctx.np):
+        for p in pos.stable_order:
             if p != pos.me and ctx.action_count - cursor[p] > 0:
                 tables[p] = pos.opponent_table(self, info, p, pools[p])
         out = []
         for k in range(count):
             queues = [None] * ctx.np
-            for p in range(ctx.np):
+            for p in pos.stable_order:
                 if p == pos.me:
                     continue
                 used = {}
@@ -761,8 +839,10 @@ class HardAgent:
         ctx = pos.ctx
         me = pos.me
         info = self._info(pos, pools)
-        rng = random.Random(_seed("exec", self.personality, pos.rnd, me, current, pos.state.pos,
-                                  pos.state.energy, cursor))
+        rng = random.Random(_seed(
+            "exec", self.personality, pos.rnd, pos.player_key, current,
+            _stable_game_signature(game), _stable_progress_signature(game)
+        ))
         count = self.settings["exec_scenarios"]
         scenarios = self._rest_scenarios(pos, info, revealed, pools, cursor, count, rng)
         mine = B.make_queue(queue)
@@ -861,8 +941,10 @@ class HardAgent:
         ctx = pos.ctx
         me = pos.me
         info = self._info(pos, pools)
-        rng = random.Random(_seed("shot", self.personality, pos.rnd, me, current, pos.state.pos,
-                                  cursor, dice_rate))
+        rng = random.Random(_seed(
+            "shot", self.personality, pos.rnd, pos.player_key, current, dice_rate,
+            _stable_game_signature(game), _stable_progress_signature(game)
+        ))
         scenarios = self._rest_scenarios(pos, info, revealed, pools, cursor,
                                          self.settings["exec_scenarios"], rng)
         mine = B.make_queue(queue)
