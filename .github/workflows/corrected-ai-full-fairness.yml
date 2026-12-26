@@ -1,6 +1,12 @@
 name: Corrected Hard AI full fairness test
 
 on:
+  push:
+    branches:
+      - corrected-ai-full-fairness
+    paths:
+      - '.github/workflows/corrected-ai-full-fairness.yml'
+      - 'scripts/run_fairness_simulations.py'
   workflow_dispatch:
 
 permissions:
