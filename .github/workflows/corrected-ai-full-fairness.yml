@@ -46,7 +46,7 @@ jobs:
           if len(matrix) != 126 or total != 13560:
               raise SystemExit(f"Unexpected schedule: {len(matrix)} configs / {total} games")
           print("matrix=" + json.dumps(matrix))
-          print(f"Scheduled {len(matrix)} configurations / {total} games")
+          print(f"Scheduled {len(matrix)} configurations / {total} games", file=__import__("sys").stderr)
           PY
 
   simulate:
