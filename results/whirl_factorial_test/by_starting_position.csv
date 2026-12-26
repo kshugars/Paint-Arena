@@ -1,0 +1,7 @@
+config_id,starting_position,games,wins,win_rate_pct,average_points
+WHIRL-3P-01,green,2160,740,34.26,62.93
+WHIRL-3P-01,orange,2160,689,31.9,61.94
+WHIRL-3P-01,red,2160,728,33.7,62.28
+WHIRL-3P-02,blue,2160,716,33.15,69.04
+WHIRL-3P-02,white,2160,756,35.0,69.88
+WHIRL-3P-02,yellow,2160,688,31.85,68.75
