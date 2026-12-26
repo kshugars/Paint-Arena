@@ -1,0 +1,122 @@
+name: Corrected Hard AI full fairness test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: corrected-ai-full-fairness
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate schedule and corrected Hard AI
+        run: python scripts/run_fairness_simulations.py --validate-only
+      - id: matrix
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import csv, json
+          with open("paint_arena_fairness_simulation_schedule_revised.csv", newline="", encoding="utf-8-sig") as f:
+              rows = list(csv.DictReader(f))
+          matrix = []
+          for row in rows:
+              players = int(row["player_count"])
+              games = 120 if players >= 4 else 100
+              matrix.append({"config_id": row["config_id"], "games_per_config": games})
+          total = sum(x["games_per_config"] for x in matrix)
+          if len(matrix) != 126 or total != 13560:
+              raise SystemExit(f"Unexpected schedule: {len(matrix)} configs / {total} games")
+          print("matrix=" + json.dumps(matrix))
+          print(f"Scheduled {len(matrix)} configurations / {total} games")
+          PY
+
+  simulate:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run corrected Hard AI configuration
+        run: |
+          python scripts/run_fairness_simulations.py \
+            --config-id "${{ matrix.config_id }}" \
+            --games-per-config "${{ matrix.games_per_config }}" \
+            --no-resume \
+            --output-dir results/corrected_ai_fairness
+      - name: Upload raw game results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: corrected-ai-${{ matrix.config_id }}
+          path: results/corrected_ai_fairness/parts/part_${{ matrix.config_id }}_0.jsonl
+          if-no-files-found: ignore
+          retention-days: 30
+
+  save-results:
+    needs: [prepare, simulate]
+    if: ${{ always() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect raw results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: corrected-ai-*
+          path: results/corrected_ai_fairness/parts
+          merge-multiple: true
+          continue-on-error: true
+      - name: Merge and summarize
+        run: |
+          python scripts/run_fairness_simulations.py \
+            --summarize-only \
+            --output-dir results/corrected_ai_fairness
+          python - <<'PY'
+          import csv, pathlib, sys
+          p = pathlib.Path("results/corrected_ai_fairness/configuration_summary.csv")
+          if not p.exists():
+              raise SystemExit("Configuration summary was not created")
+          with p.open(newline="", encoding="utf-8") as f:
+              rows = list(csv.DictReader(f))
+          completed = sum(int(r["games"]) for r in rows) // 1
+          print(f"Position records summarized: {len(rows)}; total player appearances: {completed}")
+          PY
+      - name: Commit results on test branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/corrected_ai_fairness/
+          if git diff --cached --quiet; then
+            echo "No simulation results to save"
+          else
+            git commit -m "Save corrected Hard AI fairness simulation results"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
