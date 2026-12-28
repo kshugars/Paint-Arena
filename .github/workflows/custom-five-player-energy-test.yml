@@ -1,50 +1,7 @@
 name: Custom five-player energy and starting-position test
 
 on:
-  push:
-    branches:
-      - custom-five-player-energy-test
-    paths:
-      - '.github/workflows/custom-five-player-energy-test.yml'
-      - 'scripts/run_custom_five_player_energy_test.py'
+  workflow_dispatch:
 
 permissions:
   contents: write
-
-concurrency:
-  group: custom-five-player-energy-test
-  cancel-in-progress: false
-
-jobs:
-  simulate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          persist-credentials: true
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Run the three custom 5-player configurations
-        run: python scripts/run_custom_five_player_energy_test.py
-      - name: Upload raw results and summaries
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: custom-five-player-energy-test-results
-          path: results/custom_five_player_energy_test/
-          if-no-files-found: error
-          retention-days: 30
-      - name: Save results to this test branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/custom_five_player_energy_test/
-          if git diff --cached --quiet; then
-            echo "No results to save"
-          else
-            git commit -m "Save custom five-player energy test results"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
