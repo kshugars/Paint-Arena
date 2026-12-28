@@ -1,7 +1,101 @@
 name: Custom five-player energy and starting-position test
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - custom-five-player-energy-test
+    paths:
+      - '.github/workflows/custom-five-player-energy-test.yml'
+      - 'scripts/run_custom_five_player_energy_test.py'
 
 permissions:
   contents: write
+  actions: read
+
+concurrency:
+  group: custom-five-player-energy-test
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    name: Simulate ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - config_id: BLOOM-5P-01-ENERGY
+            label: Bloom 5P-01
+            artifact_key: bloom
+          - config_id: WHIRL-5P-02-ENERGY
+            label: Whirl 5P-02
+            artifact_key: whirl
+          - config_id: TREE-5P-02-BLUE-SIX-STARTS
+            label: Tree 5P-02
+            artifact_key: tree
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore partial results from the timed-out run
+        uses: actions/download-artifact@v4
+        with:
+          name: custom-five-player-energy-test-results
+          path: results/custom_five_player_energy_test
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52317380527
+      - name: Run or resume this board configuration
+        run: >-
+          python scripts/run_custom_five_player_energy_test.py
+          --config-id "${{ matrix.config_id }}"
+          --output-dir results/custom_five_player_energy_test
+      - name: Upload this configuration's completed games
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-five-player-${{ matrix.artifact_key }}
+          path: results/custom_five_player_energy_test/config_${{ matrix.config_id }}.jsonl
+          if-no-files-found: error
+          retention-days: 30
+
+  combine-and-save:
+    name: Combine results and save to test branch
+    needs: simulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download all three configuration results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: custom-five-player-*
+          path: results/custom_five_player_energy_test
+          merge-multiple: true
+      - name: Validate and create combined summaries
+        run: >-
+          python scripts/run_custom_five_player_energy_test.py
+          --summarize-only
+          --output-dir results/custom_five_player_energy_test
+      - name: Save results to this test branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/custom_five_player_energy_test/
+          if git diff --cached --quiet; then
+            echo "No results to save"
+          else
+            git commit -m "Save custom five-player energy test results"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
