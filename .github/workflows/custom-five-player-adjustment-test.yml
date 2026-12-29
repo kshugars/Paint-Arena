@@ -1,0 +1,93 @@
+name: Custom five-player adjustment test
+
+on:
+  push:
+    branches:
+      - custom-five-player-energy-test
+    paths:
+      - '.github/workflows/custom-five-player-adjustment-test.yml'
+      - 'scripts/run_custom_five_player_adjustment_test.py'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: custom-five-player-adjustment-test
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    name: Simulate ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - config_id: BLOOM-5P-01-ORANGE0-GREEN2
+            label: Bloom 5P-01
+            artifact_key: bloom
+          - config_id: WHIRL-5P-02-START5PTS
+            label: Whirl 5P-02
+            artifact_key: whirl
+          - config_id: TREE-5P-02-GREEN7-WHITE10
+            label: Tree 5P-02
+            artifact_key: tree
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run this board configuration
+        run: >-
+          python scripts/run_custom_five_player_adjustment_test.py
+          --config-id "${{ matrix.config_id }}"
+          --output-dir results/custom_five_player_adjustment_test
+      - name: Upload this configuration's completed games
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-five-player-adjustment-${{ matrix.artifact_key }}
+          path: results/custom_five_player_adjustment_test/config_${{ matrix.config_id }}.jsonl
+          if-no-files-found: error
+          retention-days: 30
+
+  combine-and-save:
+    name: Combine results and save to test branch
+    needs: simulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download all three configuration results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: custom-five-player-adjustment-*
+          path: results/custom_five_player_adjustment_test
+          merge-multiple: true
+      - name: Validate and create combined summaries
+        run: >-
+          python scripts/run_custom_five_player_adjustment_test.py
+          --summarize-only
+          --output-dir results/custom_five_player_adjustment_test
+      - name: Save results to this test branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/custom_five_player_adjustment_test/
+          if git diff --cached --quiet; then
+            echo "No results to save"
+          else
+            git commit -m "Save custom five-player adjustment test results"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
