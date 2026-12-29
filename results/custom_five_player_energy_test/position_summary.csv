@@ -1,0 +1,16 @@
+board,player_count,team_color,games,wins,ties,win_rate_pct,average_points
+bloom,5,blue,120,25,0,20.83,42.975
+bloom,5,green,120,32,0,26.67,46.917
+bloom,5,orange,120,31,0,25.83,46.433
+bloom,5,red,120,15,0,12.5,42.95
+bloom,5,white,120,17,0,14.17,40.075
+tree,5,blue,120,29,0,24.17,31.383
+tree,5,green,120,21,0,17.5,29.042
+tree,5,red,120,30,0,25.0,29.675
+tree,5,white,120,12,0,10.0,26.867
+tree,5,yellow,120,28,0,23.33,31.817
+whirl,5,blue,120,48,0,40.0,42.342
+whirl,5,green,120,12,0,10.0,34.825
+whirl,5,red,120,16,0,13.33,33.558
+whirl,5,white,120,17,0,14.17,35.408
+whirl,5,yellow,120,27,0,22.5,40.283
