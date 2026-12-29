@@ -1,6 +1,7 @@
 name: Custom five-player final adjustment test
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - custom-five-player-energy-test
