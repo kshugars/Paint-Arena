@@ -1,0 +1,16 @@
+config_id,board,player_count,starting_positions,position_color,games,wins,ties,win_rate_pct,average_points
+BLOOM-5P-01-ORANGE0-RED7,bloom,5,green|white|red|blue|orange,blue,120,15,0,12.5,42.358
+BLOOM-5P-01-ORANGE0-RED7,bloom,5,green|white|red|blue|orange,green,120,45,0,37.5,47.617
+BLOOM-5P-01-ORANGE0-RED7,bloom,5,green|white|red|blue|orange,orange,120,30,0,25.0,46.542
+BLOOM-5P-01-ORANGE0-RED7,bloom,5,green|white|red|blue|orange,red,120,11,0,9.17,40.717
+BLOOM-5P-01-ORANGE0-RED7,bloom,5,green|white|red|blue|orange,white,120,19,0,15.83,42.583
+TREE-5P-02-BLUE6-GREEN7-WHITE10,tree,5,green|white|red|blue|yellow,blue,120,29,1,24.17,30.933
+TREE-5P-02-BLUE6-GREEN7-WHITE10,tree,5,green|white|red|blue|yellow,green,120,23,1,19.17,27.875
+TREE-5P-02-BLUE6-GREEN7-WHITE10,tree,5,green|white|red|blue|yellow,red,120,26,1,21.67,30.108
+TREE-5P-02-BLUE6-GREEN7-WHITE10,tree,5,green|white|red|blue|yellow,white,120,15,1,12.5,29.092
+TREE-5P-02-BLUE6-GREEN7-WHITE10,tree,5,green|white|red|blue|yellow,yellow,120,26,1,21.67,31.517
+WHIRL-5P-02-RED10-WHITE7,whirl,5,green|white|red|blue|yellow,blue,120,30,0,25.0,43.8
+WHIRL-5P-02-RED10-WHITE7,whirl,5,green|white|red|blue|yellow,green,120,12,0,10.0,37.217
+WHIRL-5P-02-RED10-WHITE7,whirl,5,green|white|red|blue|yellow,red,120,23,0,19.17,41.725
+WHIRL-5P-02-RED10-WHITE7,whirl,5,green|white|red|blue|yellow,white,120,14,0,11.67,41.05
+WHIRL-5P-02-RED10-WHITE7,whirl,5,green|white|red|blue|yellow,yellow,120,41,0,34.17,44.8
