@@ -1,0 +1,108 @@
+name: Five-player VP-only balance test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [custom-five-player-energy-test]
+    paths:
+      - '.github/workflows/five-player-vp-only-test.yml'
+      - 'scripts/run_five_player_vp_only_test.py'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: five-player-vp-only-test
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    name: ${{ matrix.config_id }} shard ${{ matrix.start_index }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        config_id: [BLOOM-5P-01-VP, WHIRL-5P-02-VP, TREE-5P-02-VP]
+        start_index: [0, 100, 200, 300, 400]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run 100-game shard
+        run: >-
+          python scripts/run_five_player_vp_only_test.py
+          --config-id "${{ matrix.config_id }}"
+          --start-index "${{ matrix.start_index }}"
+          --game-count 100
+          --output-dir "results/five_player_vp_only_test/shards/${{ matrix.config_id }}-${{ matrix.start_index }}"
+      - name: Upload shard results
+        uses: actions/upload-artifact@v4
+        with:
+          name: five-player-vp-${{ matrix.config_id }}-${{ matrix.start_index }}
+          path: results/five_player_vp_only_test/shards/${{ matrix.config_id }}-${{ matrix.start_index }}/config_${{ matrix.config_id }}.jsonl
+          if-no-files-found: error
+          retention-days: 30
+
+  combine-and-save:
+    name: Combine results and save to test branch
+    needs: simulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download all shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: five-player-vp-*
+          path: results/five_player_vp_only_test/downloads
+          merge-multiple: false
+      - name: Combine, validate, and summarize 1,500 games
+        run: |
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          import run_fairness_simulations as runner
+          base = Path("results/five_player_vp_only_test")
+          for config in ["BLOOM-5P-01-VP", "WHIRL-5P-02-VP", "TREE-5P-02-VP"]:
+              records = {}
+              for path in (base / "downloads").glob(f"five-player-vp-{config}-*/*.jsonl"):
+                  for line in path.read_text(encoding="utf-8").splitlines():
+                      if line.strip():
+                          item = json.loads(line)
+                          records[int(item["seed"])] = item
+              if len(records) != 500:
+                  raise SystemExit(f"{config}: expected 500 unique games, got {len(records)}")
+              if any(r.get("status") != "complete" for r in records.values()):
+                  raise SystemExit(f"{config}: one or more games are incomplete")
+              target = base / f"config_{config}.jsonl"
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_text("".join(json.dumps(records[k], separators=(",", ":"), sort_keys=True) + "\\n" for k in sorted(records)), encoding="utf-8")
+              print(f"VALIDATED {config}: 500/500 complete")
+          runner.OUT = base
+          runner.summarize()
+          PY
+      - name: Save results to isolated test branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/five_player_vp_only_test/
+          if git diff --cached --quiet; then
+            echo "No results to save"
+          else
+            git commit -m "Save five-player VP-only balance test results"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
