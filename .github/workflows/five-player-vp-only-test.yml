@@ -1,4 +1,5 @@
 name: Five-player VP-only balance test
+# Corrected execution: 50-game shards, at most 3 concurrent jobs.
 
 on:
   workflow_dispatch:
