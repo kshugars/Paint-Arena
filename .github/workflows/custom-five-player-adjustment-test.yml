@@ -52,7 +52,7 @@ jobs:
       - name: Upload this configuration's completed games
         uses: actions/upload-artifact@v4
         with:
-          name: custom-five-player-adjustment-${{ matrix.artifact_key }}
+          name: custom-five-player-final-adjustment-${{ matrix.artifact_key }}
           path: results/custom_five_player_final_adjustment_test/config_${{ matrix.config_id }}.jsonl
           if-no-files-found: error
           retention-days: 30
@@ -73,7 +73,7 @@ jobs:
       - name: Download all three configuration results
         uses: actions/download-artifact@v4
         with:
-          pattern: custom-five-player-adjustment-*
+          pattern: custom-five-player-final-adjustment-*
           path: results/custom_five_player_final_adjustment_test
           merge-multiple: true
       - name: Validate and create combined summaries
@@ -89,6 +89,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No results to save"
           else
-            git commit -m "Save custom five-player adjustment test results"
+            git commit -m "Save custom five-player final adjustment test results"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
