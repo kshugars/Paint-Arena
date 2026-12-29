@@ -1,4 +1,4 @@
-name: Custom five-player adjustment test
+name: Custom five-player final adjustment test
 
 on:
   push:
@@ -26,13 +26,13 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - config_id: BLOOM-5P-01-ORANGE0-GREEN2
+          - config_id: BLOOM-5P-01-ORANGE0-RED7
             label: Bloom 5P-01
             artifact_key: bloom
-          - config_id: WHIRL-5P-02-START5PTS
+          - config_id: WHIRL-5P-02-RED10-WHITE7
             label: Whirl 5P-02
             artifact_key: whirl
-          - config_id: TREE-5P-02-GREEN7-WHITE10
+          - config_id: TREE-5P-02-BLUE6-GREEN7-WHITE10
             label: Tree 5P-02
             artifact_key: tree
     steps:
@@ -47,12 +47,12 @@ jobs:
         run: >-
           python scripts/run_custom_five_player_adjustment_test.py
           --config-id "${{ matrix.config_id }}"
-          --output-dir results/custom_five_player_adjustment_test
+          --output-dir results/custom_five_player_final_adjustment_test
       - name: Upload this configuration's completed games
         uses: actions/upload-artifact@v4
         with:
           name: custom-five-player-adjustment-${{ matrix.artifact_key }}
-          path: results/custom_five_player_adjustment_test/config_${{ matrix.config_id }}.jsonl
+          path: results/custom_five_player_final_adjustment_test/config_${{ matrix.config_id }}.jsonl
           if-no-files-found: error
           retention-days: 30
 
@@ -73,18 +73,18 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: custom-five-player-adjustment-*
-          path: results/custom_five_player_adjustment_test
+          path: results/custom_five_player_final_adjustment_test
           merge-multiple: true
       - name: Validate and create combined summaries
         run: >-
           python scripts/run_custom_five_player_adjustment_test.py
           --summarize-only
-          --output-dir results/custom_five_player_adjustment_test
+          --output-dir results/custom_five_player_final_adjustment_test
       - name: Save results to this test branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/custom_five_player_adjustment_test/
+          git add results/custom_five_player_final_adjustment_test/
           if git diff --cached --quiet; then
             echo "No results to save"
           else
