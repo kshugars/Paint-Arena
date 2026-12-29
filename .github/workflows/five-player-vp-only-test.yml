@@ -90,7 +90,7 @@ jobs:
                   raise SystemExit(f"{config}: one or more games are incomplete")
               target = base / f"config_{config}.jsonl"
               target.parent.mkdir(parents=True, exist_ok=True)
-              target.write_text("".join(json.dumps(records[k], separators=(",", ":"), sort_keys=True) + "\\n" for k in sorted(records)), encoding="utf-8")
+              target.write_text("".join(json.dumps(records[k], separators=(",", ":"), sort_keys=True) + "\n" for k in sorted(records)), encoding="utf-8")
               print(f"VALIDATED {config}: 500/500 complete")
           runner.OUT = base
           runner.summarize()
