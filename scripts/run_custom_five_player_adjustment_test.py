@@ -15,25 +15,25 @@ spec.loader.exec_module(runner)
 
 CONFIGS = [
     {
-        "config_id": "BLOOM-5P-01-ORANGE0-GREEN2",
+        "config_id": "BLOOM-5P-01-ORANGE0-RED7",
         "board": "bloom",
         "player_count": 5,
         "positions": ["green", "white", "red", "blue", "orange"],
-        "seed_start": 202612290001,
+        "seed_start": 202612300001,
     },
     {
-        "config_id": "WHIRL-5P-02-START5PTS",
+        "config_id": "WHIRL-5P-02-RED10-WHITE7",
         "board": "whirl",
         "player_count": 5,
         "positions": ["green", "white", "red", "blue", "yellow"],
-        "seed_start": 202612290201,
+        "seed_start": 202612300201,
     },
     {
-        "config_id": "TREE-5P-02-GREEN7-WHITE10",
+        "config_id": "TREE-5P-02-BLUE6-GREEN7-WHITE10",
         "board": "tree",
         "player_count": 5,
         "positions": ["green", "white", "red", "blue", "yellow"],
-        "seed_start": 202612290401,
+        "seed_start": 202612300401,
     },
 ]
 
@@ -77,11 +77,12 @@ def configure_custom_rules(app):
         energy = None
         points = None
         if active["board"] == "bloom":
-            energy = {"orange": 0, "green": 2}.get(color_key)
+            energy = {"orange": 0, "red": 7}.get(color_key)
         elif active["board"] == "tree":
-            energy = {"green": 7, "white": 10}.get(color_key)
-        if active["board"] == "whirl" and color_key in {"red", "white", "green"}:
-            points = 5
+            energy = {"blue": 6, "green": 7, "white": 10}.get(color_key)
+        if active["board"] == "whirl":
+            energy = 5
+            points = {"red": 10, "white": 7, "green": 5}.get(color_key)
         if energy is not None:
             kwargs["energy"] = energy
         if points is not None:
@@ -129,7 +130,7 @@ def validate_config_output(config, output_dir):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config-id")
-    parser.add_argument("--output-dir", default="results/custom_five_player_adjustment_test")
+    parser.add_argument("--output-dir", default="results/custom_five_player_final_adjustment_test")
     parser.add_argument("--summarize-only", action="store_true")
     args = parser.parse_args()
 
